@@ -41,9 +41,13 @@ const SHEETS = {
   CENT_REG:         'Reg. Centrífugas',
   MESONES:          'Reg. Mesones',
   REFRI_REG:        'Reg. Temp. Refrigeradores',
+  REFRI_BITACORA_REG: 'Reg. Bitácora Refrigeradores',
   LIMP_REFRI:       'Reg. Limpieza Refrigeradores',
   CONDUCT_REG:      'Reg. Conductividad Agua',
   COBAS_REG:        'Reg. Cobas',
+  HEMA_REG:         'Reg. Hematología',
+  TEC_ESP_REG:      'Reg. Técnicas Especiales',
+  EQUIPOS_MANT_MASTER: 'Maestro Equipos Mantención',
   REVISIONES:       'Revisiones',
   AREAS:            'Maestro Areas',
   CENTRIFUGAS:      'Maestro Centrifugas',
@@ -138,6 +142,55 @@ const COBAS_PERIODIC_TASKS = {
     ]
   }
 };
+
+// Catálogo maestro backend para Hematología y Técnicas Especiales (alineado con equipos-catalog.js)
+const EQUIPOS_MANT_BACKEND = [
+  // Hematología & Coagulación
+  { id: 'dxh900-1', nombre: 'DxH-900 1', area: 'hematologia', subgrupo: 'Analizadores Hematológicos', regimen: 'habil', notifKey: 'hematologia', periodic: { 'Semanal': 7 } },
+  { id: 'dxh900-2', nombre: 'DxH-900 2', area: 'hematologia', subgrupo: 'Analizadores Hematológicos', regimen: 'habil', notifKey: 'hematologia', periodic: { 'Semanal': 7 } },
+  { id: 'dxh900-urgencias', nombre: 'DxH 900 Urgencias', area: 'hematologia', subgrupo: 'Analizadores Hematológicos', regimen: '24_7', notifKey: 'dxh900MantUrg', periodic: { 'Semanal': 7 } },
+  { id: 'sms', nombre: 'SMS', area: 'hematologia', subgrupo: 'Analizadores Hematológicos', regimen: 'habil', notifKey: 'hematologia', periodic: { 'Semanal': 7, 'Mensual': 31 } },
+  { id: 'starrsed-1', nombre: 'Starrsed Autocompact 1', area: 'hematologia', subgrupo: 'Analizadores Hematológicos', regimen: 'habil', notifKey: 'hematologia', periodic: { 'Semanal': 7, 'Quincenal': 15 } },
+  { id: 'starrsed-2', nombre: 'Starrsed Autocompact 2', area: 'hematologia', subgrupo: 'Analizadores Hematológicos', regimen: 'habil', notifKey: 'hematologia', periodic: { 'Semanal': 7, 'Quincenal': 15 } },
+  { id: 'starmax3-1', nombre: 'STA R Max 3 - 1', area: 'hematologia', subgrupo: 'Coagulación', regimen: '24_7', notifKey: 'hematologia', periodic: { 'Semanal': 7 } },
+  { id: 'starmax3-2', nombre: 'STA R Max 3 - 2', area: 'hematologia', subgrupo: 'Coagulación', regimen: '24_7', notifKey: 'hematologia', periodic: { 'Semanal': 7 } },
+  { id: 'teg', nombre: 'Tromboelastograma (TEG)', area: 'hematologia', subgrupo: 'Coagulación', regimen: 'habil', notifKey: 'hematologia', periodic: {} },
+  { id: 'haema-t4', nombre: 'Canal Controlado Haema T4', area: 'hematologia', subgrupo: 'Coagulación', regimen: 'sin_alerta', notifKey: null, periodic: {} },
+  { id: 'tromboagregometro', nombre: 'Tromboagregómetro (TA)', area: 'hematologia', subgrupo: 'Coagulación', regimen: 'habil', notifKey: 'hematologia', periodic: {} },
+  { id: 'roller-srt9', nombre: 'Roller Mixers SRT9', area: 'hematologia', subgrupo: 'Equipos de Apoyo y Tinciones', regimen: 'habil', notifKey: 'hematologia', periodic: { 'Semanal': 7 } },
+  { id: 'bano-termorregulado', nombre: 'Baño Termorregulado', area: 'hematologia', subgrupo: 'Equipos de Apoyo y Tinciones', regimen: 'habil', notifKey: 'hematologia', periodic: { 'Semanal': 7 } },
+  { id: 'tinciones-manuales', nombre: 'Cambio Tinciones Manuales', area: 'hematologia', subgrupo: 'Equipos de Apoyo y Tinciones', regimen: 'sin_alerta', notifKey: null, periodic: {} },
+  { id: 'microscopio-1', nombre: 'Microscopio 1: OLYMPUS CX 31', area: 'hematologia', subgrupo: 'Microscopios', regimen: 'habil', notifKey: 'hematologia', periodic: {} },
+  { id: 'microscopio-2', nombre: 'Microscopio 2: OLYMPUS CX 41', area: 'hematologia', subgrupo: 'Microscopios', regimen: 'habil', notifKey: 'hematologia', periodic: {} },
+  { id: 'microscopio-3', nombre: 'Microscopio 3: OLYMPUS CX 31', area: 'hematologia', subgrupo: 'Microscopios', regimen: 'habil', notifKey: 'hematologia', periodic: {} },
+  { id: 'microscopio-4', nombre: 'Microscopio 4: OLYMPUS CX 41', area: 'hematologia', subgrupo: 'Microscopios', regimen: 'habil', notifKey: 'hematologia', periodic: {} },
+  { id: 'microscopio-5', nombre: 'Microscopio 5: OLYMPUS CX 41', area: 'hematologia', subgrupo: 'Microscopios', regimen: 'habil', notifKey: 'hematologia', periodic: {} },
+  { id: 'microscopio-6', nombre: 'Microscopio 6: OLYMPUS CX 41', area: 'hematologia', subgrupo: 'Microscopios', regimen: 'habil', notifKey: 'hematologia', periodic: {} },
+  { id: 'microscopio-7', nombre: 'Microscopio 7: OLYMPUS BX43', area: 'hematologia', subgrupo: 'Microscopios', regimen: 'habil', notifKey: 'hematologia', periodic: {} },
+  { id: 'microscopio-8', nombre: 'Microscopio 8: LEICA DM2000', area: 'hematologia', subgrupo: 'Microscopios', regimen: 'habil', notifKey: 'hematologia', periodic: {} },
+  // Técnicas Especiales & Fertilidad
+  { id: 'facscanto-ii', nombre: 'Citómetro BD FACSCanto II', area: 'tec-especiales', subgrupo: 'Citometría de Flujo', regimen: 'mar_mie_habil', notifKey: 'tecEspeciales', periodic: { 'Quincenal': 15, 'Mensual': 31 } },
+  { id: 'alegria-1', nombre: 'Alegria 1', area: 'tec-especiales', subgrupo: 'Autoinmunidad y Proteínas', regimen: 'habil', notifKey: 'tecEspeciales', periodic: { 'Semanal': 7, 'Mensual': 31 } },
+  { id: 'alegria-2', nombre: 'Alegria 2', area: 'tec-especiales', subgrupo: 'Autoinmunidad y Proteínas', regimen: 'habil', notifKey: 'tecEspeciales', periodic: { 'Semanal': 7, 'Mensual': 31 } },
+  { id: 'hydrasys-2', nombre: 'Hydrasys 2', area: 'tec-especiales', subgrupo: 'Autoinmunidad y Proteínas', regimen: 'habil', notifKey: 'tecEspeciales', periodic: { 'Semanal': 7 } },
+  { id: 'ipro', nombre: 'iPro', area: 'tec-especiales', subgrupo: 'Autoinmunidad y Proteínas', regimen: 'habil', notifKey: 'tecEspeciales', periodic: { 'Semanal': 7, 'Mensual': 31 } },
+  { id: 'binder-bd23', nombre: 'Estufa Incubación Binder BD/23', area: 'tec-especiales', subgrupo: 'Fertilidad', regimen: 'habil', notifKey: 'tecEspeciales', periodic: {} },
+  { id: 'gabinete-bh2004', nombre: 'Gabinete Bioseguridad BH-2004', area: 'tec-especiales', subgrupo: 'Fertilidad', regimen: 'sin_alerta', notifKey: null, periodic: {} },
+  { id: 'placa-t47', nombre: 'Placa Térmica T47', area: 'tec-especiales', subgrupo: 'Fertilidad', regimen: 'habil', notifKey: 'tecEspeciales', periodic: {} }
+];
+
+function esDiaExigibleEquipoBackend(regimen, dateObj, esHab) {
+  if (regimen === '24_7') return true;
+  if (regimen === 'sin_alerta') return false;
+  if (regimen === 'mar_mie_habil') {
+    if (!esHab || !dateObj) return false;
+    const dow = dateObj.getDay();
+    return dow === 2 || dow === 3;
+  }
+  return !!esHab;
+}
+
+const CACHE_KEY_MAESTROS = 'maestros_all_v8';
 
 // ── Helpers ──────────────────────────────────────────────────
 
@@ -269,7 +322,7 @@ function clearSheetCache(keyPrefix, mes, anio) {
 function updateRecordCacheOnSave(keyPrefix, mes, anio, mappedRecord, recentRecord) {
   try {
     if (mappedRecord && mes && anio) {
-      const regKey = getCacheKey('regs', keyPrefix, parseInt(mes), parseInt(anio));
+      const regKey = getCacheKey('regs', keyPrefix, parseInt(mes, 10), parseInt(anio, 10));
       const cachedRegs = getCachedJson(regKey);
       if (cachedRegs && Array.isArray(cachedRegs)) {
         cachedRegs.unshift(mappedRecord);
@@ -285,8 +338,11 @@ function updateRecordCacheOnSave(keyPrefix, mes, anio, mappedRecord, recentRecor
       const recentKey = getCacheKey('recent', keyPrefix);
       let cachedRecent = getCachedJson(recentKey);
       if (cachedRecent && Array.isArray(cachedRecent)) {
+        cachedRecent.forEach(function(it) {
+          if (it && typeof it.rowIndex === 'number') it.rowIndex += 1;
+        });
         cachedRecent.unshift(recentRecord);
-        if (cachedRecent.length > 25) cachedRecent = cachedRecent.slice(0, 20);
+        if (cachedRecent.length > 25) cachedRecent = cachedRecent.slice(0, 25);
         setCachedJson(recentKey, cachedRecent, CACHE_TTL_RECENT);
       }
     }
@@ -298,7 +354,7 @@ function updateRecordCacheOnSave(keyPrefix, mes, anio, mappedRecord, recentRecor
 function updateRecordCacheOnSaveBatch(keyPrefix, mes, anio, mappedRecords, recentRecords) {
   try {
     if (mappedRecords && mappedRecords.length && mes && anio) {
-      const regKey = getCacheKey('regs', keyPrefix, parseInt(mes), parseInt(anio));
+      const regKey = getCacheKey('regs', keyPrefix, parseInt(mes, 10), parseInt(anio, 10));
       const cachedRegs = getCachedJson(regKey);
       if (cachedRegs && Array.isArray(cachedRegs)) {
         for (let i = mappedRecords.length - 1; i >= 0; i--) {
@@ -314,10 +370,14 @@ function updateRecordCacheOnSaveBatch(keyPrefix, mes, anio, mappedRecords, recen
       const recentKey = getCacheKey('recent', keyPrefix);
       let cachedRecent = getCachedJson(recentKey);
       if (cachedRecent && Array.isArray(cachedRecent)) {
+        const shift = recentRecords.length;
+        cachedRecent.forEach(function(it) {
+          if (it && typeof it.rowIndex === 'number') it.rowIndex += shift;
+        });
         for (let i = recentRecords.length - 1; i >= 0; i--) {
           cachedRecent.unshift(recentRecords[i]);
         }
-        if (cachedRecent.length > 25) cachedRecent = cachedRecent.slice(0, 20);
+        if (cachedRecent.length > 25) cachedRecent = cachedRecent.slice(0, 25);
         setCachedJson(recentKey, cachedRecent, CACHE_TTL_RECENT);
       }
     }
@@ -341,20 +401,25 @@ function clearAllCaches() {
       'maestros_all',
       'maestros_all_v3',
       'maestros_all_v4',
+      CACHE_KEY_MAESTROS,
       'personal_all_v2',
       'sugerencias_historicas',
       'dxh900_hist',
       'config_modulos_activos',
+      'notificaciones_all',
+      'dias_no_habiles_hrt_list',
       getCacheKey('et_hist', 'ALL')
     ];
     const now = new Date();
     const curMes = now.getMonth() + 1;
     const curAnio = now.getFullYear();
-    ['termo', 'centrifugas', 'mesones', 'refriTemp', 'limpiezaRefri', 'conductividad', 'cobas', 'elimMuestras'].forEach(k => {
+    ['termo', 'centrifugas', 'mesones', 'refriTemp', 'limpiezaRefri', 'conductividad', 'cobas', 'elimMuestras', 'hematologia', 'tecEspeciales'].forEach(k => {
       keys.push(getCacheKey('regs', k, curMes, curAnio));
       keys.push(getCacheKey('regs', k, curMes === 1 ? 12 : curMes - 1, curMes === 1 ? curAnio - 1 : curAnio));
       keys.push(getCacheKey('recent', k));
     });
+    keys.push(getCacheKey('revs', curMes, curAnio));
+    keys.push(getCacheKey('dias_no_habiles', curMes, curAnio));
     try {
       const etSheet = getSheet(SHEETS.ETIQUETADORAS_MASTER);
       if (etSheet) {
@@ -364,7 +429,7 @@ function clearAllCaches() {
         });
       }
     } catch (e) {}
-    CacheService.getScriptCache().removeAll(keys);
+    clearCacheKeys(keys);
   } catch (e) {
     Logger.log('Error en clearAllCaches: ' + e.toString());
   }
@@ -383,6 +448,17 @@ function getSpreadsheet() {
     return _execSpreadsheet;
   } catch (e) {
     Logger.log('Error abriendo spreadsheet con ID (' + id + '): ' + e.toString());
+    if (id !== SPREADSHEET_ID_DEFAULT) {
+      try {
+        _execSpreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID_DEFAULT);
+        PropertiesService.getScriptProperties().setProperty('SPREADSHEET_ID', SPREADSHEET_ID_DEFAULT);
+        Logger.log('Fallback automático exitoso hacia SPREADSHEET_ID_DEFAULT.');
+        return _execSpreadsheet;
+      } catch (eFallback) {
+        Logger.log('Error también en fallback SPREADSHEET_ID_DEFAULT: ' + eFallback.toString());
+        throw eFallback;
+      }
+    }
     throw e;
   }
 }
@@ -436,18 +512,50 @@ function getFechaFromRow(r) {
   return formatFechaValue(r[0]);
 }
 
-function getFechaRegistroFormatted(d) {
+function getFechaRegistroFormatted(d, batchIdx) {
   const date = d || new Date();
+  let baseStr = '';
   try {
     const tz = Session.getScriptTimeZone() || 'America/Santiago';
-    return Utilities.formatDate(date, tz, 'dd/MM/yy HH:mm');
+    baseStr = Utilities.formatDate(date, tz, 'dd/MM/yy HH:mm:ss');
   } catch(e) {
     const dia = String(date.getDate()).padStart(2, '0');
     const mes = String(date.getMonth() + 1).padStart(2, '0');
     const anio = String(date.getFullYear()).substring(2);
     const hora = String(date.getHours()).padStart(2, '0');
     const min = String(date.getMinutes()).padStart(2, '0');
-    return `${dia}/${mes}/${anio} ${hora}:${min}`;
+    const seg = String(date.getSeconds()).padStart(2, '0');
+    baseStr = `${dia}/${mes}/${anio} ${hora}:${min}:${seg}`;
+  }
+  if (batchIdx !== undefined && batchIdx !== null) {
+    return baseStr + ' #' + (parseInt(batchIdx, 10) + 1);
+  }
+  return baseStr;
+}
+
+function sanitizeSheetCell(val) {
+  if (typeof val !== 'string') return val;
+  const trimmed = val.trim();
+  if (!trimmed) return val;
+  if (/^[=+\-@]/.test(trimmed)) {
+    return "'" + val;
+  }
+  return val;
+}
+
+function requireAdminPassword(data) {
+  if (!data) return false;
+  const pwd = data.password !== undefined ? data.password : data.pwd;
+  return String(pwd || '') === PASSWORD_REVISION;
+}
+
+function withScriptLock(fn, timeoutMs) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(timeoutMs || 20000);
+  try {
+    return fn();
+  } finally {
+    try { lock.releaseLock(); } catch (eRel) {}
   }
 }
 
@@ -512,6 +620,9 @@ function checkSubmissionFingerprint(action, data) {
       keyPayload = [data.fecha, data.ampm, data.conductividad, data.responsable].join('|');
     } else if (action === 'saveCobas') {
       keyPayload = [data.fecha, data.equipo, data.responsable, (data.actividades || []).map(a => a.nombre || a).join(',')].join('|');
+    } else if (action === 'saveMantencionArea') {
+      const eqs = Array.isArray(data.equipos) ? data.equipos.slice().sort().join(',') : String(data.equipo || '');
+      keyPayload = [data.area, data.fecha, eqs, data.responsable, (data.actividades || []).map(a => (a.frecuencia || '') + ':' + (a.nombre || a)).join(',')].join('|');
     } else if (action === 'saveEtiquetadoraRegistro') {
       keyPayload = [data.etiquetadora, data.accion, data.responsable].join('|');
     } else if (action === 'saveDxH900Registro') {
@@ -541,21 +652,17 @@ function checkSubmissionFingerprint(action, data) {
 function insertRowAtTop(sheet, values) {
   if (!sheet) return;
   const lock = LockService.getScriptLock();
-  let hasLock = false;
-  try {
-    hasLock = lock.tryLock(10000);
-  } catch (e) {
-    Logger.log('Aviso lock en insertRowAtTop: ' + e.toString());
-  }
+  lock.waitLock(20000);
 
   try {
     if (sheet.getLastRow() < 1 || sheet.getLastColumn() < 1) {
       ensureSheetHeadersAndVisibility(sheet);
     }
+    const cleanValues = values.map(v => sanitizeSheetCell(v));
     sheet.insertRowAfter(1);
 
     // Inmediatamente limpiar cualquier formato heredado de la fila 1 en todo el ancho de la hoja
-    const totalCols = Math.max(sheet.getMaxColumns(), values.length, 1);
+    const totalCols = Math.max(sheet.getMaxColumns(), cleanValues.length, 1);
     try {
       sheet.getRange(2, 1, 1, totalCols)
         .setBackground(null)
@@ -563,34 +670,28 @@ function insertRowAtTop(sheet, values) {
         .setFontWeight('normal');
     } catch (eFmt) {}
 
-    const range = sheet.getRange(2, 1, 1, values.length);
-    range.setValues([values]);
+    const range = sheet.getRange(2, 1, 1, cleanValues.length);
+    range.setValues([cleanValues]);
     try {
       sheet.getRange(2, 1).setNumberFormat('@');
     } catch (e) {}
   } finally {
-    if (hasLock) {
-      try { lock.releaseLock(); } catch (eRel) {}
-    }
+    try { lock.releaseLock(); } catch (eRel) {}
   }
 }
 
 function insertRowsAtTopBatch(sheet, rowsArray) {
   if (!sheet || !rowsArray || rowsArray.length === 0) return;
   const lock = LockService.getScriptLock();
-  let hasLock = false;
-  try {
-    hasLock = lock.tryLock(15000);
-  } catch (e) {
-    Logger.log('Aviso lock en insertRowsAtTopBatch: ' + e.toString());
-  }
+  lock.waitLock(20000);
 
   try {
     if (sheet.getLastRow() < 1 || sheet.getLastColumn() < 1) {
       ensureSheetHeadersAndVisibility(sheet);
     }
-    const count = rowsArray.length;
-    const cols = rowsArray[0].length;
+    const cleanRows = rowsArray.map(r => r.map(v => sanitizeSheetCell(v)));
+    const count = cleanRows.length;
+    const cols = cleanRows[0].length;
     sheet.insertRowsAfter(1, count);
 
     // Inmediatamente limpiar formato heredado en todo el bloque insertado
@@ -603,14 +704,12 @@ function insertRowsAtTopBatch(sheet, rowsArray) {
     } catch (eFmt) {}
 
     const range = sheet.getRange(2, 1, count, cols);
-    range.setValues(rowsArray);
+    range.setValues(cleanRows);
     try {
       sheet.getRange(2, 1, count, 1).setNumberFormat('@');
     } catch (e) {}
   } finally {
-    if (hasLock) {
-      try { lock.releaseLock(); } catch (eRel) {}
-    }
+    try { lock.releaseLock(); } catch (eRel) {}
   }
 }
 
@@ -701,6 +800,7 @@ function executeAction(action, data) {
     case 'getAcciones':               return getAcciones();
     case 'getRefrigeradores':         return getRefrigeradores();
     case 'getRefriLimpieza':          return getRefriLimpieza();
+    case 'getRefriHistorial':         return getRefriHistorial(data.equipo);
     case 'getElimSectores':           return getElimSectores();
     case 'getRegistros':              return getRegistros(data.mes, data.anio);
     case 'getRevisiones':             return getRevision(data.mes, data.anio);
@@ -718,26 +818,30 @@ function executeAction(action, data) {
     case 'getRecentLimpRefri':        return getRecentLimpRefri(data.limit);
     case 'getRecentConductividad':    return getRecentConductividad(data.limit);
     case 'getRecentCobas':            return getRecentCobas(data.limit);
+    case 'getRecentHematologia':      return getRecentMantencionArea('hematologia', data.limit);
+    case 'getRecentTecEspeciales':    return getRecentMantencionArea('tec-especiales', data.limit);
+    case 'getRecentMantencionArea':   return getRecentMantencionArea(data.area, data.limit);
     case 'getDiasNoHabilesHRT':       return getDiasNoHabilesHRT();
     case 'getPersonal':               return getPersonal();
     case 'savePersonal':              return savePersonal(data);
-    case 'deletePersonal':            return deletePersonal(data);
-    case 'seedMaestroPersonal':       return seedMaestroPersonal(data.initials || data.list);
-    case 'migrarInicialesAHistoricos': return migrarInicialesAHistoricos();
-    case 'setupMaestroPersonal':      return setupMaestroPersonal();
-    case 'runSetupTriggers':          return { success: true, message: setupTriggers() };
-    case 'testTriggerConsolidado':    return { success: true, result: triggerAlertaConsolidadaTermo() };
-    case 'testTriggerDatosNoRellenados': return { success: true, result: triggerDatosNoRellenados(data.hour ? parseInt(data.hour, 10) : null) };
-    case 'testTriggerMantencionSemanal': return { success: true, result: triggerMantencionSemanal(data.to || null) };
-    case 'applyConfig':               return applyNotificationConfig(data.hour, data.to);
+    case 'deletePersonal':            if (!requireAdminPassword(data)) return { success: false, error: 'Contraseña de administrador incorrecta.' }; return deletePersonal(data);
+    case 'seedMaestroPersonal':       if (!requireAdminPassword(data)) return { success: false, error: 'Contraseña de administrador incorrecta.' }; return seedMaestroPersonal(data.initials || data.list);
+    case 'migrarInicialesAHistoricos': if (!requireAdminPassword(data)) return { success: false, error: 'Contraseña de administrador incorrecta.' }; return migrarInicialesAHistoricos();
+    case 'setupMaestroPersonal':      if (!requireAdminPassword(data)) return { success: false, error: 'Contraseña de administrador incorrecta.' }; return setupMaestroPersonal();
+    case 'runSetupTriggers':          if (!requireAdminPassword(data)) return { success: false, error: 'Contraseña de administrador incorrecta.' }; return { success: true, message: setupTriggers() };
+    case 'testTriggerConsolidado':    if (!requireAdminPassword(data)) return { success: false, error: 'Contraseña de administrador incorrecta.' }; return { success: true, result: triggerAlertaConsolidadaTermo() };
+    case 'testTriggerDatosNoRellenados': if (!requireAdminPassword(data)) return { success: false, error: 'Contraseña de administrador incorrecta.' }; return { success: true, result: triggerDatosNoRellenados(data.hour ? parseInt(data.hour, 10) : null) };
+    case 'testTriggerMantencionSemanal': if (!requireAdminPassword(data)) return { success: false, error: 'Contraseña de administrador incorrecta.' }; return { success: true, result: triggerMantencionSemanal(data.to || null) };
+    case 'applyConfig':               if (!requireAdminPassword(data)) return { success: false, error: 'Contraseña de administrador incorrecta.' }; return applyNotificationConfig(data.hour, data.to);
     case 'getProjectTriggersInfo':    return getProjectTriggersInfo();
-    case 'deleteTriggersForCurrentUser': return deleteTriggersForCurrentUser();
-    case 'scheduleAutoTest':          return scheduleAutoTriggerInMinutes(data.minutes || 2);
+    case 'deleteTriggersForCurrentUser': if (!requireAdminPassword(data)) return { success: false, error: 'Contraseña de administrador incorrecta.' }; return deleteTriggersForCurrentUser();
+    case 'scheduleAutoTest':          if (!requireAdminPassword(data)) return { success: false, error: 'Contraseña de administrador incorrecta.' }; return scheduleAutoTriggerInMinutes(data.minutes || 2);
     case 'diagnosticarFaltantesMes':  return diagnosticarFaltantesMes(data);
+    case 'initMissingSheetsAndHeaders': if (!requireAdminPassword(data)) return { success: false, error: 'Contraseña de administrador incorrecta.' }; return { success: true, message: initializeSpreadsheet() };
     case 'getTriggerLogs':            return getTriggerLogs();
-    case 'limpiarFilasNegras':        return limpiarFilasNegrasYVacias();
-    case 'SETUP_INIT_TA':             return setup();
-    case 'REINIT':                    return reinitialize();
+    case 'limpiarFilasNegras':        if (!requireAdminPassword(data)) return { success: false, error: 'Contraseña de administrador incorrecta.' }; return limpiarFilasNegrasYVacias();
+    case 'SETUP_INIT_TA':             return { success: false, error: 'Acción deshabilitada desde endpoint público por seguridad. Ejecutar desde el editor de Apps Script.' };
+    case 'REINIT':                    return { success: false, error: 'Acción destructiva deshabilitada desde endpoint público por seguridad.' };
     case 'saveTermo':                 return saveTermo(data);
     case 'updateTermo':               return updateTermo(data);
     case 'deleteTermo':               return deleteTermo(data);
@@ -750,6 +854,9 @@ function executeAction(action, data) {
     case 'saveRefriTemp':             return saveRefriTemp(data);
     case 'updateRefriTemp':           return updateRefriTemp(data);
     case 'deleteRefriTemp':           return deleteRefriTemp(data);
+    case 'saveRefriBitacora':         return saveRefriBitacora(data);
+    case 'saveOrUpdateRefriMaestro':  return saveOrUpdateRefriMaestro(data);
+    case 'seedInventarioYBitacoraRefrigeradores': if (!requireAdminPassword(data)) return { success: false, error: 'Contraseña de administrador incorrecta.' }; return seedInventarioYBitacoraRefrigeradores();
     case 'saveLimpiezaRefri':         return saveLimpiezaRefri(data);
     case 'updateLimpRefri':           return updateLimpRefri(data);
     case 'deleteLimpRefri':           return deleteLimpRefri(data);
@@ -759,6 +866,9 @@ function executeAction(action, data) {
     case 'saveCobas':                 return saveCobas(data);
     case 'updateCobas':               return updateCobas(data);
     case 'deleteCobas':               return deleteCobas(data);
+    case 'saveMantencionArea':        return saveMantencionArea(data);
+    case 'updateMantencionArea':      return updateMantencionArea(data);
+    case 'deleteMantencionArea':      return deleteMantencionArea(data);
     case 'saveEtiquetadoraRegistro':  return saveEtiquetadoraRegistro(data);
     case 'updateEtiquetadoraMaestro': return updateEtiquetadoraMaestro(data);
     case 'marcarRevisado':            return marcarRevisado(data);
@@ -794,12 +904,51 @@ function getCentrifugas() {
   return data.slice(1).filter(r => r[0]).map(r => String(r[0]));
 }
 
+const CENTRIFUGA_UBICACIONES_REF = {
+  '1': 'Preanálisis',
+  '2': 'Preanálisis',
+  '3': 'Preanálisis',
+  '4': 'Preanálisis',
+  '5': 'Preanálisis',
+  '6': 'Inmunoquímica',
+  '7': 'Urgencias',
+  '8': 'Hematología',
+  '9': 'Fertilidad',
+  '10': 'Biología Molecular',
+  '11': 'TBC',
+  '12': 'Parasitología',
+  '13': 'Bacteriología',
+  '14': 'Orinas',
+  '18': 'Preanálisis',
+  '19': 'Preanálisis'
+};
+
+function getCentrifugaUbicacionBackend(nombre, explicitUbi) {
+  if (explicitUbi && String(explicitUbi).trim()) {
+    return String(explicitUbi).trim();
+  }
+  const m = String(nombre || '').match(/\d+/);
+  if (!m) return '';
+  return CENTRIFUGA_UBICACIONES_REF[m[0]] || '';
+}
+
+function formatCentrifugaConUbicacionBackend(nombre, explicitUbi) {
+  const base = String(nombre || '').trim();
+  if (!base) return '';
+  const ubi = getCentrifugaUbicacionBackend(base, explicitUbi);
+  return ubi ? (base + ' (' + ubi + ')') : base;
+}
+
 function getCentrifugasDetailed() {
   const data = getSheet(SHEETS.CENTRIFUGAS).getDataRange().getValues();
-  return data.slice(1).filter(r => r[0]).map(r => ({
-    nombre: String(r[0]).trim(),
-    horarioTurno: r[1] ? String(r[1]).trim().toLowerCase() : 'si'
-  }));
+  return data.slice(1).filter(r => r[0]).map(r => {
+    const nombre = String(r[0]).trim();
+    return {
+      nombre: nombre,
+      horarioTurno: r[1] ? String(r[1]).trim().toLowerCase() : 'si',
+      ubicacion: getCentrifugaUbicacionBackend(nombre, r[2])
+    };
+  });
 }
 
 function getSalas() {
@@ -820,18 +969,73 @@ function getAcciones() {
   return data.slice(1).filter(r => r[0]).map(r => String(r[0]));
 }
 
+function hasRefriRangeBackend(r) {
+  if (!r) return false;
+  const hasMin = (r.tempMin !== null && r.tempMin !== undefined && r.tempMin !== '' && !isNaN(parseFloat(r.tempMin)));
+  const hasMax = (r.tempMax !== null && r.tempMax !== undefined && r.tempMax !== '' && !isNaN(parseFloat(r.tempMax)));
+  return hasMin && hasMax;
+}
+
+function formatRefriRangeBackend(r) {
+  return hasRefriRangeBackend(r) ? (r.tempMin + '..' + r.tempMax + ' °C') : 'Sin rango';
+}
+
+function esRefriExigibleManualBackend(r) {
+  if (!r) return false;
+  const estado = String(r.estado || 'Operativo').trim();
+  if (estado === 'Dado de baja' || estado === 'Descompuesto / Sin uso' || estado === 'Apagado / Descongelación' || estado === 'En desuso') {
+    return false;
+  }
+  const ex = String(r.exigeManual || '').trim().toUpperCase();
+  if (ex === 'NO') return false;
+  if (ex === 'SI') return true;
+  // Retrocompatibilidad con filas legadas de 4 columnas
+  return !r.marca && !r.ubicacion;
+}
+
+function isTurnoRefriMatch(rowTurno, targetTurno) {
+  const rt = String(rowTurno || '').trim();
+  if (targetTurno === 'Mañana') return rt === 'Mañana';
+  return rt === 'Tarde' || rt === 'Noche' || rt === 'PM';
+}
+
 function getRefrigeradores() {
-  const data = getSheet(SHEETS.REFRI_MASTER).getDataRange().getValues();
-  return data.slice(1).filter(r => r[0]).map(r => ({
-    equipo: String(r[0]),
-    tipo: String(r[1]),
-    tempMin: parseFloat(r[2]),
-    tempMax: parseFloat(r[3])
-  }));
+  const sheet = getSheet(SHEETS.REFRI_MASTER);
+  if (!sheet) return [];
+  const data = sheet.getDataRange().getValues();
+  return data.slice(1).filter(r => r[0]).map(r => {
+    const rawCode = String(r[0]).trim();
+    const rawMarca = r[4] !== undefined && r[4] !== null ? String(r[4]).trim() : '';
+    const rawUbi = r[9] !== undefined && r[9] !== null ? String(r[9]).trim() : '';
+    const rawExige = r[11] !== undefined && r[11] !== null ? String(r[11]).trim().toUpperCase() : '';
+    const exigeDefault = (rawExige === 'SI' || rawExige === 'NO') ? rawExige : ((!rawMarca && !rawUbi) ? 'SI' : 'NO');
+    return {
+      equipo: rawCode,
+      tipo: r[1] ? String(r[1]).trim() : 'Refrigerador',
+      tempMin: (r[2] !== '' && r[2] !== null && r[2] !== undefined && !isNaN(parseFloat(r[2]))) ? parseFloat(r[2]) : null,
+      tempMax: (r[3] !== '' && r[3] !== null && r[3] !== undefined && !isNaN(parseFloat(r[3]))) ? parseFloat(r[3]) : null,
+      marca: rawMarca,
+      modelo: r[5] ? String(r[5]).trim() : '',
+      serie: r[6] ? String(r[6]).trim() : '',
+      inventario: r[7] ? String(r[7]).trim() : '',
+      puerta: r[8] ? String(r[8]).trim() : '',
+      ubicacion: rawUbi,
+      receptor: r[10] ? String(r[10]).trim() : '',
+      exigeManual: exigeDefault,
+      estado: r[12] ? String(r[12]).trim() : 'Operativo',
+      comentario: r[13] ? String(r[13]).trim() : ''
+    };
+  });
 }
 
 function getRefriLimpieza() {
-  const data = getSheet(SHEETS.REFRI_LIMP_MASTER).getDataRange().getValues();
+  const refris = getRefrigeradores();
+  if (refris && refris.length > 6) {
+    return refris.filter(r => r.estado !== 'Dado de baja').map(r => r.equipo);
+  }
+  const sheet = getSheet(SHEETS.REFRI_LIMP_MASTER);
+  if (!sheet) return [];
+  const data = sheet.getDataRange().getValues();
   return data.slice(1).filter(r => r[0]).map(r => String(r[0]));
 }
 
@@ -1038,53 +1242,71 @@ function getDiasNoHabilesHRT() {
 }
 
 function saveDiaNoHabilHRT(data) {
-  if (data.pwd !== 'admin123') {
+  if (!requireAdminPassword(data)) {
     return { success: false, error: 'Contraseña de administrador incorrecta.' };
   }
   if (!data.fecha) {
     return { success: false, error: 'Debe ingresar una fecha.' };
   }
   let fechaStr = data.fecha;
+  let fParsed = null;
   if (fechaStr.includes('-')) {
     const parts = fechaStr.split('-');
     if (parts.length === 3) {
+      fParsed = { dia: parseInt(parts[2], 10), mes: parseInt(parts[1], 10), anio: parseInt(parts[0], 10) };
       fechaStr = `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+  } else if (fechaStr.includes('/')) {
+    const parts = fechaStr.split('/');
+    if (parts.length === 3) {
+      fParsed = { dia: parseInt(parts[0], 10), mes: parseInt(parts[1], 10), anio: parseInt(parts[2], 10) };
     }
   }
 
   const sheet = getSheet(SHEETS.DIAS_NO_HABILES_HRT);
   sheet.appendRow([
-    fechaStr,
-    data.motivo || 'Feriado / Día no hábil HRT',
-    data.registradoPor || 'Admin'
+    sanitizeSheetCell(fechaStr),
+    sanitizeSheetCell(data.motivo || 'Feriado / Día no hábil HRT'),
+    sanitizeSheetCell(data.registradoPor || 'Admin')
   ]);
   try {
     sheet.getRange(sheet.getLastRow(), 1).setNumberFormat('@');
   } catch (e) {}
 
-  clearCacheKeys(['maestros_all', 'maestros_all_v3', 'maestros_all_v4', 'dias_no_habiles_hrt_list']);
+  const keysToClear = ['maestros_all', 'maestros_all_v3', 'maestros_all_v4', CACHE_KEY_MAESTROS, 'dias_no_habiles_hrt_list'];
+  if (fParsed && fParsed.mes && fParsed.anio) {
+    keysToClear.push(getCacheKey('dias_no_habiles', fParsed.mes, fParsed.anio));
+  }
+  clearCacheKeys(keysToClear);
   return { success: true, message: 'Día no hábil agregado correctamente.' };
 }
 
 function deleteDiaNoHabilHRT(data) {
-  if (data.pwd !== 'admin123') {
+  if (!requireAdminPassword(data)) {
     return { success: false, error: 'Contraseña de administrador incorrecta.' };
   }
   const sheet = getSheet(SHEETS.DIAS_NO_HABILES_HRT);
   const rows = sheet.getDataRange().getValues();
 
   let targetIndex = -1;
+  let fStrMatched = '';
   for (let i = 1; i < rows.length; i++) {
     let fStr = formatFechaValue(rows[i][0]);
     if (fStr === String(data.fecha).trim()) {
       targetIndex = i + 1;
+      fStrMatched = fStr;
       break;
     }
   }
 
   if (targetIndex !== -1) {
     sheet.deleteRow(targetIndex);
-    clearCacheKeys(['maestros_all', 'maestros_all_v3', 'maestros_all_v4', 'dias_no_habiles_hrt_list']);
+    const keysToClear = ['maestros_all', 'maestros_all_v3', 'maestros_all_v4', CACHE_KEY_MAESTROS, 'dias_no_habiles_hrt_list'];
+    const p = fStrMatched.split('/');
+    if (p.length === 3) {
+      keysToClear.push(getCacheKey('dias_no_habiles', parseInt(p[1], 10), parseInt(p[2], 10)));
+    }
+    clearCacheKeys(keysToClear);
     return { success: true, message: 'Día no hábil eliminado correctamente.' };
   }
   return { success: false, error: 'No se encontró la fecha especificada.' };
@@ -1154,7 +1376,7 @@ function setupMaestroPersonal() {
         todayStr
       ]);
       sheet.getRange(2, 1, rowsToInsert.length, 5).setValues(rowsToInsert);
-      clearCacheKeys(['personal_all_v2', 'maestros_all_v3', 'maestros_all']);
+      clearCacheKeys(['personal_all_v2', 'maestros_all_v3', 'maestros_all_v4', CACHE_KEY_MAESTROS, 'maestros_all']);
       _execPersonalCache = null;
       return {
         success: true,
@@ -1225,7 +1447,7 @@ function savePersonal(data) {
     } catch (e) {}
   }
 
-  clearCacheKeys(['personal_all_v2', 'maestros_all_v3', 'maestros_all_v4', 'maestros_all']);
+  clearCacheKeys(['personal_all_v2', 'maestros_all_v3', 'maestros_all_v4', CACHE_KEY_MAESTROS, 'maestros_all']);
   _execPersonalCache = null;
   return {
     success: true,
@@ -1243,7 +1465,7 @@ function deletePersonal(data) {
   for (let i = 1; i < rows.length; i++) {
     if (String(rows[i][0]).trim().toUpperCase() === iniciales) {
       sheet.deleteRow(i + 1);
-      clearCacheKeys(['personal_all_v2', 'maestros_all_v3', 'maestros_all_v4', 'maestros_all']);
+      clearCacheKeys(['personal_all_v2', 'maestros_all_v3', 'maestros_all_v4', CACHE_KEY_MAESTROS, 'maestros_all']);
       _execPersonalCache = null;
       return { success: true, message: `Funcionario (${iniciales}) eliminado de Maestro Personal.`, personal: getPersonal() };
     }
@@ -1311,10 +1533,20 @@ function migrarInicialesAHistoricos() {
 
     const range = sheet.getRange(1, 1, lastRow, lastCol);
     const data = range.getValues();
-    let replacedInSheet = 0;
+    const headers = data[0] || [];
+    const targetCols = [];
+    for (let c = 0; c < headers.length; c++) {
+      const h = String(headers[c] || '').toLowerCase();
+      if (h.indexOf('responsable') !== -1 || h.indexOf('revisor') !== -1 || h.indexOf('usuario') !== -1) {
+        targetCols.push(c);
+      }
+    }
+    if (targetCols.length === 0) return;
 
+    let replacedInSheet = 0;
     for (let r = 1; r < data.length; r++) {
-      for (let c = 0; c < data[r].length; c++) {
+      for (let t = 0; t < targetCols.length; t++) {
+        const c = targetCols[t];
         const val = String(data[r][c] || '').trim().toUpperCase();
         if (val && map[val]) {
           data[r][c] = map[val];
@@ -1341,11 +1573,12 @@ function migrarInicialesAHistoricos() {
 
 /** Devuelve todos los maestros en una sola llamada para optimizar carga */
 function getMaestros() {
-  const cacheKey = 'maestros_all_v4';
+  const cacheKey = CACHE_KEY_MAESTROS;
   let cached = getCachedJson(cacheKey);
   if (cached && cached.centrifugasDetailed && cached.areasDetailed && cached.salasDetailed && cached.elimSectores) {
     cached.serverTime = getServerTime();
     cached.personal = getPersonal();
+    cached.modulosActivos = getModulosActivos();
     return cached;
   }
   
@@ -1411,11 +1644,15 @@ function getSugerenciasHistoricas() {
     centObs: getUniqueColumnValues(SHEETS.CENT_REG, 7),
     mesonObs: getUniqueColumnValues(SHEETS.MESONES, 6),
     refriObs: getUniqueColumnValues(SHEETS.REFRI_REG, 10),
+    refriBitacoraDesc: getUniqueColumnValues(SHEETS.REFRI_BITACORA_REG, 6),
+    refriComentario: getUniqueColumnValues(SHEETS.REFRI_MASTER, 13),
     limpRefriObs: getUniqueColumnValues(SHEETS.LIMP_REFRI, 7),
     conductObs: getUniqueColumnValues(SHEETS.CONDUCT_REG, 7),
     etComentario: getUniqueColumnValues(SHEETS.ETIQUETADORAS_MASTER, 8),
     etBitacoraDesc: getUniqueColumnValues(SHEETS.ETIQUETADORAS_REG, 7),
-    cobasObs: getUniqueColumnValues(SHEETS.COBAS_REG, 8)
+    cobasObs: getUniqueColumnValues(SHEETS.COBAS_REG, 8),
+    hemaObs: getUniqueColumnValues(SHEETS.HEMA_REG, 9),
+    tecEspObs: getUniqueColumnValues(SHEETS.TEC_ESP_REG, 9)
   };
   
   setCachedJson(cacheKey, data, 7200); // 2 hours
@@ -1426,10 +1663,13 @@ function getSugerenciasHistoricas() {
 // Termo: Responsable | Temperatura (°C) | Humedad (%) | Fecha (dd/mm/aaaa) | Día | Mes | Año | Turno | Area | Acción Correctiva | Observaciones | Fecha de registro | Revisado_Por | Fecha_Revisión
 
 function saveTermo(data) {
-  if (!data.responsable || !data.temperatura || !data.humedad || !data.fecha || !data.area) {
+  const tempMissing = data.temperatura === undefined || data.temperatura === null || String(data.temperatura).trim() === '' || isNaN(parseFloat(data.temperatura));
+  const humMissing = data.humedad === undefined || data.humedad === null || String(data.humedad).trim() === '' || isNaN(parseFloat(data.humedad));
+  if (!data.responsable || tempMissing || humMissing || !data.fecha || !data.area) {
     return { success: false, error: 'Faltan campos obligatorios.' };
   }
-  const ampm = data.ampm || (new Date().getHours() < 12 ? 'AM' : 'PM');
+  const stNow = getServerTime();
+  const ampm = data.ampm || (stNow.hour < 12 ? 'AM' : 'PM');
   const errFuture = validarFechaNoFutura(data.fecha, ampm);
   if (errFuture) return { success: false, error: errFuture };
   const f = parseFecha(data.fecha);
@@ -1742,7 +1982,7 @@ function findRowIndexByTimestamp(sheetName, rowIndex, fechaRegistro, tsColIndex)
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return -1;
 
-  rowIndex = parseInt(rowIndex);
+  rowIndex = parseInt(rowIndex, 10);
   if (rowIndex >= 2 && rowIndex <= lastRow) {
     if (!fechaRegistro) return rowIndex;
     const val = sheet.getRange(rowIndex, tsColIndex).getValue();
@@ -1759,6 +1999,7 @@ function findRowIndexByTimestamp(sheetName, rowIndex, fechaRegistro, tsColIndex)
         return 2 + i;
       }
     }
+    return -1;
   }
 
   return (rowIndex >= 2 && rowIndex <= lastRow) ? rowIndex : -1;
@@ -1771,42 +2012,51 @@ function updateCentrifuga(data) {
   }
   const errFuture = validarFechaNoFutura(data.fecha);
   if (errFuture) return { success: false, error: errFuture };
-  const targetRow = findRowIndexByTimestamp(SHEETS.CENT_REG, data.rowIndex, data.fecha_registro, 9);
-  if (targetRow < 2) return { success: false, error: 'No se encontró el registro para actualizar.' };
+  return withScriptLock(function() {
+    const targetRow = findRowIndexByTimestamp(SHEETS.CENT_REG, data.rowIndex, data.fecha_registro, 9);
+    if (targetRow < 2) return { success: false, error: 'No se encontró el registro para actualizar (posiblemente fue movido o eliminado).' };
 
-  const sheet = getSheet(SHEETS.CENT_REG);
-  const f = parseFecha(data.fecha);
-  sheet.getRange(targetRow, 1, 1, 8).setValues([[
-    formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
-    data.centrifuga,
-    resolveNombreResponsable(data.responsable),
-    data.tipo_mantencion || 'Diaria',
-    data.observaciones || ''
-  ]]);
-  clearSheetCache('centrifugas', f.mes, f.anio);
-  return {
-    success: true,
-    message: 'Registro de Centrífuga actualizado.',
-    recentRecords: _getRecentRecordsSafely(getRecentCentrifugas, 20)
-  };
+    const sheet = getSheet(SHEETS.CENT_REG);
+    const oldMes = parseInt(sheet.getRange(targetRow, 3).getValue(), 10);
+    const oldAnio = parseInt(sheet.getRange(targetRow, 4).getValue(), 10);
+    const f = parseFecha(data.fecha);
+    sheet.getRange(targetRow, 1, 1, 8).setValues([[
+      formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
+      sanitizeSheetCell(data.centrifuga),
+      sanitizeSheetCell(resolveNombreResponsable(data.responsable)),
+      sanitizeSheetCell(data.tipo_mantencion || 'Diaria'),
+      sanitizeSheetCell(data.observaciones || '')
+    ]]);
+    clearSheetCache('centrifugas', f.mes, f.anio);
+    if (oldMes && oldAnio && (oldMes !== f.mes || oldAnio !== f.anio)) {
+      clearSheetCache('centrifugas', oldMes, oldAnio);
+    }
+    return {
+      success: true,
+      message: 'Registro de Centrífuga actualizado.',
+      recentRecords: _getRecentRecordsSafely(getRecentCentrifugas, 20)
+    };
+  });
 }
 
 function deleteCentrifuga(data) {
   if (!data.rowIndex) return { success: false, error: 'ID de registro no especificado.' };
-  const targetRow = findRowIndexByTimestamp(SHEETS.CENT_REG, data.rowIndex, data.fecha_registro, 9);
-  if (targetRow < 2) return { success: false, error: 'No se encontró el registro a eliminar.' };
+  return withScriptLock(function() {
+    const targetRow = findRowIndexByTimestamp(SHEETS.CENT_REG, data.rowIndex, data.fecha_registro, 9);
+    if (targetRow < 2) return { success: false, error: 'No se encontró el registro a eliminar.' };
 
-  const sheet = getSheet(SHEETS.CENT_REG);
-  const mes = data.mes || sheet.getRange(targetRow, 3).getValue();
-  const anio = data.anio || sheet.getRange(targetRow, 4).getValue();
-  sheet.deleteRow(targetRow);
-  if (mes && anio) clearSheetCache('centrifugas', mes, anio);
-  else clearCacheKeys([getCacheKey('recent', 'centrifugas')]);
-  return {
-    success: true,
-    message: 'Registro de Centrífuga eliminado.',
-    recentRecords: _getRecentRecordsSafely(getRecentCentrifugas, 20)
-  };
+    const sheet = getSheet(SHEETS.CENT_REG);
+    const mes = data.mes || sheet.getRange(targetRow, 3).getValue();
+    const anio = data.anio || sheet.getRange(targetRow, 4).getValue();
+    sheet.deleteRow(targetRow);
+    if (mes && anio) clearSheetCache('centrifugas', mes, anio);
+    else clearCacheKeys([getCacheKey('recent', 'centrifugas')]);
+    return {
+      success: true,
+      message: 'Registro de Centrífuga eliminado.',
+      recentRecords: _getRecentRecordsSafely(getRecentCentrifugas, 20)
+    };
+  });
 }
 
 // ── Update / Delete — Mesones ──────────────────────────────────
@@ -1816,90 +2066,114 @@ function updateMeson(data) {
   }
   const errFuture = validarFechaNoFutura(data.fecha);
   if (errFuture) return { success: false, error: errFuture };
-  const targetRow = findRowIndexByTimestamp(SHEETS.MESONES, data.rowIndex, data.fecha_registro, 8);
-  if (targetRow < 2) return { success: false, error: 'No se encontró el registro para actualizar.' };
+  return withScriptLock(function() {
+    const targetRow = findRowIndexByTimestamp(SHEETS.MESONES, data.rowIndex, data.fecha_registro, 8);
+    if (targetRow < 2) return { success: false, error: 'No se encontró el registro para actualizar.' };
 
-  const sheet = getSheet(SHEETS.MESONES);
-  const f = parseFecha(data.fecha);
-  sheet.getRange(targetRow, 1, 1, 7).setValues([[
-    formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
-    data.sala,
-    resolveNombreResponsable(data.responsable),
-    data.observaciones || ''
-  ]]);
-  clearSheetCache('mesones', f.mes, f.anio);
-  return {
-    success: true,
-    message: 'Registro de Mesón actualizado.',
-    recentRecords: _getRecentRecordsSafely(getRecentMesones, 20)
-  };
+    const sheet = getSheet(SHEETS.MESONES);
+    const oldMes = parseInt(sheet.getRange(targetRow, 3).getValue(), 10);
+    const oldAnio = parseInt(sheet.getRange(targetRow, 4).getValue(), 10);
+    const f = parseFecha(data.fecha);
+    sheet.getRange(targetRow, 1, 1, 7).setValues([[
+      formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
+      sanitizeSheetCell(data.sala),
+      sanitizeSheetCell(resolveNombreResponsable(data.responsable)),
+      sanitizeSheetCell(data.observaciones || '')
+    ]]);
+    clearSheetCache('mesones', f.mes, f.anio);
+    if (oldMes && oldAnio && (oldMes !== f.mes || oldAnio !== f.anio)) {
+      clearSheetCache('mesones', oldMes, oldAnio);
+    }
+    return {
+      success: true,
+      message: 'Registro de Mesón actualizado.',
+      recentRecords: _getRecentRecordsSafely(getRecentMesones, 20)
+    };
+  });
 }
 
 function deleteMeson(data) {
   if (!data.rowIndex) return { success: false, error: 'ID de registro no especificado.' };
-  const targetRow = findRowIndexByTimestamp(SHEETS.MESONES, data.rowIndex, data.fecha_registro, 8);
-  if (targetRow < 2) return { success: false, error: 'No se encontró el registro a eliminar.' };
+  return withScriptLock(function() {
+    const targetRow = findRowIndexByTimestamp(SHEETS.MESONES, data.rowIndex, data.fecha_registro, 8);
+    if (targetRow < 2) return { success: false, error: 'No se encontró el registro a eliminar.' };
 
-  const sheet = getSheet(SHEETS.MESONES);
-  const mes = data.mes || sheet.getRange(targetRow, 3).getValue();
-  const anio = data.anio || sheet.getRange(targetRow, 4).getValue();
-  sheet.deleteRow(targetRow);
-  if (mes && anio) clearSheetCache('mesones', mes, anio);
-  else clearCacheKeys([getCacheKey('recent', 'mesones')]);
-  return {
-    success: true,
-    message: 'Registro de Mesón eliminado.',
-    recentRecords: _getRecentRecordsSafely(getRecentMesones, 20)
-  };
+    const sheet = getSheet(SHEETS.MESONES);
+    const mes = data.mes || sheet.getRange(targetRow, 3).getValue();
+    const anio = data.anio || sheet.getRange(targetRow, 4).getValue();
+    sheet.deleteRow(targetRow);
+    if (mes && anio) clearSheetCache('mesones', mes, anio);
+    else clearCacheKeys([getCacheKey('recent', 'mesones')]);
+    return {
+      success: true,
+      message: 'Registro de Mesón eliminado.',
+      recentRecords: _getRecentRecordsSafely(getRecentMesones, 20)
+    };
+  });
 }
 
 // ── Update / Delete — Temp. Refrigeradores ─────────────────────
 function updateRefriTemp(data) {
-  if (!data.rowIndex || !data.responsable || !data.fecha || !data.equipo || data.temperatura === undefined) {
+  const rawEstadoTurno = String(data.estado_turno || '').trim().toUpperCase();
+  const rawTempStr = (data.temperatura !== undefined && data.temperatura !== null) ? String(data.temperatura).trim().toUpperCase() : '';
+  const isSpecialState = (rawEstadoTurno === 'APAGADO' || rawEstadoTurno === 'DESCONGELACIÓN' || rawEstadoTurno === 'DESCONGELACION' || rawTempStr === 'APAGADO' || rawTempStr === 'DESCONGELACIÓN' || rawTempStr === 'DESCONGELACION');
+  const specialVal = (rawEstadoTurno.indexOf('DESCONG') !== -1 || rawTempStr.indexOf('DESCONG') !== -1) ? 'DESCONGELACIÓN' : 'APAGADO';
+
+  if (!data.rowIndex || !data.responsable || !data.fecha || !data.equipo || (!isSpecialState && (rawTempStr === '' || isNaN(parseFloat(data.temperatura))))) {
     return { success: false, error: 'Faltan campos obligatorios para actualizar.' };
   }
   const ampm = data.ampm || (data.turno === 'Mañana' ? 'AM' : 'PM');
   const errFuture = validarFechaNoFutura(data.fecha, ampm);
   if (errFuture) return { success: false, error: errFuture };
-  const targetRow = findRowIndexByTimestamp(SHEETS.REFRI_REG, data.rowIndex, data.fecha_registro, 12);
-  if (targetRow < 2) return { success: false, error: 'No se encontró el registro para actualizar.' };
+  return withScriptLock(function() {
+    const targetRow = findRowIndexByTimestamp(SHEETS.REFRI_REG, data.rowIndex, data.fecha_registro, 12);
+    if (targetRow < 2) return { success: false, error: 'No se encontró el registro para actualizar.' };
 
-  const sheet = getSheet(SHEETS.REFRI_REG);
-  const f = parseFecha(data.fecha);
-  sheet.getRange(targetRow, 1, 1, 11).setValues([[
-    formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
-    resolveNombreResponsable(data.responsable),
-    parseFloat(data.temperatura),
-    data.turno || 'Mañana',
-    data.equipo,
-    data.tipo || '',
-    data.accion_correctiva || '',
-    data.observaciones || ''
-  ]]);
-  clearSheetCache('refriTemp', f.mes, f.anio);
-  return {
-    success: true,
-    message: 'Registro de Temp. Refrigerador actualizado.',
-    recentRecords: _getRecentRecordsSafely(getRecentRefriTemp, 20)
-  };
+    const sheet = getSheet(SHEETS.REFRI_REG);
+    const oldMes = parseInt(sheet.getRange(targetRow, 3).getValue(), 10);
+    const oldAnio = parseInt(sheet.getRange(targetRow, 4).getValue(), 10);
+    const f = parseFecha(data.fecha);
+    const tempCellVal = isSpecialState ? specialVal : parseFloat(data.temperatura);
+    sheet.getRange(targetRow, 1, 1, 11).setValues([[
+      formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
+      sanitizeSheetCell(resolveNombreResponsable(data.responsable)),
+      tempCellVal,
+      sanitizeSheetCell(data.turno || 'Mañana'),
+      sanitizeSheetCell(data.equipo),
+      sanitizeSheetCell(data.tipo || ''),
+      sanitizeSheetCell(isSpecialState ? '' : (data.accion_correctiva || '')),
+      sanitizeSheetCell(data.observaciones || '')
+    ]]);
+    clearSheetCache('refriTemp', f.mes, f.anio);
+    if (oldMes && oldAnio && (oldMes !== f.mes || oldAnio !== f.anio)) {
+      clearSheetCache('refriTemp', oldMes, oldAnio);
+    }
+    return {
+      success: true,
+      message: 'Registro de Temp. Refrigerador actualizado.',
+      recentRecords: _getRecentRecordsSafely(getRecentRefriTemp, 20)
+    };
+  });
 }
 
 function deleteRefriTemp(data) {
   if (!data.rowIndex) return { success: false, error: 'ID de registro no especificado.' };
-  const targetRow = findRowIndexByTimestamp(SHEETS.REFRI_REG, data.rowIndex, data.fecha_registro, 12);
-  if (targetRow < 2) return { success: false, error: 'No se encontró el registro a eliminar.' };
+  return withScriptLock(function() {
+    const targetRow = findRowIndexByTimestamp(SHEETS.REFRI_REG, data.rowIndex, data.fecha_registro, 12);
+    if (targetRow < 2) return { success: false, error: 'No se encontró el registro a eliminar.' };
 
-  const sheet = getSheet(SHEETS.REFRI_REG);
-  const mes = data.mes || sheet.getRange(targetRow, 3).getValue();
-  const anio = data.anio || sheet.getRange(targetRow, 4).getValue();
-  sheet.deleteRow(targetRow);
-  if (mes && anio) clearSheetCache('refriTemp', mes, anio);
-  else clearCacheKeys([getCacheKey('recent', 'refriTemp')]);
-  return {
-    success: true,
-    message: 'Registro de Temp. Refrigerador eliminado.',
-    recentRecords: _getRecentRecordsSafely(getRecentRefriTemp, 20)
-  };
+    const sheet = getSheet(SHEETS.REFRI_REG);
+    const mes = data.mes || sheet.getRange(targetRow, 3).getValue();
+    const anio = data.anio || sheet.getRange(targetRow, 4).getValue();
+    sheet.deleteRow(targetRow);
+    if (mes && anio) clearSheetCache('refriTemp', mes, anio);
+    else clearCacheKeys([getCacheKey('recent', 'refriTemp')]);
+    return {
+      success: true,
+      message: 'Registro de Temp. Refrigerador eliminado.',
+      recentRecords: _getRecentRecordsSafely(getRecentRefriTemp, 20)
+    };
+  });
 }
 
 // ── Update / Delete — Limpieza Refrigeradores ──────────────────
@@ -1909,88 +2183,106 @@ function updateLimpRefri(data) {
   }
   const errFuture = validarFechaNoFutura(data.fecha);
   if (errFuture) return { success: false, error: errFuture };
-  const targetRow = findRowIndexByTimestamp(SHEETS.LIMP_REFRI, data.rowIndex, data.fecha_registro, 9);
-  if (targetRow < 2) return { success: false, error: 'No se encontró el registro para actualizar.' };
+  return withScriptLock(function() {
+    const targetRow = findRowIndexByTimestamp(SHEETS.LIMP_REFRI, data.rowIndex, data.fecha_registro, 9);
+    if (targetRow < 2) return { success: false, error: 'No se encontró el registro para actualizar.' };
 
-  const sheet = getSheet(SHEETS.LIMP_REFRI);
-  const f = parseFecha(data.fecha);
-  sheet.getRange(targetRow, 1, 1, 8).setValues([[
-    formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
-    data.tipo_mantencion || 'Semanal (externa)',
-    data.equipo,
-    resolveNombreResponsable(data.responsable),
-    data.observaciones || ''
-  ]]);
-  clearSheetCache('limpiezaRefri', f.mes, f.anio);
-  return {
-    success: true,
-    message: 'Registro de Limpieza Refrigerador actualizado.',
-    recentRecords: _getRecentRecordsSafely(getRecentLimpRefri, 20)
-  };
+    const sheet = getSheet(SHEETS.LIMP_REFRI);
+    const oldMes = parseInt(sheet.getRange(targetRow, 3).getValue(), 10);
+    const oldAnio = parseInt(sheet.getRange(targetRow, 4).getValue(), 10);
+    const f = parseFecha(data.fecha);
+    sheet.getRange(targetRow, 1, 1, 8).setValues([[
+      formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
+      sanitizeSheetCell(data.tipo_mantencion || 'Semanal (externa)'),
+      sanitizeSheetCell(data.equipo),
+      sanitizeSheetCell(resolveNombreResponsable(data.responsable)),
+      sanitizeSheetCell(data.observaciones || '')
+    ]]);
+    clearSheetCache('limpiezaRefri', f.mes, f.anio);
+    if (oldMes && oldAnio && (oldMes !== f.mes || oldAnio !== f.anio)) {
+      clearSheetCache('limpiezaRefri', oldMes, oldAnio);
+    }
+    return {
+      success: true,
+      message: 'Registro de Limpieza Refrigerador actualizado.',
+      recentRecords: _getRecentRecordsSafely(getRecentLimpRefri, 20)
+    };
+  });
 }
 
 function deleteLimpRefri(data) {
   if (!data.rowIndex) return { success: false, error: 'ID de registro no especificado.' };
-  const targetRow = findRowIndexByTimestamp(SHEETS.LIMP_REFRI, data.rowIndex, data.fecha_registro, 9);
-  if (targetRow < 2) return { success: false, error: 'No se encontró el registro a eliminar.' };
+  return withScriptLock(function() {
+    const targetRow = findRowIndexByTimestamp(SHEETS.LIMP_REFRI, data.rowIndex, data.fecha_registro, 9);
+    if (targetRow < 2) return { success: false, error: 'No se encontró el registro a eliminar.' };
 
-  const sheet = getSheet(SHEETS.LIMP_REFRI);
-  const mes = data.mes || sheet.getRange(targetRow, 3).getValue();
-  const anio = data.anio || sheet.getRange(targetRow, 4).getValue();
-  sheet.deleteRow(targetRow);
-  if (mes && anio) clearSheetCache('limpiezaRefri', mes, anio);
-  else clearCacheKeys([getCacheKey('recent', 'limpiezaRefri')]);
-  return {
-    success: true,
-    message: 'Registro de Limpieza Refrigerador eliminado.',
-    recentRecords: _getRecentRecordsSafely(getRecentLimpRefri, 20)
-  };
+    const sheet = getSheet(SHEETS.LIMP_REFRI);
+    const mes = data.mes || sheet.getRange(targetRow, 3).getValue();
+    const anio = data.anio || sheet.getRange(targetRow, 4).getValue();
+    sheet.deleteRow(targetRow);
+    if (mes && anio) clearSheetCache('limpiezaRefri', mes, anio);
+    else clearCacheKeys([getCacheKey('recent', 'limpiezaRefri')]);
+    return {
+      success: true,
+      message: 'Registro de Limpieza Refrigerador eliminado.',
+      recentRecords: _getRecentRecordsSafely(getRecentLimpRefri, 20)
+    };
+  });
 }
 
 // ── Update / Delete — Conductividad ────────────────────────────
 function updateConductividad(data) {
-  if (!data.rowIndex || !data.responsable || !data.fecha || data.conductividad === undefined) {
+  if (!data.rowIndex || !data.responsable || !data.fecha || data.conductividad === undefined || data.conductividad === null || String(data.conductividad).trim() === '') {
     return { success: false, error: 'Faltan campos obligatorios para actualizar.' };
   }
   const ampm = data.ampm || (data.turno === 'Mañana' ? 'AM' : 'PM');
   const errFuture = validarFechaNoFutura(data.fecha, ampm);
   if (errFuture) return { success: false, error: errFuture };
-  const targetRow = findRowIndexByTimestamp(SHEETS.CONDUCT_REG, data.rowIndex, data.fecha_registro, 9);
-  if (targetRow < 2) return { success: false, error: 'No se encontró el registro para actualizar.' };
+  return withScriptLock(function() {
+    const targetRow = findRowIndexByTimestamp(SHEETS.CONDUCT_REG, data.rowIndex, data.fecha_registro, 9);
+    if (targetRow < 2) return { success: false, error: 'No se encontró el registro para actualizar.' };
 
-  const sheet = getSheet(SHEETS.CONDUCT_REG);
-  const f = parseFecha(data.fecha);
-  sheet.getRange(targetRow, 1, 1, 8).setValues([[
-    formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
-    resolveNombreResponsable(data.responsable),
-    parseFloat(data.conductividad),
-    data.turno || 'Mañana',
-    data.observaciones || ''
-  ]]);
-  clearSheetCache('conductividad', f.mes, f.anio);
-  return {
-    success: true,
-    message: 'Registro de Conductividad actualizado.',
-    recentRecords: _getRecentRecordsSafely(getRecentConductividad, 20)
-  };
+    const sheet = getSheet(SHEETS.CONDUCT_REG);
+    const oldMes = parseInt(sheet.getRange(targetRow, 3).getValue(), 10);
+    const oldAnio = parseInt(sheet.getRange(targetRow, 4).getValue(), 10);
+    const f = parseFecha(data.fecha);
+    sheet.getRange(targetRow, 1, 1, 8).setValues([[
+      formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
+      sanitizeSheetCell(resolveNombreResponsable(data.responsable)),
+      parseFloat(data.conductividad),
+      sanitizeSheetCell(data.turno || 'Mañana'),
+      sanitizeSheetCell(data.observaciones || '')
+    ]]);
+    clearSheetCache('conductividad', f.mes, f.anio);
+    if (oldMes && oldAnio && (oldMes !== f.mes || oldAnio !== f.anio)) {
+      clearSheetCache('conductividad', oldMes, oldAnio);
+    }
+    return {
+      success: true,
+      message: 'Registro de Conductividad actualizado.',
+      recentRecords: _getRecentRecordsSafely(getRecentConductividad, 20)
+    };
+  });
 }
 
 function deleteConductividad(data) {
   if (!data.rowIndex) return { success: false, error: 'ID de registro no especificado.' };
-  const targetRow = findRowIndexByTimestamp(SHEETS.CONDUCT_REG, data.rowIndex, data.fecha_registro, 9);
-  if (targetRow < 2) return { success: false, error: 'No se encontró el registro a eliminar.' };
+  return withScriptLock(function() {
+    const targetRow = findRowIndexByTimestamp(SHEETS.CONDUCT_REG, data.rowIndex, data.fecha_registro, 9);
+    if (targetRow < 2) return { success: false, error: 'No se encontró el registro a eliminar.' };
 
-  const sheet = getSheet(SHEETS.CONDUCT_REG);
-  const mes = data.mes || sheet.getRange(targetRow, 3).getValue();
-  const anio = data.anio || sheet.getRange(targetRow, 4).getValue();
-  sheet.deleteRow(targetRow);
-  if (mes && anio) clearSheetCache('conductividad', mes, anio);
-  else clearCacheKeys([getCacheKey('recent', 'conductividad')]);
-  return {
-    success: true,
-    message: 'Registro de Conductividad eliminado.',
-    recentRecords: _getRecentRecordsSafely(getRecentConductividad, 20)
-  };
+    const sheet = getSheet(SHEETS.CONDUCT_REG);
+    const mes = data.mes || sheet.getRange(targetRow, 3).getValue();
+    const anio = data.anio || sheet.getRange(targetRow, 4).getValue();
+    sheet.deleteRow(targetRow);
+    if (mes && anio) clearSheetCache('conductividad', mes, anio);
+    else clearCacheKeys([getCacheKey('recent', 'conductividad')]);
+    return {
+      success: true,
+      message: 'Registro de Conductividad eliminado.',
+      recentRecords: _getRecentRecordsSafely(getRecentConductividad, 20)
+    };
+  });
 }
 
 // ── Update / Delete — Cobas ──────────────────────────────────
@@ -2000,43 +2292,52 @@ function updateCobas(data) {
   }
   const errFuture = validarFechaNoFutura(data.fecha);
   if (errFuture) return { success: false, error: errFuture };
-  const targetRow = findRowIndexByTimestamp(SHEETS.COBAS_REG, data.rowIndex, data.fecha_registro, 10);
-  if (targetRow < 2) return { success: false, error: 'No se encontró el registro para actualizar.' };
+  return withScriptLock(function() {
+    const targetRow = findRowIndexByTimestamp(SHEETS.COBAS_REG, data.rowIndex, data.fecha_registro, 10);
+    if (targetRow < 2) return { success: false, error: 'No se encontró el registro para actualizar.' };
 
-  const sheet = getSheet(SHEETS.COBAS_REG);
-  const f = parseFecha(data.fecha);
-  sheet.getRange(targetRow, 1, 1, 9).setValues([[
-    formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
-    data.equipo,
-    resolveNombreResponsable(data.responsable),
-    data.frecuencia || '',
-    data.actividad || '',
-    data.observaciones || ''
-  ]]);
-  clearSheetCache('cobas', f.mes, f.anio);
-  return {
-    success: true,
-    message: 'Registro de Cobas actualizado.',
-    recentRecords: _getRecentRecordsSafely(getRecentCobas, 20)
-  };
+    const sheet = getSheet(SHEETS.COBAS_REG);
+    const oldMes = parseInt(sheet.getRange(targetRow, 3).getValue(), 10);
+    const oldAnio = parseInt(sheet.getRange(targetRow, 4).getValue(), 10);
+    const f = parseFecha(data.fecha);
+    sheet.getRange(targetRow, 1, 1, 9).setValues([[
+      formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
+      sanitizeSheetCell(data.equipo),
+      sanitizeSheetCell(resolveNombreResponsable(data.responsable)),
+      sanitizeSheetCell(data.frecuencia || ''),
+      sanitizeSheetCell(data.actividad || ''),
+      sanitizeSheetCell(data.observaciones || '')
+    ]]);
+    clearSheetCache('cobas', f.mes, f.anio);
+    if (oldMes && oldAnio && (oldMes !== f.mes || oldAnio !== f.anio)) {
+      clearSheetCache('cobas', oldMes, oldAnio);
+    }
+    return {
+      success: true,
+      message: 'Registro de Cobas actualizado.',
+      recentRecords: _getRecentRecordsSafely(getRecentCobas, 20)
+    };
+  });
 }
 
 function deleteCobas(data) {
   if (!data.rowIndex) return { success: false, error: 'ID de registro no especificado.' };
-  const targetRow = findRowIndexByTimestamp(SHEETS.COBAS_REG, data.rowIndex, data.fecha_registro, 10);
-  if (targetRow < 2) return { success: false, error: 'No se encontró el registro a eliminar.' };
+  return withScriptLock(function() {
+    const targetRow = findRowIndexByTimestamp(SHEETS.COBAS_REG, data.rowIndex, data.fecha_registro, 10);
+    if (targetRow < 2) return { success: false, error: 'No se encontró el registro a eliminar.' };
 
-  const sheet = getSheet(SHEETS.COBAS_REG);
-  const mes = data.mes || sheet.getRange(targetRow, 3).getValue();
-  const anio = data.anio || sheet.getRange(targetRow, 4).getValue();
-  sheet.deleteRow(targetRow);
-  if (mes && anio) clearSheetCache('cobas', mes, anio);
-  else clearCacheKeys([getCacheKey('recent', 'cobas')]);
-  return {
-    success: true,
-    message: 'Registro de Cobas eliminado.',
-    recentRecords: _getRecentRecordsSafely(getRecentCobas, 20)
-  };
+    const sheet = getSheet(SHEETS.COBAS_REG);
+    const mes = data.mes || sheet.getRange(targetRow, 3).getValue();
+    const anio = data.anio || sheet.getRange(targetRow, 4).getValue();
+    sheet.deleteRow(targetRow);
+    if (mes && anio) clearSheetCache('cobas', mes, anio);
+    else clearCacheKeys([getCacheKey('recent', 'cobas')]);
+    return {
+      success: true,
+      message: 'Registro de Cobas eliminado.',
+      recentRecords: _getRecentRecordsSafely(getRecentCobas, 20)
+    };
+  });
 }
 
 function findTermoRowIndex(rowIndex, fechaRegistro) {
@@ -2044,7 +2345,7 @@ function findTermoRowIndex(rowIndex, fechaRegistro) {
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return -1;
 
-  rowIndex = parseInt(rowIndex);
+  rowIndex = parseInt(rowIndex, 10);
   if (rowIndex >= 2 && rowIndex <= lastRow) {
     if (!fechaRegistro) return rowIndex;
     const val = sheet.getRange(rowIndex, 12).getValue();
@@ -2061,13 +2362,16 @@ function findTermoRowIndex(rowIndex, fechaRegistro) {
         return 2 + i;
       }
     }
+    return -1;
   }
 
   return (rowIndex >= 2 && rowIndex <= lastRow) ? rowIndex : -1;
 }
 
 function updateTermo(data) {
-  if (!data.rowIndex || !data.responsable || data.temperatura === undefined || data.humedad === undefined || !data.fecha || !data.area) {
+  const tempMissing = data.temperatura === undefined || data.temperatura === null || String(data.temperatura).trim() === '' || isNaN(parseFloat(data.temperatura));
+  const humMissing = data.humedad === undefined || data.humedad === null || String(data.humedad).trim() === '' || isNaN(parseFloat(data.humedad));
+  if (!data.rowIndex || !data.responsable || tempMissing || humMissing || !data.fecha || !data.area) {
     return { success: false, error: 'Faltan campos obligatorios para actualizar.' };
   }
 
@@ -2075,42 +2379,44 @@ function updateTermo(data) {
   const errFuture = validarFechaNoFutura(data.fecha, ampm);
   if (errFuture) return { success: false, error: errFuture };
 
-  const targetRow = findTermoRowIndex(data.rowIndex, data.fecha_registro);
-  if (targetRow < 2) {
-    return { success: false, error: 'No se encontró el registro para actualizar.' };
-  }
+  return withScriptLock(function() {
+    const targetRow = findTermoRowIndex(data.rowIndex, data.fecha_registro);
+    if (targetRow < 2) {
+      return { success: false, error: 'No se encontró el registro para actualizar.' };
+    }
 
-  const sheet = getSheet(SHEETS.TERMO);
-  const oldMes = sheet.getRange(targetRow, 3).getValue();
-  const oldAnio = sheet.getRange(targetRow, 4).getValue();
+    const sheet = getSheet(SHEETS.TERMO);
+    const oldMes = parseInt(sheet.getRange(targetRow, 3).getValue(), 10);
+    const oldAnio = parseInt(sheet.getRange(targetRow, 4).getValue(), 10);
 
-  const f = parseFecha(data.fecha);
-  const turno = ampm === 'AM' ? 'Mañana' : 'Tarde';
-  const temp = parseFloat(data.temperatura);
-  const hum = parseFloat(data.humedad);
+    const f = parseFecha(data.fecha);
+    const turno = ampm === 'AM' ? 'Mañana' : 'Tarde';
+    const temp = parseFloat(data.temperatura);
+    const hum = parseFloat(data.humedad);
 
-  sheet.getRange(targetRow, 1, 1, 11).setValues([[
-    formatFechaDDMMYYYY(f),
-    f.dia, f.mes, f.anio,
-    resolveNombreResponsable(data.responsable),
-    temp,
-    hum,
-    turno,
-    data.area,
-    data.accion_correctiva || '',
-    data.observaciones || ''
-  ]]);
+    sheet.getRange(targetRow, 1, 1, 11).setValues([[
+      formatFechaDDMMYYYY(f),
+      f.dia, f.mes, f.anio,
+      sanitizeSheetCell(resolveNombreResponsable(data.responsable)),
+      temp,
+      hum,
+      turno,
+      sanitizeSheetCell(data.area),
+      sanitizeSheetCell(data.accion_correctiva || ''),
+      sanitizeSheetCell(data.observaciones || '')
+    ]]);
 
-  clearSheetCache('termo', f.mes, f.anio);
-  if (oldMes && oldAnio && (oldMes !== f.mes || oldAnio !== f.anio)) {
-    clearSheetCache('termo', oldMes, oldAnio);
-  }
+    clearSheetCache('termo', f.mes, f.anio);
+    if (oldMes && oldAnio && (oldMes !== f.mes || oldAnio !== f.anio)) {
+      clearSheetCache('termo', oldMes, oldAnio);
+    }
 
-  return {
-    success: true,
-    message: 'Registro de Temperatura/Humedad actualizado.',
-    recentRecords: _getRecentRecordsSafely(getRecentTermo, 20)
-  };
+    return {
+      success: true,
+      message: 'Registro de Temperatura/Humedad actualizado.',
+      recentRecords: _getRecentRecordsSafely(getRecentTermo, 20)
+    };
+  });
 }
 
 function deleteTermo(data) {
@@ -2118,28 +2424,30 @@ function deleteTermo(data) {
     return { success: false, error: 'ID de registro no especificado.' };
   }
 
-  const targetRow = findTermoRowIndex(data.rowIndex, data.fecha_registro);
-  if (targetRow < 2) {
-    return { success: false, error: 'No se encontró el registro a eliminar.' };
-  }
+  return withScriptLock(function() {
+    const targetRow = findTermoRowIndex(data.rowIndex, data.fecha_registro);
+    if (targetRow < 2) {
+      return { success: false, error: 'No se encontró el registro a eliminar.' };
+    }
 
-  const sheet = getSheet(SHEETS.TERMO);
-  const mes = data.mes || sheet.getRange(targetRow, 3).getValue();
-  const anio = data.anio || sheet.getRange(targetRow, 4).getValue();
+    const sheet = getSheet(SHEETS.TERMO);
+    const mes = data.mes || sheet.getRange(targetRow, 3).getValue();
+    const anio = data.anio || sheet.getRange(targetRow, 4).getValue();
 
-  sheet.deleteRow(targetRow);
+    sheet.deleteRow(targetRow);
 
-  if (mes && anio) {
-    clearSheetCache('termo', mes, anio);
-  } else {
-    clearCacheKeys([getCacheKey('recent', 'termo')]);
-  }
+    if (mes && anio) {
+      clearSheetCache('termo', mes, anio);
+    } else {
+      clearCacheKeys([getCacheKey('recent', 'termo')]);
+    }
 
-  return {
-    success: true,
-    message: 'Registro de Temperatura/Humedad eliminado.',
-    recentRecords: _getRecentRecordsSafely(getRecentTermo, 20)
-  };
+    return {
+      success: true,
+      message: 'Registro de Temperatura/Humedad eliminado.',
+      recentRecords: _getRecentRecordsSafely(getRecentTermo, 20)
+    };
+  });
 }
 
 // Centrifugas: Fecha | Día | Mes | Año | Centrifuga | Responsable | Tipo_Mantencion | Observaciones | Fecha de registro | Revisado_Por | Fecha_Revisión
@@ -2164,17 +2472,17 @@ function saveCentrifuga(data) {
   }
 
   const f = parseFecha(data.fecha);
-  const ts = getFechaRegistroFormatted();
+  const nowTs = new Date();
   const respName = resolveNombreResponsable(data.responsable);
   const sheet = getSheet(SHEETS.CENT_REG);
   
-  const rows = centrifugas.map(cent => [
+  const rows = centrifugas.map((cent, idx) => [
     formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
     cent,
     respName,
     data.tipo_mantencion || 'Diaria',
     data.observaciones || '',
-    ts,
+    getFechaRegistroFormatted(nowTs, idx),
     '',  // Revisado_Por
     '',  // Fecha_Revisión
     ''   // Obs._Revisión
@@ -2189,7 +2497,7 @@ function saveCentrifuga(data) {
     rowIndex: 2 + idx,
     fecha: formatFechaDDMMYYYY(f), dia: f.dia, mes: f.mes, anio: f.anio,
     centrifuga: cent, responsable: respName, tipo_mantencion: data.tipo_mantencion || 'Diaria',
-    observaciones: data.observaciones || '', fecha_registro: ts, revisado_por: '', fecha_revision: '', obs_revision: ''
+    observaciones: data.observaciones || '', fecha_registro: getFechaRegistroFormatted(nowTs, idx), revisado_por: '', fecha_revision: '', obs_revision: ''
   }));
   updateRecordCacheOnSaveBatch('centrifugas', f.mes, f.anio, mappedList, recentList);
   return {
@@ -2222,16 +2530,16 @@ function saveMesones(data) {
   }
 
   const f = parseFecha(data.fecha);
-  const ts = getFechaRegistroFormatted();
+  const nowTs = new Date();
   const respName = resolveNombreResponsable(data.responsable);
   const sheet = getSheet(SHEETS.MESONES);
   
-  const rows = salas.map(sala => [
+  const rows = salas.map((sala, idx) => [
     formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
     sala,
     respName,
     data.observaciones || '',
-    ts,
+    getFechaRegistroFormatted(nowTs, idx),
     '',  // Revisado_Por
     '',  // Fecha_Revisión
     ''   // Obs._Revisión
@@ -2247,7 +2555,7 @@ function saveMesones(data) {
     rowIndex: 2 + idx,
     fecha: formatFechaDDMMYYYY(f), dia: f.dia, mes: f.mes, anio: f.anio,
     sala: sala, responsable: respName, observaciones: data.observaciones || '',
-    fecha_registro: ts, revisado_por: '', fecha_revision: '', obs_revision: ''
+    fecha_registro: getFechaRegistroFormatted(nowTs, idx), revisado_por: '', fecha_revision: '', obs_revision: ''
   }));
   updateRecordCacheOnSaveBatch('mesones', f.mes, f.anio, mappedList, recentList);
   return {
@@ -2259,10 +2567,17 @@ function saveMesones(data) {
 
 // RefriTemp: Responsable | Temperatura (°C) | Fecha | Día | Mes | Año | Turno | Equipo | Tipo | Acción Correctiva | Observaciones | Fecha de registro | Revisado_Por | Fecha_Revisión
 function saveRefriTemp(data) {
-  if (!data.responsable || !data.temperatura || !data.fecha || !data.equipo) {
+  const rawEstadoTurno = String(data.estado_turno || '').trim().toUpperCase();
+  const rawTempStr = (data.temperatura !== undefined && data.temperatura !== null) ? String(data.temperatura).trim().toUpperCase() : '';
+  const isSpecialState = (rawEstadoTurno === 'APAGADO' || rawEstadoTurno === 'DESCONGELACIÓN' || rawEstadoTurno === 'DESCONGELACION' || rawTempStr === 'APAGADO' || rawTempStr === 'DESCONGELACIÓN' || rawTempStr === 'DESCONGELACION');
+  const specialVal = (rawEstadoTurno.indexOf('DESCONG') !== -1 || rawTempStr.indexOf('DESCONG') !== -1) ? 'DESCONGELACIÓN' : 'APAGADO';
+
+  const tempMissing = !isSpecialState && (data.temperatura === undefined || data.temperatura === null || String(data.temperatura).trim() === '' || isNaN(parseFloat(data.temperatura)));
+  if (!data.responsable || tempMissing || !data.fecha || !data.equipo) {
     return { success: false, error: 'Faltan campos obligatorios.' };
   }
-  const ampm = data.ampm || (new Date().getHours() < 12 ? 'AM' : 'PM');
+  const stNow = getServerTime();
+  const ampm = data.ampm || (stNow.hour < 12 ? 'AM' : 'PM');
   const errFuture = validarFechaNoFutura(data.fecha, ampm);
   if (errFuture) return { success: false, error: errFuture };
 
@@ -2278,17 +2593,18 @@ function saveRefriTemp(data) {
 
   const f = parseFecha(data.fecha);
   const ts = getFechaRegistroFormatted();
-  const turno = ampm === 'AM' ? 'Mañana' : 'Tarde';
-  const accion = data.accion_correctiva || '';
-  const temp = parseFloat(data.temperatura);
+  const turno = ampm === 'AM' ? 'Mañana' : 'Noche';
+  const accion = isSpecialState ? '' : (data.accion_correctiva || '');
+  const temp = isSpecialState ? specialVal : parseFloat(data.temperatura);
 
   // Get range for equipment
   const refris = getRefrigeradores();
   const equipo = refris.find(r => r.equipo === data.equipo);
-  const tempMin = equipo ? equipo.tempMin : 2;
-  const tempMax = equipo ? equipo.tempMax : 8;
+  const hasRange = hasRefriRangeBackend(equipo);
+  const tempMin = hasRange ? parseFloat(equipo.tempMin) : null;
+  const tempMax = hasRange ? parseFloat(equipo.tempMax) : null;
   const tipo = equipo ? equipo.tipo : 'Refrigerador';
-  const tempOOR = temp < tempMin || temp > tempMax;
+  const tempOOR = !isSpecialState && hasRange && (temp < tempMin || temp > tempMax);
 
   const nombreResp = resolveNombreResponsable(data.responsable);
 
@@ -2366,17 +2682,17 @@ function saveLimpiezaRefri(data) {
   }
 
   const f = parseFecha(data.fecha);
-  const ts = getFechaRegistroFormatted();
+  const nowTs = new Date();
   const respName = resolveNombreResponsable(data.responsable);
   const sheet = getSheet(SHEETS.LIMP_REFRI);
 
-  const rows = equipos.map(eq => [
+  const rows = equipos.map((eq, idx) => [
     formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
     data.tipo_mantencion,
     eq,
     respName,
     data.observaciones || '',
-    ts,
+    getFechaRegistroFormatted(nowTs, idx),
     '',  // Revisado_Por
     '',  // Fecha_Revisión
     ''   // Obs._Revisión
@@ -2392,7 +2708,7 @@ function saveLimpiezaRefri(data) {
     rowIndex: 2 + idx,
     fecha: formatFechaDDMMYYYY(f), dia: f.dia, mes: f.mes, anio: f.anio,
     tipo_mantencion: data.tipo_mantencion, equipo: eq, responsable: respName,
-    observaciones: data.observaciones || '', fecha_registro: ts, revisado_por: '', fecha_revision: '', obs_revision: ''
+    observaciones: data.observaciones || '', fecha_registro: getFechaRegistroFormatted(nowTs, idx), revisado_por: '', fecha_revision: '', obs_revision: ''
   }));
   updateRecordCacheOnSaveBatch('limpiezaRefri', f.mes, f.anio, mappedList, recentList);
   return {
@@ -2404,10 +2720,12 @@ function saveLimpiezaRefri(data) {
 
 // Conductividad: Responsable | Conductividad (µS/cm) | Fecha | Día | Mes | Año | Turno | Observaciones | Fecha de registro | Revisado_Por | Fecha_Revisión
 function saveConductividad(data) {
-  if (!data.responsable || !data.fecha || data.conductividad === undefined || data.conductividad === '') {
+  const condMissing = data.conductividad === undefined || data.conductividad === null || String(data.conductividad).trim() === '' || isNaN(parseFloat(data.conductividad));
+  if (!data.responsable || !data.fecha || condMissing) {
     return { success: false, error: 'Faltan campos obligatorios.' };
   }
-  const ampm = data.ampm || (new Date().getHours() < 12 ? 'AM' : 'PM');
+  const stNow = getServerTime();
+  const ampm = data.ampm || (stNow.hour < 12 ? 'AM' : 'PM');
   const errFuture = validarFechaNoFutura(data.fecha, ampm);
   if (errFuture) return { success: false, error: errFuture };
 
@@ -2494,18 +2812,18 @@ function saveCobas(data) {
   }
 
   const f = parseFecha(data.fecha);
-  const ts = getFechaRegistroFormatted();
+  const nowTs = new Date();
   const sheet = getSheet(SHEETS.COBAS_REG);
   const respName = resolveNombreResponsable(data.responsable);
   
-  const rows = data.actividades.map(act => [
+  const rows = data.actividades.map((act, idx) => [
     formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
     data.equipo,
     respName,
     act.frecuencia,
     act.nombre,
     data.observaciones || '',
-    ts,
+    getFechaRegistroFormatted(nowTs, idx),
     '',  // Revisado_Por
     '',  // Fecha_Revisión
     ''   // Obs._Revisión
@@ -2521,7 +2839,7 @@ function saveCobas(data) {
     rowIndex: 2 + idx,
     fecha: formatFechaDDMMYYYY(f), dia: f.dia, mes: f.mes, anio: f.anio,
     equipo: data.equipo, responsable: respName, frecuencia: act.frecuencia, actividad: act.nombre,
-    observaciones: data.observaciones || '', fecha_registro: ts, revisado_por: '', fecha_revision: '', obs_revision: ''
+    observaciones: data.observaciones || '', fecha_registro: getFechaRegistroFormatted(nowTs, idx), revisado_por: '', fecha_revision: '', obs_revision: ''
   }));
   updateRecordCacheOnSaveBatch('cobas', f.mes, f.anio, mappedList, recentList);
   return {
@@ -2529,6 +2847,198 @@ function saveCobas(data) {
     message: data.actividades.length + ' tarea(s) de Cobas guardada(s).',
     recentRecords: _getRecentRecordsSafely(getRecentCobas, 20)
   };
+}
+
+// ── Mantención Hematología & Técnicas Especiales (Motor Unificado) ──
+function _getMantAreaConfig(area) {
+  if (area === 'tec-especiales' || area === 'tecEspeciales') {
+    return { areaKey: 'tec-especiales', cachePrefix: 'tecEspeciales', sheetName: SHEETS.TEC_ESP_REG, label: 'Técnicas Especiales' };
+  }
+  return { areaKey: 'hematologia', cachePrefix: 'hematologia', sheetName: SHEETS.HEMA_REG, label: 'Hematología' };
+}
+
+function getRecentMantencionArea(area, limit) {
+  const cfg = _getMantAreaConfig(area);
+  limit = parseInt(limit, 10) || 25;
+  const cacheKey = getCacheKey('recent', cfg.cachePrefix);
+  const cached = getCachedJson(cacheKey);
+  if (cached && Array.isArray(cached)) return { success: true, records: cached };
+
+  const sheet = getSheet(cfg.sheetName);
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return { success: true, records: [] };
+
+  const endRow = Math.min(lastRow, 1 + limit);
+  const numRows = endRow - 1;
+  const data = sheet.getRange(2, 1, numRows, 14).getValues();
+  const records = data.map((r, idx) => {
+    const fechaStr = getFechaFromRow(r);
+    const tsStr = r[10] instanceof Date ? getFechaRegistroFormatted(r[10]) : String(r[10] || '');
+    return {
+      rowIndex: 2 + idx,
+      fecha: fechaStr,
+      dia: r[1], mes: r[2], anio: r[3],
+      subgrupo: r[4] ? String(r[4]) : '',
+      equipo: r[5] ? String(r[5]) : '',
+      responsable: r[6] ? String(r[6]) : '',
+      frecuencia: r[7] ? String(r[7]) : '',
+      actividad: r[8] ? String(r[8]) : '',
+      observaciones: r[9] ? String(r[9]) : '',
+      fecha_registro: tsStr,
+      revisado_por: r[11] ? String(r[11]) : '',
+      fecha_revision: r[12] ? String(r[12]) : '',
+      obs_revision: r[13] ? String(r[13]) : ''
+    };
+  });
+  setCachedJson(cacheKey, records, CACHE_TTL_RECENT);
+  return { success: true, records: records };
+}
+
+function saveMantencionArea(data) {
+  const cfg = _getMantAreaConfig(data.area);
+  const equipos = (Array.isArray(data.equipos) && data.equipos.length > 0)
+    ? data.equipos
+    : (data.equipo ? [data.equipo] : []);
+  if (!data.responsable || !data.fecha || equipos.length === 0 || !data.actividades || !data.actividades.length) {
+    return { success: false, error: 'Faltan campos obligatorios.' };
+  }
+  const errFuture = validarFechaNoFutura(data.fecha);
+  if (errFuture) return { success: false, error: errFuture };
+
+  const dedupe = checkSubmissionFingerprint('saveMantencionArea', data);
+  if (dedupe && dedupe.isDuplicate) {
+    return {
+      success: true,
+      message: 'Registro de ' + cfg.label + ' guardado (reintento confirmado).',
+      recentRecords: _getRecentRecordsSafely(function(lim) { return getRecentMantencionArea(cfg.areaKey, lim); }, 25),
+      deduplicated: true
+    };
+  }
+
+  const f = parseFecha(data.fecha);
+  const nowTs = new Date();
+  const sheet = getSheet(cfg.sheetName);
+  const respName = resolveNombreResponsable(data.responsable);
+
+  let obsFinal = data.observaciones ? String(data.observaciones).trim() : '';
+  if (data.serie && String(data.serie).trim()) {
+    obsFinal = (obsFinal ? obsFinal + ' | ' : '') + 'Serie: ' + String(data.serie).trim();
+  }
+  if (data.se_soluciona && String(data.se_soluciona).trim() && String(data.se_soluciona).trim() !== 'No aplica') {
+    obsFinal = (obsFinal ? obsFinal + ' | ' : '') + 'Se soluciona: ' + String(data.se_soluciona).trim();
+  }
+
+  const rows = [];
+  const mappedList = [];
+  const recentList = [];
+  let batchIdx = 0;
+
+  equipos.forEach(function(eqName) {
+    const eqMeta = EQUIPOS_MANT_BACKEND.find(function(x) { return x.nombre === eqName || x.id === eqName; });
+    const subgrupo = (eqMeta ? eqMeta.subgrupo : '') || data.subgrupo || '';
+    const nombreFinal = eqMeta ? eqMeta.nombre : eqName;
+
+    data.actividades.forEach(function(act) {
+      const freq = act.frecuencia || 'Diaria';
+      const actNombre = act.nombre || String(act);
+      const tsUnique = getFechaRegistroFormatted(nowTs, batchIdx);
+      rows.push([
+        formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
+        subgrupo,
+        nombreFinal,
+        respName,
+        freq,
+        actNombre,
+        obsFinal,
+        tsUnique,
+        '', '', ''
+      ]);
+      mappedList.push({
+        fecha: formatFechaDDMMYYYY(f), dia: f.dia, mes: f.mes, anio: f.anio,
+        subgrupo: subgrupo, equipo: nombreFinal, responsable: respName,
+        frecuencia: freq, actividad: actNombre, observaciones: obsFinal,
+        revisado_por: '', fecha_revision: '', obs_revision: ''
+      });
+      recentList.push({
+        rowIndex: 2 + batchIdx,
+        fecha: formatFechaDDMMYYYY(f), dia: f.dia, mes: f.mes, anio: f.anio,
+        subgrupo: subgrupo, equipo: nombreFinal, responsable: respName,
+        frecuencia: freq, actividad: actNombre, observaciones: obsFinal,
+        fecha_registro: tsUnique, revisado_por: '', fecha_revision: '', obs_revision: ''
+      });
+      batchIdx++;
+    });
+  });
+
+  insertRowsAtTopBatch(sheet, rows);
+  updateRecordCacheOnSaveBatch(cfg.cachePrefix, f.mes, f.anio, mappedList, recentList);
+  return {
+    success: true,
+    message: rows.length + ' registro(s) de ' + cfg.label + ' guardado(s).',
+    recentRecords: _getRecentRecordsSafely(function(lim) { return getRecentMantencionArea(cfg.areaKey, lim); }, 25)
+  };
+}
+
+function updateMantencionArea(data) {
+  const cfg = _getMantAreaConfig(data.area);
+  if (!data.rowIndex || !data.responsable || !data.fecha || !data.equipo) {
+    return { success: false, error: 'Faltan campos obligatorios para actualizar.' };
+  }
+  const errFuture = validarFechaNoFutura(data.fecha);
+  if (errFuture) return { success: false, error: errFuture };
+
+  return withScriptLock(function() {
+    const targetRow = findRowIndexByTimestamp(cfg.sheetName, data.rowIndex, data.fecha_registro, 11);
+    if (targetRow < 2) return { success: false, error: 'No se encontró el registro para actualizar.' };
+
+    const sheet = getSheet(cfg.sheetName);
+    const oldMes = parseInt(sheet.getRange(targetRow, 3).getValue(), 10);
+    const oldAnio = parseInt(sheet.getRange(targetRow, 4).getValue(), 10);
+    const oldSub = String(sheet.getRange(targetRow, 5).getValue() || '');
+    const f = parseFecha(data.fecha);
+    const eqMeta = EQUIPOS_MANT_BACKEND.find(function(x) { return x.nombre === data.equipo || x.id === data.equipo; });
+    const subgrupo = (eqMeta ? eqMeta.subgrupo : '') || data.subgrupo || oldSub;
+
+    sheet.getRange(targetRow, 1, 1, 10).setValues([[
+      formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
+      sanitizeSheetCell(subgrupo),
+      sanitizeSheetCell(eqMeta ? eqMeta.nombre : data.equipo),
+      sanitizeSheetCell(resolveNombreResponsable(data.responsable)),
+      sanitizeSheetCell(data.frecuencia || 'Diaria'),
+      sanitizeSheetCell(data.actividad || ''),
+      sanitizeSheetCell(data.observaciones || '')
+    ]]);
+    clearSheetCache(cfg.cachePrefix, f.mes, f.anio);
+    if (oldMes && oldAnio && (oldMes !== f.mes || oldAnio !== f.anio)) {
+      clearSheetCache(cfg.cachePrefix, oldMes, oldAnio);
+    }
+    return {
+      success: true,
+      message: 'Registro de ' + cfg.label + ' actualizado.',
+      recentRecords: _getRecentRecordsSafely(function(lim) { return getRecentMantencionArea(cfg.areaKey, lim); }, 25)
+    };
+  });
+}
+
+function deleteMantencionArea(data) {
+  const cfg = _getMantAreaConfig(data.area);
+  if (!data.rowIndex) return { success: false, error: 'ID de registro no especificado.' };
+  return withScriptLock(function() {
+    const targetRow = findRowIndexByTimestamp(cfg.sheetName, data.rowIndex, data.fecha_registro, 11);
+    if (targetRow < 2) return { success: false, error: 'No se encontró el registro a eliminar.' };
+
+    const sheet = getSheet(cfg.sheetName);
+    const mes = data.mes || sheet.getRange(targetRow, 3).getValue();
+    const anio = data.anio || sheet.getRange(targetRow, 4).getValue();
+    sheet.deleteRow(targetRow);
+    if (mes && anio) clearSheetCache(cfg.cachePrefix, mes, anio);
+    else clearCacheKeys([getCacheKey('recent', cfg.cachePrefix)]);
+    return {
+      success: true,
+      message: 'Registro de ' + cfg.label + ' eliminado.',
+      recentRecords: _getRecentRecordsSafely(function(lim) { return getRecentMantencionArea(cfg.areaKey, lim); }, 25)
+    };
+  });
 }
 
 // ── Dashboard / Consultas ─────────────────────────────────────
@@ -2575,6 +3085,18 @@ function getRegistros(mes, anio) {
       equipo: r[4], responsable: r[5], frecuencia: r[6], actividad: r[7],
       observaciones: r[8], revisado_por: r[10] || '', fecha_revision: r[11] || '', obs_revision: r[12] || ''
     }) },
+    { key: 'hematologia',   sheetName: SHEETS.HEMA_REG,    colMes: 2, colAnio: 3, maxCols: 14, mapper: r => ({
+      fecha: getFechaFromRow(r), dia: r[1], mes: r[2], anio: r[3],
+      subgrupo: r[4] || '', equipo: r[5] || '', responsable: r[6] || '',
+      frecuencia: r[7] || '', actividad: r[8] || '', observaciones: r[9] || '',
+      revisado_por: r[11] || '', fecha_revision: r[12] || '', obs_revision: r[13] || ''
+    }) },
+    { key: 'tecEspeciales', sheetName: SHEETS.TEC_ESP_REG, colMes: 2, colAnio: 3, maxCols: 14, mapper: r => ({
+      fecha: getFechaFromRow(r), dia: r[1], mes: r[2], anio: r[3],
+      subgrupo: r[4] || '', equipo: r[5] || '', responsable: r[6] || '',
+      frecuencia: r[7] || '', actividad: r[8] || '', observaciones: r[9] || '',
+      revisado_por: r[11] || '', fecha_revision: r[12] || '', obs_revision: r[13] || ''
+    }) },
     { key: 'elimMuestras',  sheetName: SHEETS.ELIM_MUESTRAS, colMes: 2, colAnio: 3, maxCols: 11, mapper: (r, rowIdx, headerRow) => {
       const hasSectorCol = (headerRow && headerRow.length >= 5)
         ? (String(headerRow[4]).trim().toLowerCase() === 'sector')
@@ -2597,6 +3119,7 @@ function getRegistros(mes, anio) {
   result.revisiones = getRevision(mes, anio);
 
   const ss = getSpreadsheet();
+  const targetYm = anio * 100 + mes;
 
   sheetsToFetch.forEach(cfg => {
     const cacheKey = getCacheKey('regs', cfg.key, mes, anio);
@@ -2616,13 +3139,27 @@ function getRegistros(mes, anio) {
         return;
       }
       const maxCols = cfg.maxCols || 15;
-      const rows = sheet.getRange(1, 1, lastRow, maxCols).getValues();
+      // Lectura optimizada LIFO: si hay > 4000 filas históricas, leer primero las 3500 superiores
+      let rows;
+      const LIFO_WINDOW = 3500;
+      if (lastRow > 4000) {
+        rows = sheet.getRange(1, 1, LIFO_WINDOW, maxCols).getValues();
+        const tailRow = rows[rows.length - 1];
+        const tailM = parseInt(tailRow[cfg.colMes], 10);
+        const tailY = parseInt(tailRow[cfg.colAnio], 10);
+        if (!isNaN(tailM) && !isNaN(tailY) && (tailY * 100 + tailM) >= targetYm) {
+          const restRows = sheet.getRange(LIFO_WINDOW + 1, 1, lastRow - LIFO_WINDOW, maxCols).getValues();
+          rows = rows.concat(restRows);
+        }
+      } else {
+        rows = sheet.getRange(1, 1, lastRow, maxCols).getValues();
+      }
       const headerRow = rows.length > 0 ? rows[0] : [];
       const filteredRaw = [];
       for (let i = 1; i < rows.length; i++) {
         const r = rows[i];
         if (!r[0] && !r[1] && !r[2]) continue;
-        if (parseInt(r[cfg.colMes]) === mes && parseInt(r[cfg.colAnio]) === anio) {
+        if (parseInt(r[cfg.colMes], 10) === mes && parseInt(r[cfg.colAnio], 10) === anio) {
           filteredRaw.push(r);
         }
       }
@@ -2681,83 +3218,95 @@ function marcarRevisado(data) {
   }
   const revisor = resolveNombreResponsable(data.revisor || 'REV');
   const observacion = data.observacion || data.observaciones || '';
-  const mes  = parseInt(data.mes);
-  const anio = parseInt(data.anio);
-  const sheet = getSheet(SHEETS.REVISIONES);
-  const ts    = getFechaRegistroFormatted();
-  const fechaRev = formatFechaValue(new Date());
+  const mes  = parseInt(data.mes, 10);
+  const anio = parseInt(data.anio, 10);
 
-  // Agregar nueva fila de revisión (permite múltiples revisiones parciales)
-  sheet.appendRow([mes, anio, registros.join(','), revisor, ts, observacion]);
+  return withScriptLock(function() {
+    const sheet = getSheet(SHEETS.REVISIONES);
+    const ts    = getFechaRegistroFormatted();
+    const fechaRev = formatFechaValue(new Date());
 
-  // Mapa de qué hojas corresponden a cada registro seleccionable
-  const STAMP_MAP = {
-    termo:        { sheet: SHEETS.TERMO,        colMes: 2, colAnio: 3, colRev: 12, colFecha: 13, colObs: 14 },
-    centrifugas:  { sheet: SHEETS.CENT_REG,     colMes: 2, colAnio: 3, colRev: 9,  colFecha: 10, colObs: 11 },
-    mesones:      { sheet: SHEETS.MESONES,       colMes: 2, colAnio: 3, colRev: 8,  colFecha: 9,  colObs: 10 },
-    refriTemp:    { sheet: SHEETS.REFRI_REG,     colMes: 2, colAnio: 3, colRev: 12, colFecha: 13, colObs: 14 },
-    limpRefri:    { sheet: SHEETS.LIMP_REFRI,    colMes: 2, colAnio: 3, colRev: 9,  colFecha: 10, colObs: 11 },
-    conductividad:{ sheet: SHEETS.CONDUCT_REG,   colMes: 2, colAnio: 3, colRev: 9,  colFecha: 10, colObs: 11 },
-    cobas:        { sheet: SHEETS.COBAS_REG,     colMes: 2, colAnio: 3, colRev: 10, colFecha: 11, colObs: 12 },
-    elimMuestras: { sheet: SHEETS.ELIM_MUESTRAS, colMes: 2, colAnio: 3, colRev: 8,  colFecha: 9,  colObs: 10 }
-  };
+    // Agregar nueva fila de revisión (permite múltiples revisiones parciales)
+    sheet.appendRow([mes, anio, registros.join(','), sanitizeSheetCell(revisor), ts, sanitizeSheetCell(observacion)]);
 
-  const cacheKeyMap = {
-    termo: 'termo',
-    centrifugas: 'centrifugas',
-    mesones: 'mesones',
-    refriTemp: 'refriTemp',
-    limpRefri: 'limpiezaRefri',
-    conductividad: 'conductividad',
-    cobas: 'cobas',
-    elimMuestras: 'elimMuestras'
-  };
+    // Mapa de qué hojas corresponden a cada registro seleccionable (la observación queda SOLO en Revisiones)
+    const STAMP_MAP = {
+      termo:        { sheet: SHEETS.TERMO,        colMes: 2, colAnio: 3, colRev: 12, colFecha: 13 },
+      centrifugas:  { sheet: SHEETS.CENT_REG,     colMes: 2, colAnio: 3, colRev: 9,  colFecha: 10 },
+      mesones:      { sheet: SHEETS.MESONES,       colMes: 2, colAnio: 3, colRev: 8,  colFecha: 9  },
+      refriTemp:    { sheet: SHEETS.REFRI_REG,     colMes: 2, colAnio: 3, colRev: 12, colFecha: 13 },
+      limpRefri:    { sheet: SHEETS.LIMP_REFRI,    colMes: 2, colAnio: 3, colRev: 9,  colFecha: 10 },
+      conductividad:{ sheet: SHEETS.CONDUCT_REG,   colMes: 2, colAnio: 3, colRev: 9,  colFecha: 10 },
+      cobas:        { sheet: SHEETS.COBAS_REG,     colMes: 2, colAnio: 3, colRev: 10, colFecha: 11 },
+      hematologia:  { sheet: SHEETS.HEMA_REG,      colMes: 2, colAnio: 3, colRev: 11, colFecha: 12 },
+      tecEspeciales:{ sheet: SHEETS.TEC_ESP_REG,   colMes: 2, colAnio: 3, colRev: 11, colFecha: 12 },
+      elimMuestras: { sheet: SHEETS.ELIM_MUESTRAS, colMes: 2, colAnio: 3, colRev: 8,  colFecha: 9  }
+    };
 
-  // Solo hacer stamp en los registros seleccionados
-  registros.forEach(function(reg) {
-    const cfg = STAMP_MAP[reg];
-    if (cfg) {
-      stampRevision(getSheet(cfg.sheet), cfg.colMes, cfg.colAnio, mes, anio, revisor, fechaRev, cfg.colRev, cfg.colFecha, cfg.colObs, observacion);
-      if (cacheKeyMap[reg]) {
-        clearSheetCache(cacheKeyMap[reg], mes, anio);
+    const cacheKeyMap = {
+      termo: 'termo',
+      centrifugas: 'centrifugas',
+      mesones: 'mesones',
+      refriTemp: 'refriTemp',
+      limpRefri: 'limpiezaRefri',
+      conductividad: 'conductividad',
+      cobas: 'cobas',
+      hematologia: 'hematologia',
+      tecEspeciales: 'tecEspeciales',
+      elimMuestras: 'elimMuestras'
+    };
+
+    // Solo hacer stamp de revisor y fecha en los registros seleccionados
+    registros.forEach(function(reg) {
+      const cfg = STAMP_MAP[reg];
+      if (cfg) {
+        stampRevision(getSheet(cfg.sheet), cfg.colMes, cfg.colAnio, mes, anio, revisor, fechaRev, cfg.colRev, cfg.colFecha);
+        if (cacheKeyMap[reg]) {
+          clearSheetCache(cacheKeyMap[reg], mes, anio);
+        }
       }
-    }
+    });
+
+    clearCacheKeys([getCacheKey('revs', mes, anio)]);
+
+    const nombres = {
+      termo: 'Temp. Ambiental', centrifugas: 'Centrífugas', mesones: 'Mesones',
+      refriTemp: 'Temp. Refrigeradores', limpRefri: 'Limp. Refrigeradores', conductividad: 'Conductividad',
+      cobas: 'Mantención Cobas', hematologia: 'Mantención Hematología', tecEspeciales: 'Mantención Téc. Especiales',
+      elimMuestras: 'Eliminación Muestras'
+    };
+    const nombresRev = registros.map(function(r) { return nombres[r] || r; }).join(', ');
+    return { success: true, message: 'Revisión confirmada por ' + revisor + ': ' + nombresRev };
   });
-
-  clearCacheKeys([getCacheKey('revs', mes, anio)]);
-
-  const nombres = {
-    termo: 'Temp. Ambiental', centrifugas: 'Centrífugas', mesones: 'Mesones',
-    refriTemp: 'Temp. Refrigeradores', limpRefri: 'Limp. Refrigeradores', conductividad: 'Conductividad',
-    cobas: 'Mantención Cobas', elimMuestras: 'Eliminación Muestras'
-  };
-  const nombresRev = registros.map(function(r) { return nombres[r] || r; }).join(', ');
-  return { success: true, message: 'Revisión confirmada por ' + revisor + ': ' + nombresRev };
 }
 
-/** Escribe las iniciales del revisor, fecha y observación en todos los registros de un mes en un solo batch */
-function stampRevision(sheet, colMes, colAnio, mes, anio, iniciales, fechaRev, colRevPor, colRevFecha, colObs, observacion) {
-  const data = sheet.getDataRange().getValues();
-  if (data.length <= 1) return;
+/** Escribe únicamente Revisado Por y Fecha Revisión en las hojas de registro (la observación queda solo en Revisiones) */
+function stampRevision(sheet, colMes, colAnio, mes, anio, iniciales, fechaRev, colRevPor, colRevFecha) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return;
 
-  const minCols = (colObs !== undefined ? colObs + 1 : colRevFecha + 1);
+  const minCols = colRevFecha + 1;
   if (sheet.getMaxColumns() < minCols) {
     sheet.insertColumnsAfter(sheet.getMaxColumns(), minCols - sheet.getMaxColumns());
   }
 
+  const numDataRows = lastRow - 1;
+  const numRevCols = colRevFecha - colRevPor + 1;
+  const ymData = sheet.getRange(2, 1, numDataRows, Math.max(colAnio + 1, 4)).getValues();
+  const revData = sheet.getRange(2, colRevPor + 1, numDataRows, numRevCols).getValues();
+
+  const cleanIni = sanitizeSheetCell(iniciales);
   let modified = false;
-  for (let i = 1; i < data.length; i++) {
-    if (parseInt(data[i][colMes]) === mes && parseInt(data[i][colAnio]) === anio) {
-      data[i][colRevPor] = iniciales;
-      data[i][colRevFecha] = fechaRev;
-      if (colObs !== undefined) {
-        data[i][colObs] = observacion || '';
-      }
+
+  for (let i = 0; i < numDataRows; i++) {
+    if (parseInt(ymData[i][colMes], 10) === mes && parseInt(ymData[i][colAnio], 10) === anio) {
+      revData[i][0] = cleanIni;
+      revData[i][colRevFecha - colRevPor] = fechaRev;
       modified = true;
     }
   }
   if (modified) {
-    sheet.getRange(1, 1, data.length, data[0].length).setValues(data);
+    sheet.getRange(2, colRevPor + 1, numDataRows, numRevCols).setValues(revData);
   }
 }
 
@@ -2964,14 +3513,16 @@ function triggerRecordatorioMesAnterior() {
 
   const rev = getRevision(mesAnterior, anioAnterior);
   // Considerar revisado si todos los tipos principales están revisados
-  const allTypes = ['termo','centrifugas','mesones','refriTemp','limpRefri','conductividad'];
+  const allTypes = ['termo','centrifugas','mesones','refriTemp','limpRefri','conductividad','cobas','hematologia','tecEspeciales','elimMuestras'];
   const allRevisados = allTypes.every(function(t) { return rev.revisados.indexOf(t) !== -1; });
   if (allRevisados) return;
 
   const faltantes = allTypes.filter(function(t) { return rev.revisados.indexOf(t) === -1; });
   const nombres = {
     termo: 'Temp. Ambiental', centrifugas: 'Centrífugas', mesones: 'Mesones',
-    refriTemp: 'Temp. Refrigeradores', limpRefri: 'Limp. Refrigeradores', conductividad: 'Conductividad'
+    refriTemp: 'Temp. Refrigeradores', limpRefri: 'Limp. Refrigeradores', conductividad: 'Conductividad',
+    cobas: 'Mantención Cobas', hematologia: 'Mantención Hematología', tecEspeciales: 'Mantención Téc. Especiales',
+    elimMuestras: 'Eliminación Muestras'
   };
 
   const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
@@ -3025,8 +3576,9 @@ function triggerDatosNoRellenados(e) {
     logTriggerExecution('triggerDatosNoRellenados_STARTED', e, 'Ejecución iniciada');
   } catch(errLog) {}
 
-  const chileDate = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Santiago' }));
-  const chileHour = chileDate.getHours();
+  const stNow = getServerTime();
+  const chileHour = stNow.hour;
+  const isManualTest = (typeof e === 'number') || (e && typeof e.hour === 'number');
 
   let targetHour = null;
   if (typeof e === 'number') {
@@ -3038,8 +3590,9 @@ function triggerDatosNoRellenados(e) {
   }
 
   const notifs = getNotificaciones();
-  
-  // Filtrar notificaciones activas correspondientes al horario actual (o a todas si targetHour no está especificado)
+  const dedupeCache = CacheService.getScriptCache();
+
+  // Filtrar notificaciones activas correspondientes al horario exacto (evitando doble envío entre 08:00 y 09:00)
   const activeForHour = {};
   notifs.forEach(n => {
     if (n.pausado) return;
@@ -3047,14 +3600,13 @@ function triggerDatosNoRellenados(e) {
 
     const parts = (n.hora || '20:00').split(':');
     const h = parseInt(parts[0], 10);
-    
-    const matchesHour = (targetHour === null) || isNaN(h) || (h === targetHour) || 
-      (Math.abs(h - targetHour) <= 1) || 
-      (h === 23 && targetHour === 0) || 
-      (h === 0 && targetHour === 23) ||
-      (h === chileHour);
-      
+    const matchesHour = isNaN(h) ? (targetHour === 20) : (h === targetHour);
+
     if (matchesHour) {
+      if (!isManualTest) {
+        const sentKey = 'notif_sent_' + n.clave + '_' + stNow.dateStr + '_' + h;
+        if (dedupeCache.get(sentKey)) return;
+      }
       activeForHour[n.clave] = n;
     }
   });
@@ -3064,10 +3616,11 @@ function triggerDatosNoRellenados(e) {
     return ['No hay notificaciones pendientes programadas para la hora.'];
   }
 
-  const hoy = new Date();
-  const dia = hoy.getDate();
-  const mes = hoy.getMonth() + 1;
-  const anio = hoy.getFullYear();
+  const stParts = stNow.dateStr.split('-');
+  const anio = parseInt(stParts[0], 10);
+  const mes = parseInt(stParts[1], 10);
+  const dia = parseInt(stParts[2], 10);
+  const hoy = new Date(anio, mes - 1, dia);
 
   const esHab = esDiaHabil(hoy);
 
@@ -3104,7 +3657,7 @@ function triggerDatosNoRellenados(e) {
       if (!esHab && item.horarioTurno === 'no') return;
       const c = item.nombre;
       const existe = reg.centrifugas.some(r => parseInt(r.dia) === dia && r.centrifuga === c && (r.tipo_mantencion === 'Diaria' || r.tipo_mantencion === 'Semanal'));
-      if (!existe) centFaltantes.push(c);
+      if (!existe) centFaltantes.push(formatCentrifugaConUbicacionBackend(c, item.ubicacion));
     });
     if (centFaltantes.length > 0) {
       missingByRegister['centrifugas'] = { name: '⚙️ Centrífugas (Diaria / Semanal)', items: centFaltantes, notif: activeForHour['centrifugas'] };
@@ -3125,17 +3678,17 @@ function triggerDatosNoRellenados(e) {
     }
   }
 
-  // 4. Temp Refrigeradores faltantes ('refriTemp')
+  // 4. Temp Refrigeradores faltantes ('refriTemp' — solo equipos con Exige Temp. Manual = SI y estado activo)
   if (activeForHour['refriTemp']) {
     const refriFaltantes = [];
-    refrigeradores.forEach(r => {
-      ['Mañana', 'Tarde'].forEach(turno => {
-        const existe = reg.refriTemp.some(rt => parseInt(rt.dia) === dia && rt.equipo === r.equipo && rt.turno === turno);
-        if (!existe) refriFaltantes.push(r.equipo + ' (' + turno + ')');
+    refrigeradores.filter(esRefriExigibleManualBackend).forEach(r => {
+      ['Mañana', 'Noche'].forEach(turno => {
+        const existe = reg.refriTemp.some(rt => parseInt(rt.dia) === dia && rt.equipo === r.equipo && isTurnoRefriMatch(rt.turno, turno));
+        if (!existe) refriFaltantes.push(r.equipo + (r.ubicacion ? ' (' + r.ubicacion + ')' : '') + ' — ' + turno);
       });
     });
     if (refriFaltantes.length > 0) {
-      missingByRegister['refriTemp'] = { name: '🧊 Temp. Refrigeradores', items: refriFaltantes, notif: activeForHour['refriTemp'] };
+      missingByRegister['refriTemp'] = { name: '🧊 Temp. Refrigeradores (Manual)', items: refriFaltantes, notif: activeForHour['refriTemp'] };
     }
   }
 
@@ -3168,11 +3721,48 @@ function triggerDatosNoRellenados(e) {
   }
 
   // 7. Eliminación de Muestras faltante ('elimMuestras')
-  if (activeForHour['elimMuestras']) {
-    const elimHoy = reg.elimMuestras ? reg.elimMuestras.filter(r => parseInt(r.dia) === dia) : [];
+  if (activeForHour['elimMuestras'] && esHab) {
+    const elimHoy = reg.elimMuestras ? reg.elimMuestras.filter(r => parseInt(r.dia, 10) === dia) : [];
     if (elimHoy.length === 0) {
       missingByRegister['elimMuestras'] = { name: '🗑️ Registro de Eliminación de Muestras', items: ['Eliminación de Muestras del día'], notif: activeForHour['elimMuestras'] };
     }
+  }
+
+  // 8. Mantención Hematología / DxH 900 Urgencias / Técnicas Especiales
+  const notifGroupTitles = {
+    hematologia: '🩸 Mantención Hematología y Coagulación',
+    dxh900MantUrg: '🩸 Mantención DxH 900 Urgencias (24/7)',
+    tecEspeciales: '🧬 Mantención Técnicas Especiales y Fertilidad'
+  };
+  ['hematologia', 'dxh900MantUrg', 'tecEspeciales'].forEach(function(nKey) {
+    if (!activeForHour[nKey]) return;
+    const faltantesEq = [];
+    EQUIPOS_MANT_BACKEND.forEach(function(eq) {
+      if (eq.notifKey !== nKey) return;
+      if (!esDiaExigibleEquipoBackend(eq.regimen, hoy, esHab)) return;
+      const sourceArr = (eq.area === 'tec-especiales') ? (reg.tecEspeciales || []) : (reg.hematologia || []);
+      const existe = sourceArr.some(function(r) {
+        return parseInt(r.dia, 10) === dia && r.equipo === eq.nombre && r.frecuencia === 'Diaria';
+      });
+      if (!existe) {
+        faltantesEq.push(eq.nombre + ': Mantención Diaria');
+      }
+    });
+    if (faltantesEq.length > 0) {
+      missingByRegister[nKey] = {
+        name: notifGroupTitles[nKey] || nKey,
+        items: faltantesEq,
+        notif: activeForHour[nKey]
+      };
+    }
+  });
+
+  if (!isManualTest) {
+    Object.keys(activeForHour).forEach(function(cl) {
+      const p = (activeForHour[cl].hora || '20:00').split(':');
+      const hh = parseInt(p[0], 10);
+      try { dedupeCache.put('notif_sent_' + cl + '_' + stNow.dateStr + '_' + hh, '1', 7200); } catch(eC) {}
+    });
   }
 
   // Agrupar por destinatarios exactos (normalizados)
@@ -3339,7 +3929,7 @@ function triggerMantencionSemanal(e) {
         }
 
         if (isOverdue) {
-          centrifugasOverdue.push('  • ' + cName + ': ' + statusText);
+          centrifugasOverdue.push('  • ' + formatCentrifugaConUbicacionBackend(cName) + ': ' + statusText);
         }
       });
 
@@ -3407,6 +3997,78 @@ function triggerMantencionSemanal(e) {
     } catch (e) {
       Logger.log('Error evaluando limpieza semanal de refrigeradores: ' + e.toString());
     }
+  }
+
+  // 3. Verificar mantenciones periódicas vencidas de Hematología, DxH 900 Urgencias y Técnicas Especiales
+  try {
+    const hoyMidEq = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+    const hemaSheet = getSheet(SHEETS.HEMA_REG);
+    const tecSheet = getSheet(SHEETS.TEC_ESP_REG);
+    const hemaRows = hemaSheet && hemaSheet.getLastRow() > 1 ? hemaSheet.getDataRange().getValues() : [];
+    const tecRows = tecSheet && tecSheet.getLastRow() > 1 ? tecSheet.getDataRange().getValues() : [];
+
+    const ultimasPorEqFreq = {};
+    const scanPeriodicRows = function(rowsArr) {
+      for (let i = 1; i < rowsArr.length; i++) {
+        const row = rowsArr[i];
+        const eqName = String(row[5] || '').trim();
+        const freq = String(row[7] || '').trim();
+        if (!eqName || (freq !== 'Semanal' && freq !== 'Quincenal' && freq !== 'Mensual')) continue;
+        const f = parseDateFromRow(row);
+        if (f) {
+          const k = eqName + '|' + freq;
+          if (!ultimasPorEqFreq[k] || f > ultimasPorEqFreq[k]) {
+            ultimasPorEqFreq[k] = f;
+          }
+        }
+      }
+    };
+    scanPeriodicRows(hemaRows);
+    scanPeriodicRows(tecRows);
+
+    const periodicByNotifKey = { hematologia: [], dxh900MantUrg: [], tecEspeciales: [] };
+    EQUIPOS_MANT_BACKEND.forEach(function(eq) {
+      if (!eq.notifKey || !eq.periodic || !isNotificationActive(eq.notifKey)) return;
+      Object.keys(eq.periodic).forEach(function(freq) {
+        const interval = eq.periodic[freq];
+        if (!interval) return;
+        const k = eq.nombre + '|' + freq;
+        const ultima = ultimasPorEqFreq[k];
+        let isOverdue = false;
+        let statusText = '';
+        if (!ultima) {
+          isOverdue = true;
+          statusText = 'Sin registros previos';
+        } else {
+          const uMid = new Date(ultima.getFullYear(), ultima.getMonth(), ultima.getDate());
+          const diffDias = Math.round((hoyMidEq.getTime() - uMid.getTime()) / (1000 * 60 * 60 * 24));
+          if (diffDias > interval) {
+            isOverdue = true;
+            statusText = 'Último registro: ' + formatFechaValue(ultima) + ' (hace ' + diffDias + ' días)';
+          }
+        }
+        if (isOverdue && periodicByNotifKey[eq.notifKey]) {
+          periodicByNotifKey[eq.notifKey].push('  • ' + eq.nombre + ' [' + freq + ']: ' + statusText);
+        }
+      });
+    });
+
+    const periodicTitles = {
+      hematologia: '🩸 Hematología y Coagulación — Mantenciones Periódicas Vencidas',
+      dxh900MantUrg: '🩸 DxH 900 Urgencias — Mantención Periódica Vencida',
+      tecEspeciales: '🧬 Técnicas Especiales — Mantenciones Periódicas Vencidas'
+    };
+    Object.keys(periodicByNotifKey).forEach(function(nKey) {
+      const items = periodicByNotifKey[nKey];
+      if (items.length > 0) {
+        missingByRegister[nKey] = {
+          title: periodicTitles[nKey] + ' (' + items.length + '):',
+          items: items
+        };
+      }
+    });
+  } catch (eEqPer) {
+    Logger.log('Error evaluando mantenciones periódicas de equipos nuevos: ' + eEqPer.toString());
   }
 
   if (Object.keys(missingByRegister).length === 0) {
@@ -3499,16 +4161,14 @@ function checkCobasPeriodicasVencidas() {
   
   for (let i = 1; i < rows.length; i++) {
     const r = rows[i];
-    const fechaStr = String(r[0]);
     const equipo = String(r[4]);
     const freq = String(r[6]);
     const actividad = String(r[7]);
     
     if (freq === 'Diaria' || freq === 'Según sea necesario') continue;
     
-    const partes = fechaStr.split('/');
-    if (partes.length === 3) {
-      const fecha = new Date(parseInt(partes[2]), parseInt(partes[1]) - 1, parseInt(partes[0]));
+    const fecha = parseDateFromRow(r);
+    if (fecha) {
       const isGrouped = groupedFreqs.includes(freq);
       const key = isGrouped ? (equipo + '|' + freq) : (equipo + '|' + actividad);
       
@@ -3715,19 +4375,26 @@ function getSheetDefs() {
   return [
     // Registros primero
     { name: SHEETS.TERMO,       headers: ['Fecha (dd/mm/aaaa)','Día','Mes','Año','Responsable','Temperatura (°C)','Humedad (%)','Turno','Area','Acción Correctiva','Observaciones','Fecha de registro','Revisado Por','Fecha Revisión','Obs. Revisión'],
-      hideCols: [2,3,4,12] },
+      hideCols: [2,3,4,12,15] },
     { name: SHEETS.CENT_REG,    headers: ['Fecha (dd/mm/aaaa)','Día','Mes','Año','Centrifuga','Responsable','Tipo Mantención','Observaciones','Fecha de registro','Revisado Por','Fecha Revisión','Obs. Revisión'],
-      hideCols: [2,3,4,9] },
+      hideCols: [2,3,4,9,12] },
     { name: SHEETS.MESONES,     headers: ['Fecha (dd/mm/aaaa)','Día','Mes','Año','Sala','Responsable','Observaciones','Fecha de registro','Revisado Por','Fecha Revisión','Obs. Revisión'],
-      hideCols: [2,3,4,8] },
+      hideCols: [2,3,4,8,11] },
     { name: SHEETS.REFRI_REG,   headers: ['Fecha (dd/mm/aaaa)','Día','Mes','Año','Responsable','Temperatura (°C)','Turno','Equipo','Tipo','Acción Correctiva','Observaciones','Fecha de registro','Revisado Por','Fecha Revisión','Obs. Revisión'],
-      hideCols: [2,3,4,12] },
+      hideCols: [2,3,4,12,15] },
+    { name: SHEETS.REFRI_BITACORA_REG, headers: ['Fecha (dd/mm/aaaa)','Día','Mes','Año','Equipo','Tipo de Evento','Descripción / Diagnóstico','Enlace Informe / OT','Estado Resultante','Responsable','Fecha de registro'],
+      hideCols: [2,3,4,11] },
     { name: SHEETS.LIMP_REFRI,  headers: ['Fecha (dd/mm/aaaa)','Día','Mes','Año','Tipo Mantención','Equipo','Responsable','Observaciones','Fecha de registro','Revisado Por','Fecha Revisión','Obs. Revisión'],
-      hideCols: [2,3,4,9] },
+      hideCols: [2,3,4,9,12] },
     { name: SHEETS.CONDUCT_REG, headers: ['Fecha (dd/mm/aaaa)','Día','Mes','Año','Responsable','Conductividad (µS/cm)','Turno','Observaciones','Fecha de registro','Revisado Por','Fecha Revisión','Obs. Revisión'],
-      hideCols: [2,3,4,9] },
+      hideCols: [2,3,4,9,12] },
     { name: SHEETS.COBAS_REG,   headers: ['Fecha (dd/mm/aaaa)','Día','Mes','Año','Equipo','Responsable','Frecuencia','Actividad','Observaciones','Fecha de registro','Revisado Por','Fecha Revisión','Obs. Revisión'],
-      hideCols: [2,3,4,10] },
+      hideCols: [2,3,4,10,13] },
+    { name: SHEETS.HEMA_REG,    headers: ['Fecha (dd/mm/aaaa)','Día','Mes','Año','Subsección','Equipo','Responsable','Frecuencia','Actividad','Observaciones','Fecha de registro','Revisado Por','Fecha Revisión','Obs. Revisión'],
+      hideCols: [2,3,4,11,14] },
+    { name: SHEETS.TEC_ESP_REG, headers: ['Fecha (dd/mm/aaaa)','Día','Mes','Año','Subsección','Equipo','Responsable','Frecuencia','Actividad','Observaciones','Fecha de registro','Revisado Por','Fecha Revisión','Obs. Revisión'],
+      hideCols: [2,3,4,11,14] },
+    { name: SHEETS.EQUIPOS_MANT_MASTER, headers: ['ID_QR','Equipo','Área','Subsección','Régimen','Notificación','Activo'] },
     { name: SHEETS.REVISIONES,  headers: ['Mes','Año','Registros','Revisor','Fecha de registro','Observación'],
       hideCols: [5] },
     { name: SHEETS.ETIQUETADORAS_REG, headers: ['Fecha (dd/mm/aaaa)','Día','Mes','Año','Etiquetadora','Nombre Práctico','Accion','Descripcion','Responsable','Fecha de registro'],
@@ -3735,13 +4402,13 @@ function getSheetDefs() {
     { name: SHEETS.DXH900_REG,  headers: ['Fecha (dd/mm/aaaa)','Día','Mes','Año','Usuario Responsable','Descripción Intervención','Nombre Especialista','Fecha de registro'],
       hideCols: [2,3,4,8] },
     { name: SHEETS.ELIM_MUESTRAS, headers: ['Fecha (dd/mm/aaaa)','Día','Mes','Año','Sector','Responsable','Muestras Eliminadas','Fecha de registro','Revisado Por','Fecha Revisión','Obs. Revisión'],
-      hideCols: [2,3,4,8] },
+      hideCols: [2,3,4,8,11] },
     { name: SHEETS.ELIM_SECTORES_MASTER, headers: ['Sector / Tipo de Muestra','Almacenamiento','Días','Meses','Nota'] },
     // Maestros al final
     { name: SHEETS.AREAS,       headers: ['Area', 'Horario turno'] },
     { name: SHEETS.CENTRIFUGAS, headers: ['Centrifuga', 'Horario turno'] },
     { name: SHEETS.SALAS,       headers: ['Sala', 'Horario turno'] },
-    { name: SHEETS.REFRI_MASTER, headers: ['Equipo','Tipo','Temp Min (°C)','Temp Max (°C)'] },
+    { name: SHEETS.REFRI_MASTER, headers: ['Equipo','Tipo','Temp Min (°C)','Temp Max (°C)','Marca','Modelo / Año','N° Serie','N° Inventario','Puerta','Ubicación','Receptor','Exige Temp. Manual','Estado Operativo','Comentario'] },
     { name: SHEETS.REFRI_LIMP_MASTER, headers: ['Equipo'] },
     { name: SHEETS.ACCIONES,    headers: ['Acción'] },
     { name: SHEETS.ETIQUETADORAS_MASTER, headers: ['Nombre Real','ID','Nombre Práctico','Modelo','Tipo de Conexión','Dirección IP','Piso','Ubicación','Comentario'] },
@@ -3872,6 +4539,18 @@ function initializeSpreadsheet() {
     }
   }
 
+  if (newlyCreated[SHEETS.EQUIPOS_MANT_MASTER] || getSheet(SHEETS.EQUIPOS_MANT_MASTER).getLastRow() <= 1) {
+    const eqMasterSheet = ss.getSheetByName(SHEETS.EQUIPOS_MANT_MASTER);
+    const eqRows = EQUIPOS_MANT_BACKEND.map(eq => [
+      eq.id, eq.nombre,
+      eq.area === 'tec-especiales' ? 'Técnicas Especiales' : 'Hematología',
+      eq.subgrupo, eq.regimen, eq.notifKey || 'Sin alerta', 'SI'
+    ]);
+    if (eqRows.length > 0) {
+      eqMasterSheet.getRange(2, 1, eqRows.length, 7).setValues(eqRows);
+    }
+  }
+
   if (newlyCreated[SHEETS.NOTIFICACIONES] || getSheet(SHEETS.NOTIFICACIONES).getLastRow() <= 1) {
     const notifSheet = ss.getSheetByName(SHEETS.NOTIFICACIONES);
     const defaults = [
@@ -3882,6 +4561,9 @@ function initializeSpreadsheet() {
       ['Limpieza Refrigeradores', 'limpRefri', 'grivera@hospitaldetalca.cl', 'FALSE'],
       ['Conductividad del Agua', 'conductividad', 'grivera@hospitaldetalca.cl', 'FALSE'],
       ['Mantención Cobas', 'cobas', 'grivera@hospitaldetalca.cl', 'FALSE'],
+      ['Mantención Hematología y Coagulación', 'hematologia', 'grivera@hospitaldetalca.cl', 'TRUE'],
+      ['Mantención DxH 900 Urgencias', 'dxh900MantUrg', 'grivera@hospitaldetalca.cl', 'TRUE'],
+      ['Mantención Técnicas Especiales y Fertilidad', 'tecEspeciales', 'grivera@hospitaldetalca.cl', 'TRUE'],
       ['Reparaciones DxH 900 Urgencias', 'dxh900', 'grivera@hospitaldetalca.cl', 'FALSE'],
       ['Registro de eliminación de muestras', 'elimMuestras', 'grivera@hospitaldetalca.cl', 'FALSE']
     ];
@@ -3913,14 +4595,7 @@ function setup() {
 }
 
 function reinitialize() {
-  try {
-    const cache = CacheService.getScriptCache();
-    cache.remove('maestros_all');
-    cache.remove('sugerencias_historicas');
-    cache.remove('dxh900_hist');
-  } catch (e) {
-    Logger.log('Error clearing all cache on reinitialize: ' + e.toString());
-  }
+  clearAllCaches();
   resetRegistros();
   initializeSpreadsheet();
   return { success: true, message: 'Estructura y registros re-inicializados y caché borrada.' };
@@ -3933,9 +4608,12 @@ function limpiarFilasNegrasYVacias() {
     SHEETS.CENT_REG,
     SHEETS.MESONES,
     SHEETS.REFRI_REG,
+    SHEETS.REFRI_BITACORA_REG,
     SHEETS.LIMP_REFRI,
     SHEETS.CONDUCT_REG,
     SHEETS.COBAS_REG,
+    SHEETS.HEMA_REG,
+    SHEETS.TEC_ESP_REG,
     SHEETS.ETIQUETADORAS_REG,
     SHEETS.DXH900_REG,
     SHEETS.ELIM_MUESTRAS
@@ -3959,8 +4637,8 @@ function limpiarFilasNegrasYVacias() {
     const allBgs = sheet.getRange(2, 1, numRows, 1).getBackgrounds();
 
     let deletedInSheet = 0;
-    // Recorrer de abajo hacia arriba para eliminar sin alterar los índices de filas superiores
-    for (let i = numRows - 1; i >= 0; i--) {
+    const rowsToDelete = [];
+    for (let i = 0; i < numRows; i++) {
       const rowVals = allValues[i];
       const col1 = String(rowVals[0] || '').trim();
       const col2 = numCols >= 2 ? String(rowVals[1] || '').trim() : '';
@@ -3973,11 +4651,23 @@ function limpiarFilasNegrasYVacias() {
       const isDarkBg = (bg === '#0f172a' || bg === '#000000' || bg === '#0b1426');
 
       if (isBlankRow || (col1 === '' && isDarkBg)) {
-        const actualRow = i + 2;
-        sheet.deleteRow(actualRow);
-        deletedInSheet++;
-        totalDeleted++;
+        rowsToDelete.push(i + 2);
       }
+    }
+    // Agrupar bloques contiguos de abajo hacia arriba para usar deleteRows en lote
+    let idx = rowsToDelete.length - 1;
+    while (idx >= 0) {
+      let endRow = rowsToDelete[idx];
+      let startRow = endRow;
+      while (idx > 0 && rowsToDelete[idx - 1] === startRow - 1) {
+        idx--;
+        startRow = rowsToDelete[idx];
+      }
+      const count = endRow - startRow + 1;
+      sheet.deleteRows(startRow, count);
+      deletedInSheet += count;
+      totalDeleted += count;
+      idx--;
     }
     if (deletedInSheet > 0) {
       details[name] = deletedInSheet;
@@ -3994,7 +4684,7 @@ function limpiarFilasNegrasYVacias() {
 function resetRegistros() {
   const registroSheets = [
     SHEETS.TERMO, SHEETS.CENT_REG, SHEETS.MESONES,
-    SHEETS.REFRI_REG, SHEETS.LIMP_REFRI, SHEETS.CONDUCT_REG,
+    SHEETS.REFRI_REG, SHEETS.REFRI_BITACORA_REG, SHEETS.LIMP_REFRI, SHEETS.CONDUCT_REG,
     SHEETS.COBAS_REG, SHEETS.REVISIONES, SHEETS.ETIQUETADORAS_REG,
     SHEETS.DXH900_REG
   ];
@@ -4064,7 +4754,7 @@ function saveEtiquetadoraRegistro(data) {
   }
   const errFuture = validarFechaNoFutura(data.fecha);
   if (errFuture) return { success: false, error: errFuture };
-  const f = parseFecha(data.fecha || new Date().toISOString().split('T')[0]);
+  const f = parseFecha(data.fecha || getServerTime().dateStr);
   const ts = getFechaRegistroFormatted();
   
   let nombrePractico = data.nombrePractico || '';
@@ -4089,7 +4779,7 @@ function saveEtiquetadoraRegistro(data) {
     ts
   ]);
   
-  clearCacheKeys([getCacheKey('et_hist', data.etiquetadora)]);
+  clearCacheKeys([getCacheKey('et_hist', data.etiquetadora), getCacheKey('et_hist', 'ALL')]);
   return { success: true, message: 'Registro de bitácora guardado.' };
 }
 
@@ -4123,7 +4813,7 @@ function updateEtiquetadoraMaestro(data) {
     }
     
     // Log the change in Reg. Etiquetadoras
-    const f = parseFecha(new Date().toISOString().split('T')[0]);
+    const f = parseFecha(getServerTime().dateStr);
     const ts = getFechaRegistroFormatted();
     insertRowAtTop(getSheet(SHEETS.ETIQUETADORAS_REG), [
       formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
@@ -4153,11 +4843,11 @@ function updateEtiquetadoraMaestro(data) {
   
   if (rowIndex !== -1) {
     sheet.getRange(rowIndex, 1, 1, rowData.length).setValues([rowData]);
-    clearCacheKeys(['maestros_all', 'sugerencias_historicas']);
+    clearCacheKeys(['maestros_all', 'maestros_all_v4', CACHE_KEY_MAESTROS, 'sugerencias_historicas']);
     return { success: true, message: 'Ficha de etiquetadora actualizada.' };
   } else {
     sheet.appendRow(rowData);
-    clearCacheKeys(['maestros_all', 'sugerencias_historicas']);
+    clearCacheKeys(['maestros_all', 'maestros_all_v4', CACHE_KEY_MAESTROS, 'sugerencias_historicas']);
     return { success: true, message: 'Nueva etiquetadora agregada al maestro.' };
   }
 }
@@ -4230,6 +4920,9 @@ function getNotificaciones() {
     ['Limpieza Refrigeradores', 'limpRefri', 'grivera@hospitaldetalca.cl', 'FALSE', '09:00'],
     ['Conductividad del Agua', 'conductividad', 'grivera@hospitaldetalca.cl', 'FALSE', '20:00'],
     ['Mantención Cobas', 'cobas', 'grivera@hospitaldetalca.cl', 'FALSE', '09:00'],
+    ['Mantención Hematología y Coagulación', 'hematologia', 'grivera@hospitaldetalca.cl', 'TRUE', '20:00'],
+    ['Mantención DxH 900 Urgencias', 'dxh900MantUrg', 'grivera@hospitaldetalca.cl', 'TRUE', '20:00'],
+    ['Mantención Técnicas Especiales y Fertilidad', 'tecEspeciales', 'grivera@hospitaldetalca.cl', 'TRUE', '20:00'],
     ['Reparaciones DxH 900 Urgencias', 'dxh900', 'grivera@hospitaldetalca.cl', 'FALSE', '08:00'],
     ['Registro de eliminación de muestras', 'elimMuestras', 'grivera@hospitaldetalca.cl', 'FALSE', '08:00']
   ];
@@ -4409,7 +5102,7 @@ function saveDxH900Registro(data) {
   }
   const errFuture = validarFechaNoFutura(data.fecha);
   if (errFuture) return { success: false, error: errFuture };
-  const f = parseFecha(data.fecha || new Date().toISOString().split('T')[0]);
+  const f = parseFecha(data.fecha || getServerTime().dateStr);
   const ts = getFechaRegistroFormatted();
   
   insertRowAtTop(getSheet(SHEETS.DXH900_REG), [
@@ -4434,7 +5127,7 @@ function saveDxH900Registro(data) {
 function sendAlertaDxH900(info) {
   const subject = '🛠️ [Registros Lab] Nuevo Registro de Reparación DxH 900 Urgencias';
   
-  const f = parseFecha(info.fecha || new Date().toISOString().split('T')[0]);
+  const f = parseFecha(info.fecha || getServerTime().dateStr);
   const fechaFormateada = `${String(f.dia).padStart(2, '0')}/${String(f.mes).padStart(2, '0')}/${f.anio}`;
   
   const body = 'Estimado/a,\n\n' +
@@ -4517,6 +5210,8 @@ const DEFAULT_MODULOS_ACTIVOS = {
   'conductividad': true,
   'etiquetadoras': true,
   'cobas': true,
+  'hematologia': true,
+  'tec-especiales': true,
   'dxh900': true,
   'elim-muestras': true
 };
@@ -4543,7 +5238,7 @@ function saveModulosActivos(data) {
   try {
     const jsonStr = JSON.stringify(data.modulos);
     PropertiesService.getScriptProperties().setProperty('MODULOS_ACTIVOS', jsonStr);
-    try { CacheService.getScriptCache().remove('maestros_all'); } catch(e) {}
+    clearCacheKeys(['maestros_all', 'maestros_all_v4', CACHE_KEY_MAESTROS]);
     return { success: true, message: 'Configuración de módulos guardada con éxito.', modulos: data.modulos };
   } catch (e) {
     return { success: false, error: 'Error al guardar módulos: ' + e.toString() };
@@ -4585,6 +5280,7 @@ function applyNotificationConfig(targetHourStr, recipientsStr) {
     });
   }
   
+  clearCacheKeys(['notificaciones_all']);
   const triggerMsg = setupTriggers();
   return { 
     success: true, 
@@ -4714,6 +5410,8 @@ function diagnosticarFaltantesMes(data) {
     refriTemp: [],
     conductividad: [],
     cobas: [],
+    hematologia: [],
+    tecEspeciales: [],
     elimMuestras: []
   };
 
@@ -4781,19 +5479,21 @@ function diagnosticarFaltantesMes(data) {
     });
   }
 
-  // 4. Temp Refrigeradores (24/7)
+  // 4. Temp Refrigeradores (24/7 — solo equipos con Exige Temp. Manual = SI y estado activo)
   if (modulosActivos['refri-temp'] !== false) {
-    const refris = getRefrigeradores();
+    const refris = getRefrigeradores().filter(esRefriExigibleManualBackend);
     refris.forEach(r => {
       const eqName = r.equipo;
       let tempSugg = 4.5;
-      if (!isNaN(r.tempMin) && !isNaN(r.tempMax)) {
-        tempSugg = parseFloat(((r.tempMin + r.tempMax) / 2).toFixed(1));
+      if (hasRefriRangeBackend(r)) {
+        tempSugg = parseFloat(((parseFloat(r.tempMin) + parseFloat(r.tempMax)) / 2).toFixed(1));
+      } else if (String(r.tipo || '').toLowerCase().indexOf('congel') !== -1) {
+        tempSugg = (r.equipo === 'C8') ? -40.0 : -20.0;
       }
       for (let d = 1; d <= maxDia; d++) {
-        ['Mañana', 'Tarde'].forEach(turno => {
-          if (anio === curAnio && mes === curMes && d === maxDia && turno === 'Tarde' && now.getHours() < 12) return;
-          const exists = (regs.refriTemp || []).some(rt => rt.equipo === eqName && parseInt(rt.dia, 10) === d && rt.turno === turno);
+        ['Mañana', 'Noche'].forEach(turno => {
+          if (anio === curAnio && mes === curMes && d === maxDia && turno === 'Noche' && now.getHours() < 12) return;
+          const exists = (regs.refriTemp || []).some(rt => rt.equipo === eqName && parseInt(rt.dia, 10) === d && isTurnoRefriMatch(rt.turno, turno));
           if (!exists) {
             faltantes.refriTemp.push({
               dia: d,
@@ -4818,7 +5518,7 @@ function diagnosticarFaltantesMes(data) {
           faltantes.conductividad.push({
             dia: d,
             turno: turno,
-            conductividad: 0.80
+            conductividad: 0.42
           });
         }
       });
@@ -4866,6 +5566,31 @@ function diagnosticarFaltantesMes(data) {
     }
   }
 
+  // 8. Hematología y 9. Técnicas Especiales (respetando régimen 24/7, hábil y mar_mie_habil)
+  ['hematologia', 'tec-especiales'].forEach(function(areaKey) {
+    if (modulosActivos[areaKey] === false) return;
+    const regKey = areaKey === 'tec-especiales' ? 'tecEspeciales' : 'hematologia';
+    const existingArr = regs[regKey] || [];
+    EQUIPOS_MANT_BACKEND.forEach(function(eq) {
+      if (eq.area !== areaKey || eq.regimen === 'sin_alerta') return;
+      for (let d = 1; d <= maxDia; d++) {
+        const esHab = !diasNoHabiles.has(d);
+        const dt = new Date(anio, mes - 1, d);
+        if (!esDiaExigibleEquipoBackend(eq.regimen, dt, esHab)) continue;
+        const done = existingArr.some(r => r.equipo === eq.nombre && parseInt(r.dia, 10) === d && r.frecuencia === 'Diaria');
+        if (!done) {
+          faltantes[regKey].push({
+            dia: d,
+            subgrupo: eq.subgrupo,
+            equipo: eq.nombre,
+            frecuencia: 'Diaria',
+            actividad: 'Mantención diaria ' + eq.nombre
+          });
+        }
+      }
+    });
+  });
+
   const totales = {
     termo: faltantes.termo.length,
     centrifugas: faltantes.centrifugas.length,
@@ -4873,9 +5598,11 @@ function diagnosticarFaltantesMes(data) {
     refriTemp: faltantes.refriTemp.length,
     conductividad: faltantes.conductividad.length,
     cobas: faltantes.cobas.length,
+    hematologia: faltantes.hematologia.length,
+    tecEspeciales: faltantes.tecEspeciales.length,
     elimMuestras: faltantes.elimMuestras.length
   };
-  totales.total = totales.termo + totales.centrifugas + totales.mesones + totales.refriTemp + totales.conductividad + totales.cobas + totales.elimMuestras;
+  totales.total = totales.termo + totales.centrifugas + totales.mesones + totales.refriTemp + totales.conductividad + totales.cobas + totales.hematologia + totales.tecEspeciales + totales.elimMuestras;
 
   return {
     success: true,
@@ -4919,6 +5646,8 @@ function ejecutarRegularizacionBatch(data) {
     refriTemp: 0,
     conductividad: 0,
     cobas: 0,
+    hematologia: 0,
+    tecEspeciales: 0,
     elimMuestras: 0,
     total: 0
   };
@@ -5026,7 +5755,7 @@ function ejecutarRegularizacionBatch(data) {
         fStr,
         it.dia, mes, anio,
         getRowResp(it),
-        parseFloat(it.conductividad !== undefined ? it.conductividad : 0.8),
+        parseFloat(it.conductividad !== undefined ? it.conductividad : 0.42),
         it.turno || 'Mañana',
         obs,
         ts,
@@ -5091,7 +5820,42 @@ function ejecutarRegularizacionBatch(data) {
     stats.elimMuestras = rows.length;
   }
 
-  stats.total = stats.termo + stats.centrifugas + stats.mesones + stats.refriTemp + stats.conductividad + stats.cobas + stats.elimMuestras;
+  // 8. Hematología y 9. Técnicas Especiales
+  const nowRegTs = new Date();
+  let regBatchIdx = 0;
+  [
+    { key: 'hematologia', sheet: SHEETS.HEMA_REG },
+    { key: 'tecEspeciales', sheet: SHEETS.TEC_ESP_REG }
+  ].forEach(function(areaCfg) {
+    const arr = payload[areaCfg.key];
+    if (Array.isArray(arr) && arr.length > 0) {
+      const sheet = getSheet(areaCfg.sheet);
+      const rows = arr.map(function(it) {
+        const f = { dia: it.dia, mes: mes, anio: anio };
+        const fStr = formatFechaDDMMYYYY(f);
+        const eqMeta = EQUIPOS_MANT_BACKEND.find(x => x.nombre === it.equipo || x.id === it.equipo);
+        const subgrupo = (eqMeta ? eqMeta.subgrupo : '') || it.subgrupo || '';
+        const actStr = it.actividad || ('Mantención diaria ' + it.equipo);
+        const tsUnique = getFechaRegistroFormatted(nowRegTs, regBatchIdx++);
+        return [
+          fStr, it.dia, mes, anio,
+          subgrupo,
+          eqMeta ? eqMeta.nombre : it.equipo,
+          getRowResp(it),
+          it.frecuencia || 'Diaria',
+          actStr,
+          obs,
+          tsUnique,
+          '', '', ''
+        ];
+      });
+      insertRowsAtTopBatch(sheet, rows);
+      clearSheetCache(areaCfg.key, mes, anio);
+      stats[areaCfg.key] = rows.length;
+    }
+  });
+
+  stats.total = stats.termo + stats.centrifugas + stats.mesones + stats.refriTemp + stats.conductividad + stats.cobas + stats.hematologia + stats.tecEspeciales + stats.elimMuestras;
 
   return {
     success: true,
@@ -5101,4 +5865,3732 @@ function ejecutarRegularizacionBatch(data) {
 }
 
 
+// ── Refrigeradores y Congeladores — Hoja de Vida, Inventario y Fallos ──
+const DEFAULT_REFRIGERADORES_MASTER = [
+  {
+    "equipo": "R1",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "AMILAB",
+    "modelo": "VV-38",
+    "serie": "2480",
+    "inventario": "Sin número",
+    "puerta": "G2061",
+    "ubicacion": "Sala refrigeradores",
+    "receptor": "TBC",
+    "exigeManual": "NO",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "R2",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "AMILAB",
+    "modelo": "VV-28",
+    "serie": "2475",
+    "inventario": "8-58698",
+    "puerta": "G2076",
+    "ubicacion": "Hematología",
+    "receptor": "URG",
+    "exigeManual": "SI",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "R3",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "AMILAB",
+    "modelo": "",
+    "serie": "2476",
+    "inventario": "8-58699",
+    "puerta": "G2077 y G2080",
+    "ubicacion": "Inmunoquímica",
+    "receptor": "URG",
+    "exigeManual": "SI",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "R4",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "AMILAB",
+    "modelo": "VV-38",
+    "serie": "2481",
+    "inventario": "8-58716",
+    "puerta": "G2021",
+    "ubicacion": "Bacteriología - Pasillo",
+    "receptor": "TBC",
+    "exigeManual": "NO",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "R5",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "AMILAB",
+    "modelo": "",
+    "serie": "2477",
+    "inventario": "8-68193 / 8-58736",
+    "puerta": "G2021",
+    "ubicacion": "Bacteriología",
+    "receptor": "TBC",
+    "exigeManual": "NO",
+    "estado": "Apagado / Descongelación",
+    "comentario": "07/12/2026 presenta temperaturas elevadas y goteo; equipo apagado."
+  },
+  {
+    "equipo": "R6",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "HEAL FORCE",
+    "modelo": "HFLTP05(310)",
+    "serie": "2233000311HFLTP05(310)",
+    "inventario": "Sin número",
+    "puerta": "G2042",
+    "ubicacion": "Tuberculosis",
+    "receptor": "TBC",
+    "exigeManual": "NO",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "R7",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "HEAL FORCE",
+    "modelo": "HFLTP05(310)",
+    "serie": "2233000211HFLTP05(310)",
+    "inventario": "Sin número",
+    "puerta": "G2017",
+    "ubicacion": "Parasitología-> Bacteriología",
+    "receptor": "TBC",
+    "exigeManual": "NO",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "R8",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "AMILAB",
+    "modelo": "2017",
+    "serie": "2478",
+    "inventario": "8-58806",
+    "puerta": "G2014",
+    "ubicacion": "Bacteriología",
+    "receptor": "TBC",
+    "exigeManual": "NO",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "R9",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "AMILAB",
+    "modelo": "2017",
+    "serie": "2479",
+    "inventario": "8-58805",
+    "puerta": "G2021",
+    "ubicacion": "Bacteriología",
+    "receptor": "TBC",
+    "exigeManual": "NO",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "R10",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "MIMET",
+    "modelo": "VV-19",
+    "serie": "911844",
+    "inventario": "8-45524",
+    "puerta": "G2077 y G2080",
+    "ubicacion": "Inmunoquímica",
+    "receptor": "TBC",
+    "exigeManual": "NO",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "R11",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "PANASONIC",
+    "modelo": "MPR-721R-PB",
+    "serie": "14030028",
+    "inventario": "8-68205",
+    "puerta": "G2026",
+    "ubicacion": "Fertilidad",
+    "receptor": "TBC",
+    "exigeManual": "NO",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "R12",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "MIMET",
+    "modelo": "W-19",
+    "serie": "976483",
+    "inventario": "8-45525",
+    "puerta": "G2063",
+    "ubicacion": "Preanálisis",
+    "receptor": "URG",
+    "exigeManual": "SI",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "R13",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "SANYO",
+    "modelo": "MRP-1014",
+    "serie": "9120167",
+    "inventario": "8-45522",
+    "puerta": "G2021",
+    "ubicacion": "Bacteriología",
+    "receptor": "TBC",
+    "exigeManual": "NO",
+    "estado": "En observación",
+    "comentario": "Pendiente reparativo: cambiar motor de ventilador aún no disponible."
+  },
+  {
+    "equipo": "R14",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "HAIER BIOMEDICAL",
+    "modelo": "HYC-509/2025",
+    "serie": "BE0HS 1E1T0 0QJQ7 90006",
+    "inventario": "Sin número",
+    "puerta": "G2076",
+    "ubicacion": "Hematología",
+    "receptor": "URG",
+    "exigeManual": "SI",
+    "estado": "Operativo",
+    "comentario": "Equipo Haier HYC-509 instalado 20/11/2025 en reemplazo de EX R14 (Mimet KV190W19)."
+  },
+  {
+    "equipo": "R15",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "SAMSUNG",
+    "modelo": "SR099",
+    "serie": "9374180100124",
+    "inventario": "8-58693 / 8-23657",
+    "puerta": "G2072",
+    "ubicacion": "Autoinmunidad",
+    "receptor": "Manual",
+    "exigeManual": "NO",
+    "estado": "En desuso",
+    "comentario": "Equipo en desuso desde hace tiempo. Se mantiene creado en inventario de respaldo en caso de volver a utilizarse."
+  },
+  {
+    "equipo": "R16",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "LG",
+    "modelo": "GC131S",
+    "serie": "902TRLV00136",
+    "inventario": "8-49090",
+    "puerta": "G2077 y G2080",
+    "ubicacion": "Inmunoquímica",
+    "receptor": "URG",
+    "exigeManual": "SI",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "R17",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "THERMO SCIENTIFIC",
+    "modelo": "PL6500",
+    "serie": "38600318052505",
+    "inventario": "Sin número",
+    "puerta": "G2028",
+    "ubicacion": "Biología molecular",
+    "receptor": "TBC",
+    "exigeManual": "NO",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "R18",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "MELING",
+    "modelo": "YC-725L/2019",
+    "serie": "191130505",
+    "inventario": "8-58895",
+    "puerta": "G2077 y G2080",
+    "ubicacion": "Inmunoquímica",
+    "receptor": "URG",
+    "exigeManual": "SI",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "R19",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "MIMET",
+    "modelo": "VV-10 SLIM/2018",
+    "serie": "1675478",
+    "inventario": "Sin número",
+    "puerta": "G2021",
+    "ubicacion": "Bacteriología",
+    "receptor": "TBC",
+    "exigeManual": "NO",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "R20",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "HAIER",
+    "modelo": "HYC-390/2021",
+    "serie": "BE06MAEAQ00QEL560013",
+    "inventario": "8-58948",
+    "puerta": "G2072",
+    "ubicacion": "Autoinmunidad",
+    "receptor": "URG",
+    "exigeManual": "SI",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "R21",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "HAIER",
+    "modelo": "HYC-1378",
+    "serie": "BE0FGFE1TOOQJNCK0011",
+    "inventario": "Sin número",
+    "puerta": "G2072",
+    "ubicacion": "Autoinmunidad",
+    "receptor": "URG",
+    "exigeManual": "SI",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "R22",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "THERMO SCIENTIFIC",
+    "modelo": "TSG1500REGBV",
+    "serie": "88049",
+    "inventario": "Sin número",
+    "puerta": "G2077 y G2080",
+    "ubicacion": "Inmunoquímica",
+    "receptor": "URG",
+    "exigeManual": "SI",
+    "estado": "Operativo",
+    "comentario": "Receptor URG caído 04/09/2026; registro manual diario activo."
+  },
+  {
+    "equipo": "R23",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "HAIER",
+    "modelo": "HYC-118A",
+    "serie": "BE069 AE1TOOQEP650005",
+    "inventario": "Sin número",
+    "puerta": "G2077 y G2080",
+    "ubicacion": "Inmunoquímica",
+    "receptor": "URG",
+    "exigeManual": "SI",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "R24",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "Midea",
+    "modelo": "MC-5L606/2026",
+    "serie": "S/N:540-AA0JN402AA25-081001",
+    "inventario": "Sin número",
+    "puerta": "G2037",
+    "ubicacion": "Parasitología",
+    "receptor": "TBC",
+    "exigeManual": "NO",
+    "estado": "Operativo",
+    "comentario": "Instalado 07/05/2026. Sensor TBC (ex sensor R5)."
+  },
+  {
+    "equipo": "R25",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "Midea",
+    "modelo": "MC-5L606/2026",
+    "serie": "S/N:540-AA0JN402AA25-081002",
+    "inventario": "Sin número",
+    "puerta": "G2017",
+    "ubicacion": "Bacteriología",
+    "receptor": "TBC",
+    "exigeManual": "NO",
+    "estado": "Operativo",
+    "comentario": "Instalado 07/05/2026. Sensor TBC (ex sensor R4)."
+  },
+  {
+    "equipo": "C1",
+    "tipo": "Congelador (-70°C)",
+    "tempMin": -80,
+    "tempMax": -50,
+    "marca": "PANASONIC",
+    "modelo": "MDF-U33V-FB",
+    "serie": "13050103",
+    "inventario": "Sin número",
+    "puerta": "G2061",
+    "ubicacion": "Sala refrigeradores",
+    "receptor": "Manual",
+    "exigeManual": "SI",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "C2",
+    "tipo": "Congelador (-70°C)",
+    "tempMin": -80,
+    "tempMax": -50,
+    "marca": "PANASONIC",
+    "modelo": "MDF-U33V-FB",
+    "serie": "13100265",
+    "inventario": "Sin número",
+    "puerta": "G2061",
+    "ubicacion": "Sala refrigeradores",
+    "receptor": "Manual",
+    "exigeManual": "SI",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "C3",
+    "tipo": "Congelador (-20°C)",
+    "tempMin": -30,
+    "tempMax": -15,
+    "marca": "MAIGAS",
+    "modelo": "DD1-10/2017",
+    "serie": "7A652",
+    "inventario": "Sin número",
+    "puerta": "G2020",
+    "ubicacion": "Bacteriología",
+    "receptor": "TBC",
+    "exigeManual": "NO",
+    "estado": "Descompuesto / Sin uso",
+    "comentario": "Oct 2026: Presenta falla a finales del mes, no operativo."
+  },
+  {
+    "equipo": "C4",
+    "tipo": "Congelador (-20°C)",
+    "tempMin": -30,
+    "tempMax": -15,
+    "marca": "HEAL FORCE",
+    "modelo": "HFLTP25(260)",
+    "serie": "2132000206",
+    "inventario": "Sin número",
+    "puerta": "G2077 y G2080",
+    "ubicacion": "Inmunoquímica",
+    "receptor": "URG",
+    "exigeManual": "SI",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "C5",
+    "tipo": "Congelador (-20°C)",
+    "tempMin": -30,
+    "tempMax": -15,
+    "marca": "SIGEMED",
+    "modelo": "C40560C1A/2019",
+    "serie": "4102300011",
+    "inventario": "Sin número",
+    "puerta": "G2061",
+    "ubicacion": "Sala refrigeradores",
+    "receptor": "TBC",
+    "exigeManual": "NO",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "C6",
+    "tipo": "Congelador (-20°C)",
+    "tempMin": -30,
+    "tempMax": -15,
+    "marca": "THERMO SCIENTIFIC",
+    "modelo": "232 F-AEV-TS/2019",
+    "serie": "8098100544444",
+    "inventario": "8-58757",
+    "puerta": "G2029",
+    "ubicacion": "Biología molecular",
+    "receptor": "TBC",
+    "exigeManual": "NO",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "C7",
+    "tipo": "Congelador (-20°C)",
+    "tempMin": -30,
+    "tempMax": -15,
+    "marca": "HEAL FORCE",
+    "modelo": "HFLTP25(260)",
+    "serie": "2132000406",
+    "inventario": "Sin número",
+    "puerta": "G2072",
+    "ubicacion": "Autoinmunidad",
+    "receptor": "Manual",
+    "exigeManual": "SI",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "C8",
+    "tipo": "Congelador (sin rango)",
+    "tempMin": null,
+    "tempMax": null,
+    "marca": "HAIER",
+    "modelo": "DW-40L262/2021",
+    "serie": "BE02Q2E0000QEMAN0010",
+    "inventario": "8-58947",
+    "puerta": "G2028",
+    "ubicacion": "Biología molecular",
+    "receptor": "URG",
+    "exigeManual": "SI",
+    "estado": "Operativo",
+    "comentario": "Rango temporalmente sin definir (pendiente de clarificar con encargados). En nov. 2026 leyó -38,6 a -41,0 °C en planilla Anexo -50/-80 °C."
+  },
+  {
+    "equipo": "C9",
+    "tipo": "Congelador (-20°C)",
+    "tempMin": -30,
+    "tempMax": -15,
+    "marca": "THERMO SCIENTIFIC",
+    "modelo": "THERMO98F-AEV-TS",
+    "serie": "20581046444410549",
+    "inventario": "Sin número",
+    "puerta": "G2077 y G2080",
+    "ubicacion": "Inmunoquímica",
+    "receptor": "URG",
+    "exigeManual": "SI",
+    "estado": "Operativo",
+    "comentario": ""
+  },
+  {
+    "equipo": "C10",
+    "tipo": "Congelador (-20°C)",
+    "tempMin": -30,
+    "tempMax": -15,
+    "marca": "BOSCH (BOCH)",
+    "modelo": "GSD205005Q",
+    "serie": "42100108147",
+    "inventario": "8-58783",
+    "puerta": "G2077 y G2080",
+    "ubicacion": "Inmunoquímica",
+    "receptor": "Manual",
+    "exigeManual": "SI",
+    "estado": "Operativo",
+    "comentario": "Ex C3, reinstalado en noviembre 2025."
+  },
+  {
+    "equipo": "EX R6",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "VENTUS",
+    "modelo": "LG-360LED",
+    "serie": "360LED1809967",
+    "inventario": "8-58931",
+    "puerta": "No aplica",
+    "ubicacion": "En sala de orinas",
+    "receptor": "Manual",
+    "exigeManual": "NO",
+    "estado": "Dado de baja",
+    "comentario": "Dado de baja 2023"
+  },
+  {
+    "equipo": "EX R13",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "GELATOR",
+    "modelo": "LC330",
+    "serie": "0606CH0055",
+    "inventario": "8-49050",
+    "puerta": "No aplica",
+    "ubicacion": "En sala refrigeradores",
+    "receptor": "Manual",
+    "exigeManual": "NO",
+    "estado": "Dado de baja",
+    "comentario": "Dado de baja 2023"
+  },
+  {
+    "equipo": "EX R14",
+    "tipo": "Refrigerador",
+    "tempMin": 2,
+    "tempMax": 8,
+    "marca": "MIMET",
+    "modelo": "KV190W19",
+    "serie": "1420269",
+    "inventario": "8-58700",
+    "puerta": "No aplica",
+    "ubicacion": "En sala refrigeradores",
+    "receptor": "Manual",
+    "exigeManual": "NO",
+    "estado": "Dado de baja",
+    "comentario": "Dado de baja noviembre 2025"
+  }
+];
 
+const DEFAULT_REFRI_BITACORA_2025_2026 = [
+  {
+    "fecha": "07/12/2026",
+    "dia": 7,
+    "mes": 12,
+    "anio": 2026,
+    "equipo": "R5",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Diciembre 2026: 7/12/2026 presenta temperaturas elevadas. Se apaga ya que no logra disminuir. Se aprecia goteo de líquido en el piso",
+    "enlace_ot": "",
+    "estado_resultante": "Apagado / Descongelación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "18/11/2026",
+    "dia": 18,
+    "mes": 11,
+    "anio": 2026,
+    "equipo": "R11",
+    "tipo_evento": "🔋 Cambio de Batería Sensor",
+    "descripcion": "Noviembre 2026: Cambio de bateria 18/11",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "18/11/2026",
+    "dia": 18,
+    "mes": 11,
+    "anio": 2026,
+    "equipo": "C5",
+    "tipo_evento": "🔋 Cambio de Batería Sensor",
+    "descripcion": "Noviembre 2026: Cambio de bateria 18/11",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/11/2026",
+    "dia": 1,
+    "mes": 11,
+    "anio": 2026,
+    "equipo": "R12",
+    "tipo_evento": "🔋 Cambio de Batería Sensor",
+    "descripcion": "Noviembre 2026: Cambio de bateria 06/12",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "16/10/2026",
+    "dia": 16,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R17",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Octubre 2026: 16/10 empresa externa realiza mantenimiento reparativo, queda operativo y reparativo",
+    "enlace_ot": "https://drive.google.com/file/d/19DhFVz0cYQmwKFezim2xdYmpkuW6O4Uo/view?usp=drive_link",
+    "estado_resultante": "Operativo",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "13/10/2026",
+    "dia": 13,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R2",
+    "tipo_evento": "🔋 Cambio de Batería Sensor",
+    "descripcion": "Octubre 2026: Cambio de bateria 13/10. ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R9",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R8",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R7",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo y reparativo (Informe ST compartido R7 y R10)",
+    "enlace_ot": "https://drive.google.com/file/d/1NVfRqeneP-TvCE8jvHl01aef1uplrhGW/view?usp=drive_link",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R6",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R5",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo y reparativo",
+    "enlace_ot": "https://drive.google.com/file/d/1JWTvelpLEWlmJYT0Hg31fIDFJb11V-iT/view?usp=drive_link",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R4",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo y reparativo",
+    "enlace_ot": "https://drive.google.com/file/d/1mV6zuIqCGf1JSdpYYARwkNCPJ-p2woBX/view?usp=drive_link",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R3",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo y reparativo",
+    "enlace_ot": "https://drive.google.com/file/d/1fQuqlbarvxDOqTtmxi-ylU1-qAzi97qc/view?usp=drive_link",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R25",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R24",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R23",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R22",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R21",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R20",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R19",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R18",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R16",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R14",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R13",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo. Pendiente Reparativo: cambiar motor de ventilador aun no disponible.",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R12",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo y reparativo PENDIENTE OT",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R11",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R10",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo y reparativo (Informe ST compartido R7 y R10)",
+    "enlace_ot": "https://drive.google.com/file/d/1NVfRqeneP-TvCE8jvHl01aef1uplrhGW/view?usp=drive_link",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "R1",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "C9",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "C8",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "C7",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "C6",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "C5",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "C4",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "C3",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo. Presenta falla a finales del mes, no operativo.",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "C2",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "C10",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2026",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2026,
+    "equipo": "C1",
+    "tipo_evento": "🛠️ Mantención Preventiva ST",
+    "descripcion": "Octubre 2026: ST realiza mantenimiento preventivo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "15/09/2026",
+    "dia": 15,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "R9",
+    "tipo_evento": "🔋 Cambio de Batería Sensor",
+    "descripcion": "Septiembre 2026: 13/09 desconectado la sonda, cambio de bateria 15/09/2026.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "10/09/2026",
+    "dia": 10,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "R7",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Septiembre 2026: 10/09 Visita empresa externa. Diagnóstico: falta glicerina en la sonda.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "10/09/2026",
+    "dia": 10,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "R5",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Septiembre 2026: 10/09 Visita empresa externa. Diagnóstico: ciclo de deshielo pegado.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "10/09/2026",
+    "dia": 10,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "R4",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Septiembre 2026: 10/09 Visita empresa externa. Diagnóstico: fuga de gas",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "10/09/2026",
+    "dia": 10,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "R17",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Septiembre 2026: 10/09 Visita empresa externa. Diagnóstico: Falla del controlador",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "10/09/2026",
+    "dia": 10,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "R13",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Septiembre 2026: 10/09 Visita empresa externa. Diagnóstico: Falta mantenimiento.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "10/09/2026",
+    "dia": 10,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "R10",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Septiembre 2026: 10/09 Visita empresa externa. Diagnóstico: Sistema controlador se debe cambiar, falta glicerina en la sonda.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "04/09/2026",
+    "dia": 4,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "R3",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Septiembre 2026: 10/09 Visita empresa externa. Diagnóstico: Por problemas en la terminación de goma que rodea la puerta derecha. 04/09/2026 Desconexión sensor madre sector urgencia, se envia correo sin solución, inicio registro manual 15/09/2026.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "04/09/2026",
+    "dia": 4,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "R23",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Septiembre 2026: 04/09/2026 Desconexión sensor madre sector urgencia, se envia correo sin solución, inicio registro manual 15/09/2026.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "04/09/2026",
+    "dia": 4,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "R22",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Septiembre 2026: 04/09/2026 Desconexión sensor madre sector urgencia, se envia correo sin solución, inicio registro manual 15/09/2026.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "04/09/2026",
+    "dia": 4,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "R21",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Septiembre 2026: 04/09/2026 Desconexión sensor madre sector urgencia, se envia correo sin solución, inicio registro manual 15/09/2026.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "04/09/2026",
+    "dia": 4,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "R20",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Septiembre 2026: 04/09/2026 Desconexión sensor madre sector urgencia, se envia correo sin solución, inicio registro manual 15/09/2026.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "04/09/2026",
+    "dia": 4,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "R2",
+    "tipo_evento": "🔋 Cambio de Batería Sensor",
+    "descripcion": "Septiembre 2026: 04/09/2026 Desconexión sensor madre sector urgencia, se envia correo sin solución, inicio registro manual 15/09/2026. Se cambian baterías del sensor el 22-09",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "04/09/2026",
+    "dia": 4,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "R18",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Septiembre 2026: 04/09/2026 Desconexión sensor madre sector urgencia, se envia correo sin solución, inicio registro manual 15/09/2026.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "04/09/2026",
+    "dia": 4,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Septiembre 2026: 04/09/2026 Desconexión sensor madre sector urgencia, se envia correo sin solución, inicio registro manual 15/09/2026.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "04/09/2026",
+    "dia": 4,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "R14",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Septiembre 2026: 04/09/2026 Desconexión sensor madre sector urgencia, se envia correo sin solución, inicio registro manual 15/09/2026.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "04/09/2026",
+    "dia": 4,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "R12",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Septiembre 2026: 10/09 Visita empresa externa. Diagnóstico: Sistema de aire tapado. 04/09/2026 Desconexión sensor madre sector urgencia, se envia correo sin solución, inicio registro manual 15/09/2026.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "04/09/2026",
+    "dia": 4,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "C4",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Septiembre 2026: 04/09/2026 Desconexión sensor madre sector urgencia, se envia correo sin solución, inicio registro manual 15/09/2026.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/09/2026",
+    "dia": 1,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "C9",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Septiembre 2026: Sin solucion aún al problema de desconexion del sensor madre de urgencia, Continua registro manual de temperaturas",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/09/2026",
+    "dia": 1,
+    "mes": 9,
+    "anio": 2026,
+    "equipo": "C8",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Septiembre 2026: Sin solucion aún al problema de desconexion del sensor madre de urgencia, Continua registro manual de temperaturas",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "18/08/2026",
+    "dia": 18,
+    "mes": 8,
+    "anio": 2026,
+    "equipo": "R6",
+    "tipo_evento": "🔋 Cambio de Batería Sensor",
+    "descripcion": "Agosto 2026: Temperatura OK, pero la sonda presenta desconexiónes aleatorias durante el mes. Se corrige con bateria cambiada 18/08",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "18/08/2026",
+    "dia": 18,
+    "mes": 8,
+    "anio": 2026,
+    "equipo": "R14",
+    "tipo_evento": "🔋 Cambio de Batería Sensor",
+    "descripcion": "Agosto 2026: Sonda desconectada, bateria cambiada 18/08",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "12/08/2026",
+    "dia": 12,
+    "mes": 8,
+    "anio": 2026,
+    "equipo": "R25",
+    "tipo_evento": "🔋 Cambio de Batería Sensor",
+    "descripcion": "Agosto 2026: Ok, problemas de conexión solucionados con Cambio de bateria 12/08.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/08/2026",
+    "dia": 1,
+    "mes": 8,
+    "anio": 2026,
+    "equipo": "R7",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Agosto 2026: Equipo con fluctuaciones en temperatura. Espera equipos médicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/08/2026",
+    "dia": 1,
+    "mes": 8,
+    "anio": 2026,
+    "equipo": "R17",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Agosto 2026: Equipamiento descompuesto, sin uso a la espera de visita de equipos médicos",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/08/2026",
+    "dia": 1,
+    "mes": 8,
+    "anio": 2026,
+    "equipo": "R13",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Agosto 2026: Ok, T° Alta, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/08/2026",
+    "dia": 1,
+    "mes": 8,
+    "anio": 2026,
+    "equipo": "R10",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Agosto 2026: Equipamiento descompuesto, sin uso a la espera de visita de equipos médicos",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/08/2026",
+    "dia": 1,
+    "mes": 8,
+    "anio": 2026,
+    "equipo": "C9",
+    "tipo_evento": "🔋 Cambio de Batería Sensor",
+    "descripcion": "Agosto 2026: Cambio de bateria 12/05, sonda desconectada, se soluciona.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "24/07/2026",
+    "dia": 24,
+    "mes": 7,
+    "anio": 2026,
+    "equipo": "R6",
+    "tipo_evento": "✅ Revisión / Observación General",
+    "descripcion": "Julio 2026: El 24/07 se desconecta del receptor y no se logre reconectar. Faltan datos del 25 y 26/08 se solicito realizar registro manual.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "22/07/2026",
+    "dia": 22,
+    "mes": 7,
+    "anio": 2026,
+    "equipo": "R17",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Julio 2026: Comienza con problemas de temperatura hasta averiarse completamente el 22/07. Equipo sin uso, a la espera de equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "09/07/2026",
+    "dia": 9,
+    "mes": 7,
+    "anio": 2026,
+    "equipo": "R23",
+    "tipo_evento": "🔋 Cambio de Batería Sensor",
+    "descripcion": "Julio 2026: 09/07/2026 cambio de bateria, pero sensor no se conecta. Sin registro de datos sondas del 02-08/08, registro manual.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "08/07/2026",
+    "dia": 8,
+    "mes": 7,
+    "anio": 2026,
+    "equipo": "R10",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Julio 2026: 08/07/2026 se apaga para descongelar y reubica contenido, se avisa a jefatura. Equipo apagado sin uso y sin datos desde el 21/07. A la espera de visita equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/07/2026",
+    "dia": 1,
+    "mes": 7,
+    "anio": 2026,
+    "equipo": "R7",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Julio 2026: Equipo con fluctuaciones en temperatura. Espera equipos médicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/07/2026",
+    "dia": 1,
+    "mes": 7,
+    "anio": 2026,
+    "equipo": "R5",
+    "tipo_evento": "✅ Revisión / Observación General",
+    "descripcion": "Julio 2026: Equipo no esta en uso",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/07/2026",
+    "dia": 1,
+    "mes": 7,
+    "anio": 2026,
+    "equipo": "R4",
+    "tipo_evento": "✅ Revisión / Observación General",
+    "descripcion": "Julio 2026: Equipo no esta en uso",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/07/2026",
+    "dia": 1,
+    "mes": 7,
+    "anio": 2026,
+    "equipo": "R3",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Julio 2026: OK, Puerta de goma suelta. Espera equipos médicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/07/2026",
+    "dia": 1,
+    "mes": 7,
+    "anio": 2026,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Julio 2026: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/07/2026",
+    "dia": 1,
+    "mes": 7,
+    "anio": 2026,
+    "equipo": "R13",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Julio 2026: Ok, T° Alta, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/07/2026",
+    "dia": 1,
+    "mes": 7,
+    "anio": 2026,
+    "equipo": "R12",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Julio 2026: Ok, T° Alta, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "17/06/2026",
+    "dia": 17,
+    "mes": 6,
+    "anio": 2026,
+    "equipo": "R10",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Junio 2026: 17/06/2026 Se detecta congelamiento en parte superior de refrigerador . Se envia correo a jefatura",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/06/2026",
+    "dia": 1,
+    "mes": 6,
+    "anio": 2026,
+    "equipo": "R7",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Junio 2026: Equipo con fluctuaciones en temperatura",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/06/2026",
+    "dia": 1,
+    "mes": 6,
+    "anio": 2026,
+    "equipo": "R5",
+    "tipo_evento": "✅ Revisión / Observación General",
+    "descripcion": "Junio 2026: Equipo no esta en uso",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/06/2026",
+    "dia": 1,
+    "mes": 6,
+    "anio": 2026,
+    "equipo": "R4",
+    "tipo_evento": "✅ Revisión / Observación General",
+    "descripcion": "Junio 2026: Equipo no esta en uso",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/06/2026",
+    "dia": 1,
+    "mes": 6,
+    "anio": 2026,
+    "equipo": "R3",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Junio 2026: OK, Puerta de goma suelta",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/06/2026",
+    "dia": 1,
+    "mes": 6,
+    "anio": 2026,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Junio 2026: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/06/2026",
+    "dia": 1,
+    "mes": 6,
+    "anio": 2026,
+    "equipo": "R13",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Junio 2026: Se dejó espacio para el flujo de aire sin evidenciar coreccion en temperatura. Se notifica a jefatura, a la espera de visita de equipos médicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "08/05/2026",
+    "dia": 8,
+    "mes": 5,
+    "anio": 2026,
+    "equipo": "R9",
+    "tipo_evento": "🔋 Cambio de Batería Sensor",
+    "descripcion": "Mayo 2026: Ok, Cambio bateria 08/05",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "08/05/2026",
+    "dia": 8,
+    "mes": 5,
+    "anio": 2026,
+    "equipo": "R6",
+    "tipo_evento": "🔋 Cambio de Batería Sensor",
+    "descripcion": "Mayo 2026: Ok, Cambio bateria 08/05",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "08/05/2026",
+    "dia": 8,
+    "mes": 5,
+    "anio": 2026,
+    "equipo": "R14",
+    "tipo_evento": "🔋 Cambio de Batería Sensor",
+    "descripcion": "Mayo 2026: Cambio bateria 08/05. Se logra reconectar sensor el 08/05, funcionamiento Ok",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "08/05/2026",
+    "dia": 8,
+    "mes": 5,
+    "anio": 2026,
+    "equipo": "R13",
+    "tipo_evento": "🔋 Cambio de Batería Sensor",
+    "descripcion": "Mayo 2026: Cambio bateria 08/05. Sigue con Temperatura alta, se da aviso a jefatura ya que se evidencia sobrellenado del equipo. En observación de uso hasta evidenciar funcionamiento con la medida correctiva.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "08/05/2026",
+    "dia": 8,
+    "mes": 5,
+    "anio": 2026,
+    "equipo": "R12",
+    "tipo_evento": "🔋 Cambio de Batería Sensor",
+    "descripcion": "Mayo 2026: Ok, Cambio bateria 08/05",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "08/05/2026",
+    "dia": 8,
+    "mes": 5,
+    "anio": 2026,
+    "equipo": "R10",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Mayo 2026: Cambio bateria 08/05. T° inestable, equipos médicos en conocimiento (comentan que en este caso deben utilizar sonda en glicerina para estabilizar las mediciones, al ser un equipo que se utiliza y abre de forma reiterada en la jornada).",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "08/05/2026",
+    "dia": 8,
+    "mes": 5,
+    "anio": 2026,
+    "equipo": "R1",
+    "tipo_evento": "🔋 Cambio de Batería Sensor",
+    "descripcion": "Mayo 2026: Ok, Cambio bateria 08/05",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "08/05/2026",
+    "dia": 8,
+    "mes": 5,
+    "anio": 2026,
+    "equipo": "C8",
+    "tipo_evento": "🔋 Cambio de Batería Sensor",
+    "descripcion": "Mayo 2026: Ok, Cambio bateria 08/05",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "07/05/2026",
+    "dia": 7,
+    "mes": 5,
+    "anio": 2026,
+    "equipo": "R7",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Mayo 2026: Trasladado de parasitologia a bacteriologia 07/05 (quedó desconectado hasta el 13-05, corrigiendo temperatura). Temperatura inestable, equipos médicos en conocimiento (realizan inspección pero no efectuan acciones)",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "07/05/2026",
+    "dia": 7,
+    "mes": 5,
+    "anio": 2026,
+    "equipo": "R25",
+    "tipo_evento": "🔄 Traslado / Cambio de Estado",
+    "descripcion": "Mantención 2026: Instalación 07/05/2026",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "07/05/2026",
+    "dia": 7,
+    "mes": 5,
+    "anio": 2026,
+    "equipo": "R24",
+    "tipo_evento": "🔄 Traslado / Cambio de Estado",
+    "descripcion": "Mantención 2026: Instalación 07/05/2026",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/05/2026",
+    "dia": 1,
+    "mes": 5,
+    "anio": 2026,
+    "equipo": "R5",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Mayo 2026: Equipo descompuesto. Se desconecta sensor para usar en R24.",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/05/2026",
+    "dia": 1,
+    "mes": 5,
+    "anio": 2026,
+    "equipo": "R4",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Mayo 2026: Equipo descompuesto. Se desconecta sensor para uso en R25",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/05/2026",
+    "dia": 1,
+    "mes": 5,
+    "anio": 2026,
+    "equipo": "R3",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Mayo 2026: Ok, Puerta de goma suelta",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/05/2026",
+    "dia": 1,
+    "mes": 5,
+    "anio": 2026,
+    "equipo": "R25",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Mayo 2026: Se instala sensor 15-05-2026 (ex sensor R4). Ok",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/05/2026",
+    "dia": 1,
+    "mes": 5,
+    "anio": 2026,
+    "equipo": "R24",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Mayo 2026: Se instala sensor 08-05-2026 (ex sensor R5). Ok",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/05/2026",
+    "dia": 1,
+    "mes": 5,
+    "anio": 2026,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Mayo 2026: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "23/04/2026",
+    "dia": 23,
+    "mes": 4,
+    "anio": 2026,
+    "equipo": "R7",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Mantención 2026: Revisión por equipos medicos 23/04",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "23/04/2026",
+    "dia": 23,
+    "mes": 4,
+    "anio": 2026,
+    "equipo": "R4",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Mantención 2026: Revisión por equipos medicos 23/04",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "23/04/2026",
+    "dia": 23,
+    "mes": 4,
+    "anio": 2026,
+    "equipo": "R3",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Mantención 2026: Revisión por equipos medicos 23/04",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "23/04/2026",
+    "dia": 23,
+    "mes": 4,
+    "anio": 2026,
+    "equipo": "R14",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Mantención 2026: Revisión por equipos medicos 23/04",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "23/04/2026",
+    "dia": 23,
+    "mes": 4,
+    "anio": 2026,
+    "equipo": "R12",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Mantención 2026: Revisión por equipos medicos 23/04",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "23/04/2026",
+    "dia": 23,
+    "mes": 4,
+    "anio": 2026,
+    "equipo": "C5",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Mantención 2026: Revisión por equipos medicos 23/04",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/04/2026",
+    "dia": 1,
+    "mes": 4,
+    "anio": 2026,
+    "equipo": "R7",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Abril 2026: Ok, T°Inestable, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/04/2026",
+    "dia": 1,
+    "mes": 4,
+    "anio": 2026,
+    "equipo": "R6",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Abril 2026: Ok, T° Alta",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/04/2026",
+    "dia": 1,
+    "mes": 4,
+    "anio": 2026,
+    "equipo": "R5",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Abril 2026: OK, T°alta, equipo descompuesto desde 27, sin uso, solicitud equipos medicos",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/04/2026",
+    "dia": 1,
+    "mes": 4,
+    "anio": 2026,
+    "equipo": "R4",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Abril 2026: OK, T°alta, equipo descompuesto, sin uso, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/04/2026",
+    "dia": 1,
+    "mes": 4,
+    "anio": 2026,
+    "equipo": "R3",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Abril 2026: Ok, Puerta de goma suelta, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/04/2026",
+    "dia": 1,
+    "mes": 4,
+    "anio": 2026,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Abril 2026: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/04/2026",
+    "dia": 1,
+    "mes": 4,
+    "anio": 2026,
+    "equipo": "R14",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Abril 2026: Ok, T° Baja, Solicitud equipos medicos. Sensor desconectado desde el 18",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/04/2026",
+    "dia": 1,
+    "mes": 4,
+    "anio": 2026,
+    "equipo": "R13",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Abril 2026: Ok, T° Alta, Solicitud equipos medicos. En observación de USO",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/04/2026",
+    "dia": 1,
+    "mes": 4,
+    "anio": 2026,
+    "equipo": "R12",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Abril 2026: Ok, T° Alta, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/04/2026",
+    "dia": 1,
+    "mes": 4,
+    "anio": 2026,
+    "equipo": "R10",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Abril 2026: Ok, T°Inestable, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/04/2026",
+    "dia": 1,
+    "mes": 4,
+    "anio": 2026,
+    "equipo": "C6",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Abril 2026: Ok, T° Baja 15 y16",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/04/2026",
+    "dia": 1,
+    "mes": 4,
+    "anio": 2026,
+    "equipo": "C3",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Abril 2026: 05-15 falta registro, sonda desconectada",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/03/2026",
+    "dia": 1,
+    "mes": 3,
+    "anio": 2026,
+    "equipo": "R7",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Marzo 2026: Ok, T°Inestable, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/03/2026",
+    "dia": 1,
+    "mes": 3,
+    "anio": 2026,
+    "equipo": "R6",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Marzo 2026: Ok, T° Alta",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/03/2026",
+    "dia": 1,
+    "mes": 3,
+    "anio": 2026,
+    "equipo": "R5",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Marzo 2026: Ok, T° Alta",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/03/2026",
+    "dia": 1,
+    "mes": 3,
+    "anio": 2026,
+    "equipo": "R4",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Marzo 2026: OK, T°alta, equipo descompuesto, sin uso, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/03/2026",
+    "dia": 1,
+    "mes": 3,
+    "anio": 2026,
+    "equipo": "R3",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Marzo 2026: Ok, Puerta de goma suelta, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/03/2026",
+    "dia": 1,
+    "mes": 3,
+    "anio": 2026,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Marzo 2026: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/03/2026",
+    "dia": 1,
+    "mes": 3,
+    "anio": 2026,
+    "equipo": "R14",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Marzo 2026: Ok, T° Baja, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/03/2026",
+    "dia": 1,
+    "mes": 3,
+    "anio": 2026,
+    "equipo": "R13",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Marzo 2026: Ok, T° Alta, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/03/2026",
+    "dia": 1,
+    "mes": 3,
+    "anio": 2026,
+    "equipo": "R12",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Marzo 2026: Ok, T° Alta, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/03/2026",
+    "dia": 1,
+    "mes": 3,
+    "anio": 2026,
+    "equipo": "R10",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Marzo 2026: Ok, T°Inestable, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "20/02/2026",
+    "dia": 20,
+    "mes": 2,
+    "anio": 2026,
+    "equipo": "R13",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Febrero 2026: 20/02 comienza con problemas de temperatura elevada",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/02/2026",
+    "dia": 1,
+    "mes": 2,
+    "anio": 2026,
+    "equipo": "R4",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Febrero 2026: OK, T°alta, equipo descompuesto, sin uso, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/02/2026",
+    "dia": 1,
+    "mes": 2,
+    "anio": 2026,
+    "equipo": "R3",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Febrero 2026: Ok, Puerta de goma suelta, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/02/2026",
+    "dia": 1,
+    "mes": 2,
+    "anio": 2026,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Febrero 2026: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/02/2026",
+    "dia": 1,
+    "mes": 2,
+    "anio": 2026,
+    "equipo": "R14",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Febrero 2026: Ok, T° Baja, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/01/2026",
+    "dia": 1,
+    "mes": 1,
+    "anio": 2026,
+    "equipo": "R7",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Enero 2026: Ok, T°Inestable, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/01/2026",
+    "dia": 1,
+    "mes": 1,
+    "anio": 2026,
+    "equipo": "R6",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Enero 2026: Ok, T° Alta",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/01/2026",
+    "dia": 1,
+    "mes": 1,
+    "anio": 2026,
+    "equipo": "R4",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Enero 2026: T°Alta, equipo descompuesto, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/01/2026",
+    "dia": 1,
+    "mes": 1,
+    "anio": 2026,
+    "equipo": "R3",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Enero 2026: Ok, Puerta de goma suelta, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/01/2026",
+    "dia": 1,
+    "mes": 1,
+    "anio": 2026,
+    "equipo": "R21",
+    "tipo_evento": "✅ Revisión / Observación General",
+    "descripcion": "Enero 2026: Falta registro del 5",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/01/2026",
+    "dia": 1,
+    "mes": 1,
+    "anio": 2026,
+    "equipo": "R17",
+    "tipo_evento": "✅ Revisión / Observación General",
+    "descripcion": "Enero 2026: Ok, revisar periodicidad de mediciones, tiene menos datos de registro",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/01/2026",
+    "dia": 1,
+    "mes": 1,
+    "anio": 2026,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Enero 2026: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/01/2026",
+    "dia": 1,
+    "mes": 1,
+    "anio": 2026,
+    "equipo": "R15",
+    "tipo_evento": "✅ Revisión / Observación General",
+    "descripcion": "Equipo en desuso desde hace tiempo. Se mantiene creado en el inventario de respaldo en caso de que vuelva a ponerse en servicio.",
+    "enlace_ot": "",
+    "estado_resultante": "En desuso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/01/2026",
+    "dia": 1,
+    "mes": 1,
+    "anio": 2026,
+    "equipo": "R14",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Enero 2026: Ok, T° Baja, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/01/2026",
+    "dia": 1,
+    "mes": 1,
+    "anio": 2026,
+    "equipo": "C5",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Enero 2026: Ok, T° Alta, Solicitud equipos medicos.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/01/2026",
+    "dia": 1,
+    "mes": 1,
+    "anio": 2026,
+    "equipo": "C4",
+    "tipo_evento": "✅ Revisión / Observación General",
+    "descripcion": "Enero 2026: Ok, revisar periodicidad de mediciones, tiene mas datos de registro",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/12/2025",
+    "dia": 1,
+    "mes": 12,
+    "anio": 2025,
+    "equipo": "R7",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Diciembre 2025: Ok, T°inestable",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/12/2025",
+    "dia": 1,
+    "mes": 12,
+    "anio": 2025,
+    "equipo": "R4",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Diciembre 2025: OK, T°alta, equipo descompuesto, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/12/2025",
+    "dia": 1,
+    "mes": 12,
+    "anio": 2025,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Diciembre 2025: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/12/2025",
+    "dia": 1,
+    "mes": 12,
+    "anio": 2025,
+    "equipo": "R14",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Diciembre 2025: Ok, T° baja",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/12/2025",
+    "dia": 1,
+    "mes": 12,
+    "anio": 2025,
+    "equipo": "R13",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Diciembre 2025: Ok, T° alta",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/12/2025",
+    "dia": 1,
+    "mes": 12,
+    "anio": 2025,
+    "equipo": "C5",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Diciembre 2025: Ok, T°Alta",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/12/2025",
+    "dia": 1,
+    "mes": 12,
+    "anio": 2025,
+    "equipo": "C4",
+    "tipo_evento": "✅ Revisión / Observación General",
+    "descripcion": "Diciembre 2025: Ok, corregir tiempo de mediciones",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/12/2025",
+    "dia": 1,
+    "mes": 12,
+    "anio": 2025,
+    "equipo": "C3",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Diciembre 2025: Ok, T°Alta, equipo descompuesto, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "20/11/2025",
+    "dia": 20,
+    "mes": 11,
+    "anio": 2025,
+    "equipo": "R14",
+    "tipo_evento": "🔄 Traslado / Cambio de Estado",
+    "descripcion": "Noviembre 2025: Instalación equipo nuevo Haier Biomedical HYC-509/2025 (reemplaza a EX R14 Mimet KV190W19). Ok, equipo cambiado por uno nuevo 20/11",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "20/11/2025",
+    "dia": 20,
+    "mes": 11,
+    "anio": 2025,
+    "equipo": "EX R14",
+    "tipo_evento": "🔄 Traslado / Cambio de Estado",
+    "descripcion": "Retirado y dado de baja en noviembre 2025 al ser reemplazado por equipo nuevo Haier Biomedical HYC-509/2025 (actual R14).",
+    "enlace_ot": "",
+    "estado_resultante": "Dado de baja",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/11/2025",
+    "dia": 1,
+    "mes": 11,
+    "anio": 2025,
+    "equipo": "R4",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Noviembre 2025: Falta registro 1,2 y 5 ;sonda desconectada, T°alta, equipo descompuesto, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/11/2025",
+    "dia": 1,
+    "mes": 11,
+    "anio": 2025,
+    "equipo": "R19",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Noviembre 2025: Ok, T° Alta, equipo descompuesto, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/11/2025",
+    "dia": 1,
+    "mes": 11,
+    "anio": 2025,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Noviembre 2025: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/11/2025",
+    "dia": 1,
+    "mes": 11,
+    "anio": 2025,
+    "equipo": "R10",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Noviembre 2025: T°alta, equipo descompuesto, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/11/2025",
+    "dia": 1,
+    "mes": 11,
+    "anio": 2025,
+    "equipo": "C4",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Noviembre 2025: Falta registro 1-5, registro manual, cambio de sonda por una nueva",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/11/2025",
+    "dia": 1,
+    "mes": 11,
+    "anio": 2025,
+    "equipo": "C3",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Noviembre 2025: Ok, T°Alta, equipo descompuesto, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/11/2025",
+    "dia": 1,
+    "mes": 11,
+    "anio": 2025,
+    "equipo": "C10",
+    "tipo_evento": "🔄 Traslado / Cambio de Estado",
+    "descripcion": "Reinstalación de equipo Bosch GSD205005Q (EX C3) como congelador C10 en Inmunoquímica (registro manual).",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2025",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2025,
+    "equipo": "R7",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Octubre 2025: Ok, T°inestable",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2025",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2025,
+    "equipo": "R4",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Octubre 2025: Falta registro 3,41 10 al 14, 24 ;sonda desconectada",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2025",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2025,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Octubre 2025: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2025",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2025,
+    "equipo": "EX R14",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Octubre 2025: T°alta, equipo descompuesto, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2025",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2025,
+    "equipo": "C5",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Octubre 2025: Ok, T° Alta, equipo lleno",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/10/2025",
+    "dia": 1,
+    "mes": 10,
+    "anio": 2025,
+    "equipo": "C4",
+    "tipo_evento": "✅ Revisión / Observación General",
+    "descripcion": "Octubre 2025: Falta registro 21-31 , registro manual",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/09/2025",
+    "dia": 1,
+    "mes": 9,
+    "anio": 2025,
+    "equipo": "R7",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Septiembre 2025: Ok, T°inestable",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/09/2025",
+    "dia": 1,
+    "mes": 9,
+    "anio": 2025,
+    "equipo": "R4",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Septiembre 2025: Falta registro 22, 29 al 31 ;sonda desconectada",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/09/2025",
+    "dia": 1,
+    "mes": 9,
+    "anio": 2025,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Septiembre 2025: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/09/2025",
+    "dia": 1,
+    "mes": 9,
+    "anio": 2025,
+    "equipo": "EX R14",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Septiembre 2025: Ok, T° alta",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/09/2025",
+    "dia": 1,
+    "mes": 9,
+    "anio": 2025,
+    "equipo": "C4",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Septiembre 2025: Ok, descongelamiento 22-24",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/08/2025",
+    "dia": 1,
+    "mes": 8,
+    "anio": 2025,
+    "equipo": "R4",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Agosto 2025: Falta registro 6 al 13y 20 ;sonda desconectada",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/08/2025",
+    "dia": 1,
+    "mes": 8,
+    "anio": 2025,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Agosto 2025: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/07/2025",
+    "dia": 1,
+    "mes": 7,
+    "anio": 2025,
+    "equipo": "R4",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Julio 2025: Falta registro 9,10 y 16;sonda desconectada",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/07/2025",
+    "dia": 1,
+    "mes": 7,
+    "anio": 2025,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Julio 2025: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/06/2025",
+    "dia": 1,
+    "mes": 6,
+    "anio": 2025,
+    "equipo": "R2",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Junio 2025: Ok, equipo descompuesto, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/06/2025",
+    "dia": 1,
+    "mes": 6,
+    "anio": 2025,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Junio 2025: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/06/2025",
+    "dia": 1,
+    "mes": 6,
+    "anio": 2025,
+    "equipo": "C3",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Junio 2025: Falta registro 7,8, ;sonda desconectada",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/05/2025",
+    "dia": 1,
+    "mes": 5,
+    "anio": 2025,
+    "equipo": "R7",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Mayo 2025: Ok, T°inestable, equipo descompuesto, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/05/2025",
+    "dia": 1,
+    "mes": 5,
+    "anio": 2025,
+    "equipo": "R4",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Mayo 2025: Falta registro 14;sonda desconectada",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/05/2025",
+    "dia": 1,
+    "mes": 5,
+    "anio": 2025,
+    "equipo": "R3",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Mayo 2025: Ok, T° alta",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/05/2025",
+    "dia": 1,
+    "mes": 5,
+    "anio": 2025,
+    "equipo": "R2",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Mayo 2025: Ok, equipo descompuesto, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/05/2025",
+    "dia": 1,
+    "mes": 5,
+    "anio": 2025,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Mayo 2025: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "10/04/2025",
+    "dia": 10,
+    "mes": 4,
+    "anio": 2025,
+    "equipo": "R7",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Mantención 2025: Preventivo Reparativo 10/04",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "10/04/2025",
+    "dia": 10,
+    "mes": 4,
+    "anio": 2025,
+    "equipo": "R2",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Mantención 2025: Preventivo Reparativo 10/04-29/05",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/04/2025",
+    "dia": 1,
+    "mes": 4,
+    "anio": 2025,
+    "equipo": "R7",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Abril 2025: Ok, T°alta, equipo descompuesto, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/04/2025",
+    "dia": 1,
+    "mes": 4,
+    "anio": 2025,
+    "equipo": "R4",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Abril 2025: Falta registro 2;sonda desconectada",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/04/2025",
+    "dia": 1,
+    "mes": 4,
+    "anio": 2025,
+    "equipo": "R3",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Abril 2025: Ok, T° alta",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/04/2025",
+    "dia": 1,
+    "mes": 4,
+    "anio": 2025,
+    "equipo": "R2",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Abril 2025: Ok, equipo descompuesto, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/04/2025",
+    "dia": 1,
+    "mes": 4,
+    "anio": 2025,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Abril 2025: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/04/2025",
+    "dia": 1,
+    "mes": 4,
+    "anio": 2025,
+    "equipo": "EX R14",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Abril 2025: Ok, T°baja, equipo descompuesto",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "26/03/2025",
+    "dia": 26,
+    "mes": 3,
+    "anio": 2025,
+    "equipo": "R3",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Mantención 2025: Preventivo Reparativo 26/03-10/04",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "26/03/2025",
+    "dia": 26,
+    "mes": 3,
+    "anio": 2025,
+    "equipo": "R10",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Mantención 2025: Preventivo Reparativo 26/03",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "26/03/2025",
+    "dia": 26,
+    "mes": 3,
+    "anio": 2025,
+    "equipo": "R10",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Marzo 2025: Ok, T°alta, visita equipos medicos 26/03",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "03/03/2025",
+    "dia": 3,
+    "mes": 3,
+    "anio": 2025,
+    "equipo": "C3",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Mantención 2025: Preventiva: Reparativa 03/03.",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "03/03/2025",
+    "dia": 3,
+    "mes": 3,
+    "anio": 2025,
+    "equipo": "C3",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Marzo 2025: Ok, T°alta, visita equipos medicos 03/03",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/03/2025",
+    "dia": 1,
+    "mes": 3,
+    "anio": 2025,
+    "equipo": "R7",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Marzo 2025: Ok, T°alta, equipo descompuesto, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/03/2025",
+    "dia": 1,
+    "mes": 3,
+    "anio": 2025,
+    "equipo": "R4",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Marzo 2025: Falta registro 19;sonda desconectada",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/03/2025",
+    "dia": 1,
+    "mes": 3,
+    "anio": 2025,
+    "equipo": "R3",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Marzo 2025: Ok, equipo descompuesto, sin uso, visita equipos medicos",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/03/2025",
+    "dia": 1,
+    "mes": 3,
+    "anio": 2025,
+    "equipo": "R2",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Marzo 2025: Ok, equipo descompuesto, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/03/2025",
+    "dia": 1,
+    "mes": 3,
+    "anio": 2025,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Marzo 2025: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/03/2025",
+    "dia": 1,
+    "mes": 3,
+    "anio": 2025,
+    "equipo": "EX R14",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Marzo 2025: Ok, T°baja, equipo descompuesto",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/02/2025",
+    "dia": 1,
+    "mes": 2,
+    "anio": 2025,
+    "equipo": "R7",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Febrero 2025: Ok, T°alta, equipo descompuesto, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/02/2025",
+    "dia": 1,
+    "mes": 2,
+    "anio": 2025,
+    "equipo": "R4",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Febrero 2025: Falta registro 12,26,27;sonda desconectada",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/02/2025",
+    "dia": 1,
+    "mes": 2,
+    "anio": 2025,
+    "equipo": "R3",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Febrero 2025: Ok, equipo descompuesto, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/02/2025",
+    "dia": 1,
+    "mes": 2,
+    "anio": 2025,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Febrero 2025: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/02/2025",
+    "dia": 1,
+    "mes": 2,
+    "anio": 2025,
+    "equipo": "R10",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Febrero 2025: Ok, T°alta, equipo descompuesto",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/02/2025",
+    "dia": 1,
+    "mes": 2,
+    "anio": 2025,
+    "equipo": "EX R14",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Febrero 2025: Ok, T°baja, equipo descompuesto",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/02/2025",
+    "dia": 1,
+    "mes": 2,
+    "anio": 2025,
+    "equipo": "C3",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Febrero 2025: Ok, Goma de puerta mala, equipo sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/01/2025",
+    "dia": 1,
+    "mes": 1,
+    "anio": 2025,
+    "equipo": "R4",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Enero 2025: Falta registro 1 y 15,sonda desconectada",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/01/2025",
+    "dia": 1,
+    "mes": 1,
+    "anio": 2025,
+    "equipo": "R19",
+    "tipo_evento": "🔧 Reparación / Equipos Médicos",
+    "descripcion": "Enero 2025: Ok, T°alta, intalación panel de T° nuevo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/01/2025",
+    "dia": 1,
+    "mes": 1,
+    "anio": 2025,
+    "equipo": "R16",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Enero 2025: Sensor malo, sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "En observación",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/01/2025",
+    "dia": 1,
+    "mes": 1,
+    "anio": 2025,
+    "equipo": "R10",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Enero 2025: Ok, T°alta, programador de T° malo",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/01/2025",
+    "dia": 1,
+    "mes": 1,
+    "anio": 2025,
+    "equipo": "EX R14",
+    "tipo_evento": "🌡️ Alerta Temperatura / Sonda",
+    "descripcion": "Enero 2025: Ok, T°baja, problema con sonda",
+    "enlace_ot": "",
+    "estado_resultante": "",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  },
+  {
+    "fecha": "01/01/2025",
+    "dia": 1,
+    "mes": 1,
+    "anio": 2025,
+    "equipo": "C3",
+    "tipo_evento": "🚨 Fallo / Desperfecto",
+    "descripcion": "Enero 2025: Ok, Goma de puerta mala, equipo sin uso",
+    "enlace_ot": "",
+    "estado_resultante": "Descompuesto / Sin uso",
+    "responsable": "Histórico Planilla",
+    "fecha_registro": "Migración 2025-2026"
+  }
+];
+
+function getRefriHistorial(equipo) {
+  const eqFilter = equipo ? String(equipo).trim() : '';
+  const cacheKey = getCacheKey('refri_hist', eqFilter || 'ALL');
+  const cached = getCachedJson(cacheKey);
+  if (cached && Array.isArray(cached)) return cached;
+
+  const sheet = getSheet(SHEETS.REFRI_BITACORA_REG);
+  if (!sheet || sheet.getLastRow() <= 1) return [];
+  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 11).getValues();
+  const result = rows
+    .filter(function(r) {
+      return r[4] && (!eqFilter || String(r[4]).trim() === eqFilter);
+    })
+    .map(function(r) {
+      return {
+        fecha: getFechaFromRow(r),
+        dia: r[1],
+        mes: r[2],
+        anio: r[3],
+        equipo: String(r[4] || '').trim(),
+        tipo_evento: String(r[5] || '').trim(),
+        descripcion: String(r[6] || '').trim(),
+        enlace_ot: String(r[7] || '').trim(),
+        estado_resultante: String(r[8] || '').trim(),
+        responsable: String(r[9] || '').trim(),
+        fecha_registro: r[10] instanceof Date ? getFechaRegistroFormatted(r[10]) : String(r[10] || '')
+      };
+    });
+  setCachedJson(cacheKey, result, 3600);
+  return result;
+}
+
+function saveRefriBitacora(data) {
+  if (!data || !data.equipo || !data.tipo_evento || !data.descripcion || !data.responsable) {
+    return { success: false, error: 'Faltan campos obligatorios en la hoja de vida.' };
+  }
+  const errFuture = validarFechaNoFutura(data.fecha);
+  if (errFuture) return { success: false, error: errFuture };
+
+  if (data.nuevo_estado === 'Dado de baja' && !requireAdminPassword(data)) {
+    return { success: false, error: 'Se requiere contraseña de administrador para dar de baja un equipo.' };
+  }
+
+  const dedupe = checkSubmissionFingerprint('saveRefriBitacora', data);
+  if (dedupe && dedupe.isDuplicate) {
+    return { success: true, message: 'Evento registrado en hoja de vida (reintento confirmado).', deduplicated: true };
+  }
+
+  const f = parseFecha(data.fecha || getServerTime().dateStr);
+  const ts = getFechaRegistroFormatted();
+  const respName = resolveNombreResponsable(data.responsable);
+  const nuevoEstado = data.nuevo_estado ? String(data.nuevo_estado).trim() : '';
+
+  return withScriptLock(function() {
+    let sheet = getSheet(SHEETS.REFRI_BITACORA_REG);
+    if (!sheet) {
+      sheet = getSpreadsheet().insertSheet(SHEETS.REFRI_BITACORA_REG);
+      ensureSheetHeadersAndVisibility(sheet);
+    }
+
+    insertRowAtTop(sheet, [
+      formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
+      sanitizeSheetCell(String(data.equipo).trim()),
+      sanitizeSheetCell(String(data.tipo_evento).trim()),
+      sanitizeSheetCell(String(data.descripcion).trim()),
+      sanitizeSheetCell(String(data.enlace_ot || '').trim()),
+      sanitizeSheetCell(nuevoEstado),
+      sanitizeSheetCell(respName),
+      ts
+    ]);
+
+    let updatedCatalog = null;
+    if (nuevoEstado) {
+      const mSheet = getSheet(SHEETS.REFRI_MASTER);
+      if (mSheet && mSheet.getLastRow() > 1) {
+        ensureSheetHeadersAndVisibility(mSheet);
+        const mRows = mSheet.getDataRange().getValues();
+        for (let i = 1; i < mRows.length; i++) {
+          if (String(mRows[i][0]).trim() === String(data.equipo).trim()) {
+            mSheet.getRange(i + 1, 13).setValue(sanitizeSheetCell(nuevoEstado));
+            if (nuevoEstado === 'Dado de baja' || nuevoEstado === 'Descompuesto / Sin uso' || nuevoEstado === 'Apagado / Descongelación' || nuevoEstado === 'En desuso') {
+              mSheet.getRange(i + 1, 12).setValue('NO');
+            }
+            break;
+          }
+        }
+        clearCacheKeys(['maestros_all', 'maestros_all_v4', 'maestros_all_v5', 'maestros_all_v6', 'maestros_all_v7', CACHE_KEY_MAESTROS, 'sugerencias_historicas']);
+        updatedCatalog = getRefrigeradores();
+      }
+    }
+
+    clearCacheKeys([getCacheKey('refri_hist', String(data.equipo).trim()), getCacheKey('refri_hist', 'ALL'), 'sugerencias_historicas']);
+    return {
+      success: true,
+      message: 'Evento registrado en la hoja de vida de ' + data.equipo + '.',
+      refrigeradores: updatedCatalog
+    };
+  });
+}
+
+function saveOrUpdateRefriMaestro(data) {
+  if (!requireAdminPassword(data)) {
+    return { success: false, error: 'Contraseña de administrador incorrecta.' };
+  }
+  const equipo = String(data.equipo || '').trim();
+  if (!equipo) return { success: false, error: 'El código del equipo es obligatorio (ej: R2, C4).' };
+  const rawMin = (data.tempMin !== undefined && data.tempMin !== null) ? String(data.tempMin).trim() : '';
+  const rawMax = (data.tempMax !== undefined && data.tempMax !== null) ? String(data.tempMax).trim() : '';
+  if ((rawMin === '') !== (rawMax === '')) {
+    return { success: false, error: 'Debe ingresar T° Min y T° Max, o dejar ambos vacíos si el equipo no tiene rango definido.' };
+  }
+  let tMin = null;
+  let tMax = null;
+  if (rawMin !== '' && rawMax !== '') {
+    tMin = parseFloat(rawMin);
+    tMax = parseFloat(rawMax);
+    if (isNaN(tMin) || isNaN(tMax) || tMin >= tMax) {
+      return { success: false, error: 'El rango de temperatura es inválido (T° Min debe ser menor que T° Max).' };
+    }
+  }
+  const resp = String(data.responsable || '').trim();
+  if (!resp) return { success: false, error: 'Se requiere las iniciales del responsable.' };
+
+  return withScriptLock(function() {
+    const ss = getSpreadsheet();
+    let mSheet = getSheet(SHEETS.REFRI_MASTER);
+    if (!mSheet) mSheet = ss.insertSheet(SHEETS.REFRI_MASTER);
+    ensureSheetHeadersAndVisibility(mSheet);
+
+    let bSheet = getSheet(SHEETS.REFRI_BITACORA_REG);
+    if (!bSheet) bSheet = ss.insertSheet(SHEETS.REFRI_BITACORA_REG);
+    ensureSheetHeadersAndVisibility(bSheet);
+
+    const rows = mSheet.getDataRange().getValues();
+    let rowIndex = -1;
+    let oldObj = null;
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]).trim().toLowerCase() === equipo.toLowerCase()) {
+        rowIndex = i + 1;
+        oldObj = {
+          equipo: String(rows[i][0] || '').trim(),
+          tipo: String(rows[i][1] || '').trim(),
+          tempMin: (rows[i][2] !== '' && rows[i][2] !== null && rows[i][2] !== undefined && !isNaN(parseFloat(rows[i][2]))) ? parseFloat(rows[i][2]) : null,
+          tempMax: (rows[i][3] !== '' && rows[i][3] !== null && rows[i][3] !== undefined && !isNaN(parseFloat(rows[i][3]))) ? parseFloat(rows[i][3]) : null,
+          marca: String(rows[i][4] || '').trim(),
+          modelo: String(rows[i][5] || '').trim(),
+          serie: String(rows[i][6] || '').trim(),
+          inventario: String(rows[i][7] || '').trim(),
+          puerta: String(rows[i][8] || '').trim(),
+          ubicacion: String(rows[i][9] || '').trim(),
+          receptor: String(rows[i][10] || '').trim(),
+          exigeManual: String(rows[i][11] || '').trim().toUpperCase(),
+          estado: String(rows[i][12] || 'Operativo').trim(),
+          comentario: String(rows[i][13] || '').trim()
+        };
+        break;
+      }
+    }
+
+    const rowData = [
+      sanitizeSheetCell(equipo),
+      sanitizeSheetCell(data.tipo || 'Refrigerador'),
+      tMin !== null ? tMin : '',
+      tMax !== null ? tMax : '',
+      sanitizeSheetCell(data.marca || ''),
+      sanitizeSheetCell(data.modelo || ''),
+      sanitizeSheetCell(data.serie || ''),
+      sanitizeSheetCell(data.inventario || 'Sin número'),
+      sanitizeSheetCell(data.puerta || ''),
+      sanitizeSheetCell(data.ubicacion || ''),
+      sanitizeSheetCell(data.receptor || 'Manual'),
+      String(data.exigeManual || 'NO').trim().toUpperCase() === 'SI' ? 'SI' : 'NO',
+      sanitizeSheetCell(data.estado || 'Operativo'),
+      sanitizeSheetCell(data.comentario || '')
+    ];
+
+    const f = parseFecha(getServerTime().dateStr);
+    const ts = getFechaRegistroFormatted();
+    const respName = resolveNombreResponsable(resp);
+
+    if (rowIndex !== -1) {
+      mSheet.getRange(rowIndex, 1, 1, 14).setValues([rowData]);
+      const diffs = [];
+      if (oldObj.estado !== rowData[12]) diffs.push('Estado: ' + oldObj.estado + ' -> ' + rowData[12]);
+      if (oldObj.ubicacion !== rowData[9]) diffs.push('Ubicación: ' + (oldObj.ubicacion || '-') + ' -> ' + rowData[9]);
+      if (oldObj.puerta !== rowData[8]) diffs.push('Puerta: ' + (oldObj.puerta || '-') + ' -> ' + rowData[8]);
+      if (oldObj.receptor !== rowData[10]) diffs.push('Receptor: ' + (oldObj.receptor || '-') + ' -> ' + rowData[10]);
+      if (oldObj.exigeManual !== rowData[11]) diffs.push('Temp. Manual: ' + oldObj.exigeManual + ' -> ' + rowData[11]);
+      if (oldObj.tempMin !== tMin || oldObj.tempMax !== tMax) diffs.push('Rango: ' + formatRefriRangeBackend(oldObj) + ' -> ' + formatRefriRangeBackend({ tempMin: tMin, tempMax: tMax }));
+      if (oldObj.serie !== rowData[6]) diffs.push('Serie: ' + (oldObj.serie || '-') + ' -> ' + rowData[6]);
+      if (oldObj.inventario !== rowData[7]) diffs.push('Inv: ' + (oldObj.inventario || '-') + ' -> ' + rowData[7]);
+
+      const descAudit = diffs.length > 0 ? ('Actualización de Ficha Técnica: ' + diffs.join(' | ')) : 'Actualización de parámetros en Ficha Técnica';
+      insertRowAtTop(bSheet, [
+        formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
+        sanitizeSheetCell(equipo),
+        '🔄 Traslado / Cambio de Estado',
+        sanitizeSheetCell(descAudit),
+        '',
+        sanitizeSheetCell(data.estado || 'Operativo'),
+        sanitizeSheetCell(respName),
+        ts
+      ]);
+    } else {
+      mSheet.appendRow(rowData);
+      const lSheet = getSheet(SHEETS.REFRI_LIMP_MASTER);
+      if (lSheet && rowData[12] !== 'Dado de baja') {
+        lSheet.appendRow([sanitizeSheetCell(equipo)]);
+      }
+      insertRowAtTop(bSheet, [
+        formatFechaDDMMYYYY(f), f.dia, f.mes, f.anio,
+        sanitizeSheetCell(equipo),
+        '🔄 Traslado / Cambio de Estado',
+        sanitizeSheetCell('Alta de nuevo equipo en inventario: ' + (data.marca || '') + ' ' + (data.modelo || '') + ' (' + (data.ubicacion || '') + ', ' + formatRefriRangeBackend({ tempMin: tMin, tempMax: tMax }) + ').'),
+        '',
+        sanitizeSheetCell(data.estado || 'Operativo'),
+        sanitizeSheetCell(respName),
+        ts
+      ]);
+    }
+
+    clearCacheKeys(['maestros_all', 'maestros_all_v4', 'maestros_all_v5', 'maestros_all_v6', 'maestros_all_v7', CACHE_KEY_MAESTROS, 'sugerencias_historicas', getCacheKey('refri_hist', equipo), getCacheKey('refri_hist', 'ALL')]);
+    return {
+      success: true,
+      message: rowIndex !== -1 ? ('Ficha de ' + equipo + ' actualizada.') : ('Equipo ' + equipo + ' agregado al inventario.'),
+      refrigeradores: getRefrigeradores()
+    };
+  });
+}
+
+function seedInventarioYBitacoraRefrigeradores() {
+  return withScriptLock(function() {
+    const ss = getSpreadsheet();
+    let mSheet = getSheet(SHEETS.REFRI_MASTER);
+    if (!mSheet) mSheet = ss.insertSheet(SHEETS.REFRI_MASTER);
+    ensureSheetHeadersAndVisibility(mSheet);
+
+    const masterRows = DEFAULT_REFRIGERADORES_MASTER.map(function(r) {
+      return [
+        sanitizeSheetCell(r.equipo),
+        sanitizeSheetCell(r.tipo),
+        (r.tempMin !== null && r.tempMin !== undefined && r.tempMin !== '') ? r.tempMin : '',
+        (r.tempMax !== null && r.tempMax !== undefined && r.tempMax !== '') ? r.tempMax : '',
+        sanitizeSheetCell(r.marca || ''),
+        sanitizeSheetCell(r.modelo || ''),
+        sanitizeSheetCell(r.serie || ''),
+        sanitizeSheetCell(r.inventario || 'Sin número'),
+        sanitizeSheetCell(r.puerta || ''),
+        sanitizeSheetCell(r.ubicacion || ''),
+        sanitizeSheetCell(r.receptor || 'Manual'),
+        sanitizeSheetCell(r.exigeManual || 'NO'),
+        sanitizeSheetCell(r.estado || 'Operativo'),
+        sanitizeSheetCell(r.comentario || '')
+      ];
+    });
+    if (mSheet.getLastRow() > 1) mSheet.deleteRows(2, mSheet.getLastRow() - 1);
+    mSheet.getRange(2, 1, masterRows.length, 14).setValues(masterRows);
+
+    let lSheet = getSheet(SHEETS.REFRI_LIMP_MASTER);
+    if (!lSheet) lSheet = ss.insertSheet(SHEETS.REFRI_LIMP_MASTER);
+    ensureSheetHeadersAndVisibility(lSheet);
+    const activeCodes = DEFAULT_REFRIGERADORES_MASTER.filter(function(r) { return r.estado !== 'Dado de baja'; }).map(function(r) { return [r.equipo]; });
+    if (lSheet.getLastRow() > 1) lSheet.deleteRows(2, lSheet.getLastRow() - 1);
+    lSheet.getRange(2, 1, activeCodes.length, 1).setValues(activeCodes);
+
+    let bSheet = getSheet(SHEETS.REFRI_BITACORA_REG);
+    if (!bSheet) bSheet = ss.insertSheet(SHEETS.REFRI_BITACORA_REG);
+    ensureSheetHeadersAndVisibility(bSheet);
+    let insertedEvents = 0;
+    if (bSheet.getLastRow() <= 1) {
+      const bitRows = DEFAULT_REFRI_BITACORA_2025_2026.map(function(ev) {
+        return [
+          ev.fecha, ev.dia, ev.mes, ev.anio,
+          sanitizeSheetCell(ev.equipo),
+          sanitizeSheetCell(ev.tipo_evento),
+          sanitizeSheetCell(ev.descripcion),
+          sanitizeSheetCell(ev.enlace_ot || ''),
+          sanitizeSheetCell(ev.estado_resultante || ''),
+          sanitizeSheetCell(ev.responsable || 'Histórico Planilla'),
+          sanitizeSheetCell(ev.fecha_registro || 'Migración 2025-2026')
+        ];
+      });
+      bSheet.getRange(2, 1, bitRows.length, 11).setValues(bitRows);
+      insertedEvents = bitRows.length;
+    }
+
+    clearAllCaches();
+    return {
+      success: true,
+      message: 'Seed completado: ' + masterRows.length + ' equipos en Maestro Refrigeradores, ' + activeCodes.length + ' activos en Limpieza y ' + insertedEvents + ' eventos históricos (2025-2026) insertados.'
+    };
+  });
+}

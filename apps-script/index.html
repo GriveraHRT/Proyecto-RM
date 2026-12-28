@@ -395,198 +395,490 @@
     </div>
   </section>
 
-  <!-- ── SECCIÓN: TEMP REFRIGERADORES ──────────────────── -->
+  <!-- ── SECCIÓN UNIFICADA: REFRIGERADORES Y CONGELADORES ──── -->
   <section id="section-refri-temp" class="section">
-    <p class="section-title">🧊 Temp. Refrigeradores</p>
-    <p class="section-subtitle">Registro de temperatura de refrigeradores y congeladores</p>
+    <p class="section-title">🧊 Refrigeradores y Congeladores</p>
+    <p class="section-subtitle">Control de temperatura manual, hoja de vida, inventario, fallos y limpieza</p>
 
-    <div class="card">
-      <form id="form-refri-temp" autocomplete="off">
+    <div id="refri-prefill-indicator" style="display:none; margin-bottom:12px;">
+      <span class="area-pill">📍 Equipo escaneado: <strong id="refri-prefill-name"></strong></span>
+    </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label" for="refri-fecha">Fecha</label>
-            <input type="date" id="refri-fecha" class="form-control" required />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Turno</label>
-            <div class="ampm-selector">
-              <button type="button" class="ampm-btn" id="btn-refri-am" onclick="setAmPmRefri('AM')">☀️ AM</button>
-              <button type="button" class="ampm-btn" id="btn-refri-pm" onclick="setAmPmRefri('PM')">🌙 PM</button>
+    <!-- 3 Sub-pestañas unificadas -->
+    <div class="dash-tabs refri-subtabs" style="margin-bottom:16px;">
+      <button type="button" class="dash-tab active" id="refri-tab-btn-temp" onclick="switchRefriMainTab('temp')">🌡️ Temperatura</button>
+      <button type="button" class="dash-tab" id="refri-tab-btn-vida" onclick="switchRefriMainTab('vida')">📋 Hoja de Vida y Fallos</button>
+      <button type="button" class="dash-tab" id="refri-tab-btn-limp" onclick="switchRefriMainTab('limp')">🧹 Limpieza</button>
+    </div>
+
+    <!-- ── Sub-pestaña 1: Temperatura Manual ────────────────── -->
+    <div id="refri-panel-temp">
+      <div class="card">
+        <form id="form-refri-temp" autocomplete="off">
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="refri-fecha">Fecha</label>
+              <input type="date" id="refri-fecha" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Turno</label>
+              <div class="ampm-selector">
+                <button type="button" class="ampm-btn" id="btn-refri-am" onclick="setAmPmRefri('AM')">☀️ Mañana</button>
+                <button type="button" class="ampm-btn" id="btn-refri-pm" onclick="setAmPmRefri('PM')">🌙 Noche</button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="form-group">
-          <label class="form-label" for="refri-equipo">Refrigerador / Congelador</label>
-          <select id="refri-equipo" class="form-control" required onchange="checkRangoRefri()">
-            <option value="">Cargando equipos…</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="refri-temp-input">Temperatura (°C)</label>
-          <input type="number" id="refri-temp-input" class="form-control"
-            placeholder="5" step="0.1" min="-100" max="50" required
-            oninput="checkRangoRefri()" />
-          <div id="refri-range-info" class="range-info">Seleccione un equipo para ver el rango</div>
-        </div>
-
-        <div id="alert-refri-rangos" class="alert-banner alert-danger">
-          <div class="alert-title">⚠️ Temperatura fuera de rango</div>
-          <div class="alert-body">
-            Nota: Avisar al <strong>Encargado de Turno</strong> o <strong>Encargado de Refrigeradores</strong> que las temperaturas se encuentran fuera de rango.
-          </div>
-        </div>
-
-        <div id="refri-accion-group" class="form-group" style="display:none;">
-          <label class="form-label" for="refri-accion">Acción Correctiva *</label>
-          <select id="refri-accion" class="form-control">
-            <option value="">Seleccionar acción…</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="refri-resp">Responsable (iniciales)</label>
-          <input type="text" id="refri-resp" class="form-control"
-            placeholder="ABC" maxlength="4"
-            style="text-transform:uppercase; letter-spacing:3px; font-weight:700; font-size:18px;"
-            required />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="refri-obs">Observaciones</label>
-          <input type="text" id="refri-obs" class="form-control" placeholder="Opcional…" list="list-refri-obs" />
-          <datalist id="list-refri-obs"></datalist>
-        </div>
-
-        <button type="submit" class="btn btn-primary" id="btn-refri-submit">
-          <div class="spinner" id="spinner-refri"></div>
-          <span id="btn-refri-text">💾 Guardar Registro</span>
-        </button>
-      </form>
-    </div>
-
-    <!-- Tarjeta: ÚLTIMOS REGISTROS TEMP. REFRIGERADORES -->
-    <div class="card" style="margin-top: 24px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
-        <div>
-          <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--text-color, #1e293b);">📋 Últimos Registros</h3>
-          <p style="margin: 2px 0 0 0; font-size: 0.85rem; color: #64748b;">Visualiza los datos recientes de temperatura de refrigeradores</p>
-        </div>
-        <button type="button" class="btn btn-secondary" id="btn-refresh-recent-refri-temp" onclick="loadRecentRefriTemp()" style="padding: 6px 12px; font-size: 0.85rem;">
-          🔄 Actualizar Lista
-        </button>
-      </div>
-
-      <div class="table-responsive" style="overflow-x: auto;">
-        <table class="table" id="table-recent-refri-temp" style="width: 100%; border-collapse: collapse; font-size: 0.84rem;">
-          <thead>
-            <tr style="border-bottom: 2px solid #e2e8f0; text-align: left;">
-              <th style="padding: 8px 4px; white-space: nowrap;">Fecha / Turno</th>
-              <th style="padding: 8px 4px;">Equipo</th>
-              <th style="padding: 8px 4px; text-align: center; white-space: nowrap;">Temp (°C)</th>
-              <th style="padding: 8px 4px; text-align: center; white-space: nowrap;">Resp</th>
-              <th style="padding: 8px 4px;">Acción / Obs</th>
-              <th style="padding: 8px 4px; text-align: center; white-space: nowrap;">Acciones</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-recent-refri-temp">
-            <tr>
-              <td colspan="6" style="text-align: center; padding: 16px; color: #94a3b8;">Cargando registros recientes...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── SECCIÓN: LIMPIEZA REFRIGERADORES ────────────────── -->
-  <section id="section-limp-refri" class="section">
-    <p class="section-title">🧹 Limpieza Refrigeradores</p>
-    <p class="section-subtitle">Registro de limpieza y mantención de refrigeradores/congeladores</p>
-
-    <div class="card">
-      <form id="form-limp-refri" autocomplete="off">
-
-        <div class="form-row">
           <div class="form-group">
-            <label class="form-label" for="limp-refri-fecha">Fecha</label>
-            <input type="date" id="limp-refri-fecha" class="form-control" required />
+            <label class="form-label" for="refri-equipo">Refrigerador / Congelador</label>
+            <select id="refri-equipo" class="form-control" required onchange="onRefriTempEquipoChange()">
+              <option value="">Cargando equipos…</option>
+            </select>
+            <div id="refri-context-card" class="refri-context-card" style="display:none;"></div>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="limp-refri-tipo">Tipo de Mantención</label>
-            <select id="limp-refri-tipo" class="form-control" required onchange="updateInfoLimpRefri()">
-              <option value="Semanal (externa)" selected>📅 Semanal (externa)</option>
-              <option value="Semestral (interna)">🔧 Semestral (interna)</option>
-              <option value="Descongelación manual">❄️ Descongelación manual</option>
+
+          <!-- Estado especial: Equipo apagado / en descongelación -->
+          <div class="refri-apagado-box" id="refri-estado-turno-bar">
+            <label class="refri-apagado-toggle">
+              <input type="checkbox" id="refri-chk-apagado" onchange="toggleRefriApagadoTurno()" />
+              <span>⏸️ Equipo apagado o en descongelación en este turno</span>
+            </label>
+            <select id="refri-estado-turno-tipo" class="form-control" style="display:none; margin-top:8px;" onchange="checkRangoRefri()">
+              <option value="APAGADO">⏸️ APAGADO (no registra T° en este turno)</option>
+              <option value="DESCONGELACIÓN">❄️ EN DESCONGELACIÓN (no registra T° en este turno)</option>
             </select>
           </div>
-        </div>
 
-        <div id="info-limp-refri" class="info-box visible">
-          <div class="info-box-title" id="info-limp-refri-title">📋 Instrucciones</div>
-          <div id="info-limp-refri-body"></div>
-        </div>
+          <div class="form-group" id="refri-temp-input-group">
+            <label class="form-label" for="refri-temp-input">Temperatura (°C)</label>
+            <input type="number" id="refri-temp-input" class="form-control"
+              placeholder="Ej: 4.5 o -20.0" step="0.1" min="-100" max="50" required
+              oninput="checkRangoRefri()" />
+            <div id="refri-range-info" class="range-info">Seleccione un equipo para ver el rango</div>
+          </div>
 
-        <div class="form-group">
-          <label class="form-label">Equipos</label>
-          <div class="custom-multiselect" id="limp-refri-chips">
-            <!-- Populated by JS -->
+          <div id="alert-refri-rangos" class="alert-banner alert-danger">
+            <div class="alert-title">⚠️ Temperatura fuera de rango</div>
+            <div class="alert-body">
+              Nota: Avisar al <strong>Encargado de Turno</strong> o <strong>Encargado de Refrigeradores</strong> que las temperaturas se encuentran fuera de rango.
+            </div>
+          </div>
+
+          <div id="refri-accion-group" class="form-group" style="display:none;">
+            <label class="form-label" for="refri-accion">Acción Correctiva *</label>
+            <select id="refri-accion" class="form-control">
+              <option value="">Seleccionar acción…</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="refri-resp">Responsable (iniciales)</label>
+            <input type="text" id="refri-resp" class="form-control"
+              placeholder="ABC" maxlength="4"
+              style="text-transform:uppercase; letter-spacing:3px; font-weight:700; font-size:18px;"
+              required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="refri-obs">Observaciones</label>
+            <input type="text" id="refri-obs" class="form-control" placeholder="Opcional…" list="list-refri-obs" />
+            <datalist id="list-refri-obs"></datalist>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="btn-refri-submit">
+            <div class="spinner" id="spinner-refri"></div>
+            <span id="btn-refri-text">💾 Guardar Registro</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Tarjeta: ÚLTIMOS REGISTROS TEMP. REFRIGERADORES -->
+      <div class="card" style="margin-top: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--text-color, #1e293b);">📋 Últimos Registros</h3>
+            <p style="margin: 2px 0 0 0; font-size: 0.85rem; color: #64748b;">Visualiza y filtra los datos recientes de temperatura</p>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <select id="filter-recent-refri-temp" class="form-control" style="width:auto; min-width:150px; padding:6px 10px; font-size:0.82rem;" onchange="renderRecentRefriTempTable(recentRefriTempCache)">
+              <option value="">Todos los equipos</option>
+            </select>
+            <button type="button" class="btn btn-secondary" id="btn-refresh-recent-refri-temp" onclick="loadRecentRefriTemp()" style="padding: 6px 12px; font-size: 0.85rem;">
+              🔄 Actualizar Lista
+            </button>
           </div>
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="limp-refri-resp">Responsable (iniciales)</label>
-          <input type="text" id="limp-refri-resp" class="form-control"
-            placeholder="ABC" maxlength="4"
-            style="text-transform:uppercase; letter-spacing:3px; font-weight:700; font-size:18px;"
-            required />
+        <div class="table-responsive" style="overflow-x: auto;">
+          <table class="table" id="table-recent-refri-temp" style="width: 100%; border-collapse: collapse; font-size: 0.84rem;">
+            <thead>
+              <tr style="border-bottom: 2px solid #e2e8f0; text-align: left;">
+                <th style="padding: 8px 4px; white-space: nowrap;">Fecha / Turno</th>
+                <th style="padding: 8px 4px;">Equipo</th>
+                <th style="padding: 8px 4px; text-align: center; white-space: nowrap;">Temp (°C)</th>
+                <th style="padding: 8px 4px; text-align: center; white-space: nowrap;">Resp</th>
+                <th style="padding: 8px 4px;">Acción / Obs</th>
+                <th style="padding: 8px 4px; text-align: center; white-space: nowrap;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-recent-refri-temp">
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 16px; color: #94a3b8;">Cargando registros recientes...</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-
-        <div class="form-group">
-          <label class="form-label" for="limp-refri-obs">Observaciones</label>
-          <input type="text" id="limp-refri-obs" class="form-control" placeholder="Opcional…" list="list-limp-refri-obs" />
-          <datalist id="list-limp-refri-obs"></datalist>
-        </div>
-
-        <button type="submit" class="btn btn-primary" id="btn-limp-refri-submit">
-          <div class="spinner" id="spinner-limp-refri"></div>
-          <span id="btn-limp-refri-text">💾 Guardar Registro</span>
-        </button>
-      </form>
+      </div>
     </div>
 
-    <!-- Tarjeta: ÚLTIMOS REGISTROS LIMPIEZA REFRIGERADORES -->
-    <div class="card" style="margin-top: 24px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
-        <div>
-          <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--text-color, #1e293b);">📋 Últimos Registros</h3>
-          <p style="margin: 2px 0 0 0; font-size: 0.85rem; color: #64748b;">Visualiza los datos recientes de limpieza de refrigeradores</p>
+    <!-- ── Sub-pestaña 2: Hoja de Vida, Inventario y Fallos ── -->
+    <div id="refri-panel-vida" style="display:none;">
+
+      <!-- KPIs de la Flota -->
+      <div class="refri-kpis-grid" id="refri-vida-kpis"></div>
+
+      <!-- Buscador + Filtros + Directorio -->
+      <div class="card" style="position: relative; overflow: visible; z-index: 10; margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <h3 style="margin:0; font-size:15.5px; font-weight:700; color:var(--text);">🔍 Inventario y Flota</h3>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openNewRefriMasterForm()" style="width:auto; padding:6px 12px; font-size:12px;">➕ Nuevo Equipo</button>
         </div>
-        <button type="button" class="btn btn-secondary" id="btn-refresh-recent-limp-refri" onclick="loadRecentLimpRefri()" style="padding: 6px 12px; font-size: 0.85rem;">
-          🔄 Actualizar Lista
-        </button>
+
+        <div class="subgroup-filter-bar" id="refri-vida-filters" style="margin-bottom:10px;">
+          <button type="button" class="subgroup-pill active" data-filter="activos" onclick="setRefriVidaFilter('activos')">Todos Activos</button>
+          <button type="button" class="subgroup-pill" data-filter="refrigeradores" onclick="setRefriVidaFilter('refrigeradores')">❄️ Refrigeradores</button>
+          <button type="button" class="subgroup-pill" data-filter="congeladores" onclick="setRefriVidaFilter('congeladores')">🧊 Congeladores</button>
+          <button type="button" class="subgroup-pill" data-filter="manual" onclick="setRefriVidaFilter('manual')">📝 Temp. Manual</button>
+          <button type="button" class="subgroup-pill" data-filter="alerta" onclick="setRefriVidaFilter('alerta')">⚠️ Falla / Obs.</button>
+          <button type="button" class="subgroup-pill" data-filter="baja" onclick="setRefriVidaFilter('baja')">🗄️ Dados de Baja</button>
+        </div>
+
+        <div class="form-group" style="position: relative; margin-bottom: 12px;">
+          <div style="position: relative;">
+            <input type="text" id="refri-vida-search-input" class="form-control"
+              placeholder="🔍 Buscar por código (R14, C8), ubicación, puerta (G2077), marca, serie o inventario…"
+              onfocus="showRefriVidaDropdown()" oninput="filterRefriVidaSearch()" autocomplete="off" style="padding-right: 38px;" />
+            <button type="button" id="btn-clear-refri-search" onclick="clearRefriVidaSearch(event)"
+              onmousedown="event.preventDefault()"
+              style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; display: none; align-items: center; justify-content: center; background: transparent; border: none; cursor: pointer; color: var(--text-dim); font-size: 16px; padding: 0;"
+              title="Limpiar búsqueda" aria-label="Limpiar búsqueda">✕</button>
+          </div>
+          <input type="hidden" id="refri-vida-select" />
+          <div id="refri-vida-search-dropdown" class="custom-dropdown-list" style="display:none; position:absolute; top:100%; left:0; right:0; z-index:1000; margin-top:6px;"></div>
+        </div>
+
+        <div id="refri-fleet-grid" class="refri-fleet-grid"></div>
       </div>
 
-      <div class="table-responsive" style="overflow-x: auto;">
-        <table class="table" id="table-recent-limp-refri" style="width: 100%; border-collapse: collapse; font-size: 0.84rem;">
-          <thead>
-            <tr style="border-bottom: 2px solid #e2e8f0; text-align: left;">
-              <th style="padding: 8px 4px; white-space: nowrap;">Fecha</th>
-              <th style="padding: 8px 4px;">Tipo Mantención</th>
-              <th style="padding: 8px 4px;">Equipo</th>
-              <th style="padding: 8px 4px; text-align: center; white-space: nowrap;">Resp</th>
-              <th style="padding: 8px 4px;">Observaciones</th>
-              <th style="padding: 8px 4px; text-align: center; white-space: nowrap;">Acciones</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-recent-limp-refri">
-            <tr>
-              <td colspan="6" style="text-align: center; padding: 16px; color: #94a3b8;">Cargando registros recientes...</td>
-            </tr>
-          </tbody>
-        </table>
+      <!-- Detalle del Equipo Seleccionado / Creación -->
+      <div id="refri-details-container" style="display:none;">
+
+        <!-- Ficha Técnica -->
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <h3 id="refri-ficha-title" style="margin:0; font-size:16px; font-weight:700; color:var(--text);">📋 Ficha Técnica</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-refri-go-temp" onclick="jumpFromVidaToTemp()" style="width:auto; padding:6px 12px; font-size:12px;">🌡️ Ir a Temperatura</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-edit-refri-master" onclick="toggleEditRefriMaster()" style="width:auto; padding:6px 12px; font-size:12px;">✏️ Modificar Parámetros</button>
+            </div>
+          </div>
+
+          <div id="refri-view-panel">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;" id="refri-ficha-badges"></div>
+            <div class="refri-spec-grid">
+              <div><span class="refri-spec-label">Código</span><strong id="lbl-rf-equipo">-</strong></div>
+              <div><span class="refri-spec-label">Tipo / Rango</span><strong id="lbl-rf-tipo-rango">-</strong></div>
+              <div><span class="refri-spec-label">Marca</span><strong id="lbl-rf-marca">-</strong></div>
+              <div><span class="refri-spec-label">Modelo / Año</span><strong id="lbl-rf-modelo">-</strong></div>
+              <div><span class="refri-spec-label">Nº Serie</span><strong id="lbl-rf-serie" style="word-break:break-all;">-</strong></div>
+              <div><span class="refri-spec-label">Nº Inventario</span><strong id="lbl-rf-inv">-</strong></div>
+              <div><span class="refri-spec-label">Puerta Asignada</span><strong id="lbl-rf-puerta">-</strong></div>
+              <div><span class="refri-spec-label">Ubicación</span><strong id="lbl-rf-ubicacion">-</strong></div>
+              <div><span class="refri-spec-label">Receptor / Monitoreo</span><strong id="lbl-rf-receptor">-</strong></div>
+              <div><span class="refri-spec-label">Exige Temp. Manual</span><strong id="lbl-rf-exige">-</strong></div>
+            </div>
+            <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:8px;">
+              <span class="refri-spec-label">Comentario / Observación vigente</span>
+              <span id="lbl-rf-comentario" style="font-size:13px; color:var(--text); display:block;">-</span>
+            </div>
+          </div>
+
+          <!-- Formulario de Edición / Nuevo Equipo -->
+          <form id="form-refri-master" style="display:none;" autocomplete="off" onsubmit="saveRefriMasterForm(event)">
+            <input type="hidden" id="edit-rf-is-new" value="0" />
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="edit-rf-equipo">Código (ej: R26, C11) *</label>
+                <input type="text" id="edit-rf-equipo" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="edit-rf-tipo">Tipo de Equipo *</label>
+                <select id="edit-rf-tipo" class="form-control" onchange="onRefriTipoPresetChange()" required>
+                  <option value="Refrigerador">Refrigerador (2 a 8 °C)</option>
+                  <option value="Congelador (-20°C)">Congelador (-20°C: -30 a -15 °C)</option>
+                  <option value="Congelador (-40°C)">Congelador (-40°C: -45 a -30 °C)</option>
+                  <option value="Congelador (-70°C)">Congelador (-70°C: -80 a -50 °C)</option>
+                  <option value="Congelador (sin rango)">Congelador (sin rango definido)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="edit-rf-tmin">Temp. Mínima (°C) (opcional)</label>
+                <input type="number" step="0.1" id="edit-rf-tmin" class="form-control" placeholder="Vacío = sin rango" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="edit-rf-tmax">Temp. Máxima (°C) (opcional)</label>
+                <input type="number" step="0.1" id="edit-rf-tmax" class="form-control" placeholder="Vacío = sin rango" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="edit-rf-marca">Marca</label>
+                <input type="text" id="edit-rf-marca" class="form-control" placeholder="Ej: HAIER, AMILAB, PANASONIC" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="edit-rf-modelo">Modelo / Año</label>
+                <input type="text" id="edit-rf-modelo" class="form-control" placeholder="Ej: HYC-509/2025" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="edit-rf-serie">Nº Serie</label>
+                <input type="text" id="edit-rf-serie" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="edit-rf-inv">Nº Inventario</label>
+                <input type="text" id="edit-rf-inv" class="form-control" placeholder="Ej: 8-58947 o Sin número" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="edit-rf-puerta">Puerta Asignada</label>
+                <input type="text" id="edit-rf-puerta" class="form-control" placeholder="Ej: G2077 y G2080" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="edit-rf-ubicacion">Ubicación / Sección</label>
+                <input type="text" id="edit-rf-ubicacion" class="form-control" placeholder="Ej: Inmunoquímica" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="edit-rf-receptor">Receptor / Monitoreo</label>
+                <select id="edit-rf-receptor" class="form-control">
+                  <option value="TBC">Sensor TBC</option>
+                  <option value="URG">Sensor URG</option>
+                  <option value="Manual">Manual (Sin sensor)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="edit-rf-exige">Exige Temp. Manual Diaria</label>
+                <select id="edit-rf-exige" class="form-control">
+                  <option value="SI">SI — Exigir en Dashboard y Alertas 20:00</option>
+                  <option value="NO">NO — No exigir alertas diarias</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-rf-estado">Estado Operativo</label>
+              <select id="edit-rf-estado" class="form-control">
+                <option value="Operativo">Operativo</option>
+                <option value="En observación">En observación</option>
+                <option value="Apagado / Descongelación">Apagado / Descongelación</option>
+                <option value="En desuso">En desuso</option>
+                <option value="Descompuesto / Sin uso">Descompuesto / Sin uso</option>
+                <option value="Dado de baja">Dado de baja</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-rf-comentario">Comentario</label>
+              <input type="text" id="edit-rf-comentario" class="form-control" list="list-refri-comentario" />
+              <datalist id="list-refri-comentario"></datalist>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="edit-rf-resp">Responsable (iniciales) *</label>
+                <input type="text" id="edit-rf-resp" class="form-control" placeholder="ABC" maxlength="4" style="text-transform:uppercase; letter-spacing:2px; font-weight:700;" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="edit-rf-password">Contraseña Administrador *</label>
+                <input type="password" id="edit-rf-password" class="form-control" placeholder="Clave HRT…" required />
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary" id="btn-save-rf-master" style="margin:0; flex:1; min-width:160px;">
+                <div class="spinner" id="spinner-save-rf-master"></div>
+                <span id="btn-save-rf-master-text">💾 Guardar Ficha</span>
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="toggleEditRefriMaster()" style="margin:0; width:auto;">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Registrar Evento / Fallo -->
+        <div class="card" id="refri-bitacora-form-card" style="margin-bottom:16px;">
+          <h3 style="margin:0 0 12px 0; font-size:16px; font-weight:700; color:var(--text);">📝 Registrar Fallo, Mantención o Evento</h3>
+          <form id="form-refri-bitacora" autocomplete="off" onsubmit="saveRefriBitacoraForm(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="rf-bit-fecha">Fecha *</label>
+                <input type="date" id="rf-bit-fecha" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rf-bit-tipo">Tipo de Evento *</label>
+                <select id="rf-bit-tipo" class="form-control" required>
+                  <option value="">— Seleccionar —</option>
+                  <option value="🚨 Fallo / Desperfecto">🚨 Fallo / Desperfecto</option>
+                  <option value="🌡️ Alerta Temperatura / Sonda">🌡️ Alerta Temperatura / Sonda</option>
+                  <option value="🔋 Cambio de Batería Sensor">🔋 Cambio de Batería Sensor</option>
+                  <option value="🛠️ Mantención Preventiva ST">🛠️ Mantención Preventiva ST</option>
+                  <option value="🔧 Reparación / Equipos Médicos">🔧 Reparación / Equipos Médicos</option>
+                  <option value="🔄 Traslado / Cambio de Estado">🔄 Traslado / Cambio de Estado</option>
+                  <option value="✅ Revisión / Observación General">✅ Revisión / Observación General</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rf-bit-desc">Detalle / Diagnóstico *</label>
+              <input type="text" id="rf-bit-desc" class="form-control" placeholder="Describe el fallo, intervención o diagnóstico…" list="list-refri-bitacora-desc" required />
+              <datalist id="list-refri-bitacora-desc"></datalist>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="rf-bit-ot">Enlace Informe ST / OT (opcional)</label>
+                <input type="url" id="rf-bit-ot" class="form-control" placeholder="https://drive.google.com/…" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rf-bit-nuevo-estado">Actualizar Estado Operativo (opcional)</label>
+                <select id="rf-bit-nuevo-estado" class="form-control">
+                  <option value="">— Sin cambio de estado —</option>
+                  <option value="Operativo">Operativo</option>
+                  <option value="En observación">En observación</option>
+                  <option value="Apagado / Descongelación">Apagado / Descongelación</option>
+                  <option value="En desuso">En desuso</option>
+                  <option value="Descompuesto / Sin uso">Descompuesto / Sin uso</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rf-bit-resp">Responsable (iniciales) *</label>
+              <input type="text" id="rf-bit-resp" class="form-control" placeholder="ABC" maxlength="4" style="text-transform:uppercase; letter-spacing:3px; font-weight:700; font-size:18px;" required />
+            </div>
+            <button type="submit" class="btn btn-primary" id="btn-save-rf-bitacora">
+              <div class="spinner" id="spinner-save-rf-bitacora"></div>
+              <span id="btn-save-rf-bitacora-text">💾 Registrar Evento</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Historial Hoja de Vida -->
+        <div class="card" id="refri-bitacora-history-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <h3 style="margin:0; font-size:16px; font-weight:700; color:var(--text);">📜 Historial (2025–2026)</h3>
+            <select id="filter-refri-bitacora-anio" class="form-control" style="width:auto; min-width:170px; padding:5px 10px; font-size:0.82rem;" onchange="renderRefriBitacoraList()">
+              <option value="todos">Todos los eventos</option>
+              <option value="2026">Solo 2026</option>
+              <option value="2025">Solo 2025</option>
+              <option value="fallos">Solo Fallos y Alertas</option>
+              <option value="mantenciones">Solo Mantenciones / ST</option>
+            </select>
+          </div>
+          <div id="refri-bitacora-loading" style="text-align:center; padding:16px; display:none;">
+            <div class="spinner visible" style="margin:0 auto; width:20px; height:20px; border-width:2px;"></div>
+          </div>
+          <div id="refri-bitacora-history-empty" style="text-align:center; padding:16px; color:var(--text-dim); font-size:13px;">
+            Sin eventos registrados para este equipo.
+          </div>
+          <div id="refri-bitacora-history-list" style="display:none; max-height:380px; overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Sub-pestaña 3: Limpieza y Descongelación ─────────── -->
+    <div id="refri-panel-limp" style="display:none;">
+      <div class="card">
+        <form id="form-limp-refri" autocomplete="off">
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="limp-refri-fecha">Fecha</label>
+              <input type="date" id="limp-refri-fecha" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="limp-refri-tipo">Tipo de Mantención</label>
+              <select id="limp-refri-tipo" class="form-control" required onchange="updateInfoLimpRefri()">
+                <option value="Semanal (externa)" selected>📅 Semanal (externa)</option>
+                <option value="Semestral (interna)">🔧 Semestral (interna)</option>
+                <option value="Descongelación manual">❄️ Descongelación manual</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="info-limp-refri" class="info-box visible">
+            <div class="info-box-title" id="info-limp-refri-title">📋 Instrucciones</div>
+            <div id="info-limp-refri-body"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Equipos</label>
+            <div class="custom-multiselect" id="limp-refri-chips">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="limp-refri-resp">Responsable (iniciales)</label>
+            <input type="text" id="limp-refri-resp" class="form-control"
+              placeholder="ABC" maxlength="4"
+              style="text-transform:uppercase; letter-spacing:3px; font-weight:700; font-size:18px;"
+              required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="limp-refri-obs">Observaciones</label>
+            <input type="text" id="limp-refri-obs" class="form-control" placeholder="Opcional…" list="list-limp-refri-obs" />
+            <datalist id="list-limp-refri-obs"></datalist>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="btn-limp-refri-submit">
+            <div class="spinner" id="spinner-limp-refri"></div>
+            <span id="btn-limp-refri-text">💾 Guardar Registro</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Tarjeta: ÚLTIMOS REGISTROS LIMPIEZA REFRIGERADORES -->
+      <div class="card" style="margin-top: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--text-color, #1e293b);">📋 Últimos Registros de Limpieza</h3>
+            <p style="margin: 2px 0 0 0; font-size: 0.85rem; color: #64748b;">Visualiza los datos recientes de limpieza de refrigeradores</p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="btn-refresh-recent-limp-refri" onclick="loadRecentLimpRefri()" style="padding: 6px 12px; font-size: 0.85rem;">
+            🔄 Actualizar Lista
+          </button>
+        </div>
+
+        <div class="table-responsive" style="overflow-x: auto;">
+          <table class="table" id="table-recent-limp-refri" style="width: 100%; border-collapse: collapse; font-size: 0.84rem;">
+            <thead>
+              <tr style="border-bottom: 2px solid #e2e8f0; text-align: left;">
+                <th style="padding: 8px 4px; white-space: nowrap;">Fecha</th>
+                <th style="padding: 8px 4px;">Tipo Mantención</th>
+                <th style="padding: 8px 4px;">Equipo</th>
+                <th style="padding: 8px 4px; text-align: center; white-space: nowrap;">Resp</th>
+                <th style="padding: 8px 4px;">Observaciones</th>
+                <th style="padding: 8px 4px; text-align: center; white-space: nowrap;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-recent-limp-refri">
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 16px; color: #94a3b8;">Cargando registros recientes...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </section>
@@ -1058,6 +1350,234 @@
     </div>
   </section>
 
+  <!-- ── SECCIÓN: HEMATOLOGÍA Y COAGULACIÓN ───────────────── -->
+  <section id="section-hematologia" class="section">
+    <p class="section-title">🩸 Hematología y Coagulación</p>
+    <p class="section-subtitle">Registro de mantención de analizadores, coagulómetros, microscopios y tinciones</p>
+
+    <div id="hema-prefill-indicator" style="display:none; margin-bottom:12px;">
+      <span class="area-pill">📍 <span id="hema-prefill-name"></span></span>
+    </div>
+
+    <div class="card">
+      <div class="subgroup-filter-bar" id="hema-subgroup-filters"></div>
+
+      <form id="form-hematologia" autocomplete="off" onsubmit="submitMantencionArea('hematologia', event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="hema-fecha">Fecha</label>
+            <input type="date" id="hema-fecha" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="hema-equipo">Equipo / Registro</label>
+            <select id="hema-equipo" class="form-control" required onchange="onSelectMantEquipo('hematologia')">
+              <option value="">Seleccionar equipo…</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="hema-note-box" class="note-box" style="display:none;"></div>
+
+        <!-- Lote Microscopios 1-8 -->
+        <div id="hema-microscopios-lote" class="form-group" style="display:none;">
+          <label class="form-label">Selección de Microscopios a Registrar</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <button type="button" class="chip-group-btn" onclick="selectAllMicroscopios(true)">✅ Marcar Todos (1–8)</button>
+            <button type="button" class="chip-group-btn" onclick="selectAllMicroscopios(false)">🎯 Solo Equipo Seleccionado</button>
+          </div>
+          <div id="hema-microscopios-chips" class="microscopios-chips-grid"></div>
+        </div>
+
+        <!-- Pautas / Canales dinámicos -->
+        <div class="form-group" id="hema-tasks-group" style="display:none;">
+          <label class="form-label" id="hema-tasks-label">Actividades Realizadas</label>
+          <div id="hema-tasks-container" style="margin-top:8px;"></div>
+        </div>
+
+        <!-- Serie opcional (SRT9) -->
+        <div class="form-group" id="hema-serie-group" style="display:none;">
+          <label class="form-label" for="hema-serie">Nº Serie Equipo (opcional)</label>
+          <input type="text" id="hema-serie" class="form-control" placeholder="Ej: SRT9-..." />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="hema-resp">Responsable (iniciales)</label>
+          <input type="text" id="hema-resp" class="form-control"
+            placeholder="ABC" maxlength="4"
+            style="text-transform:uppercase; letter-spacing:3px; font-weight:700; font-size:18px;"
+            required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="hema-obs">Observaciones</label>
+          <input type="text" id="hema-obs" class="form-control" placeholder="Opcional…" list="list-hema-obs" />
+          <datalist id="list-hema-obs"></datalist>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btn-hema-submit">
+          <div class="spinner" id="spinner-hema"></div>
+          <span id="btn-hema-text">💾 Guardar Registro</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Matriz Mensual Canal Controlado Haema T4 -->
+    <div class="card" id="card-haema-matrix" style="display:none; margin-top: 20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h3 style="margin:0; font-size:1.05rem; font-weight:700; color:var(--text-color);">📊 Matriz Mensual — Canal Controlado Haema T4</h3>
+          <p style="margin:2px 0 0 0; font-size:0.82rem; color:var(--text-dim);">Controles registrados en el mes actual del Dashboard (Día × Canal 1–4)</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="renderHaemaT4Matrix(true)" style="width:auto;">🔄 Actualizar Matriz</button>
+      </div>
+      <div id="haema-matrix-content" class="table-responsive" style="overflow-x:auto;"></div>
+    </div>
+
+    <!-- Tarjeta: ÚLTIMOS REGISTROS HEMATOLOGÍA -->
+    <div class="card" style="margin-top: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--text-color, #1e293b);">📋 Últimos Registros — Hematología</h3>
+          <p style="margin: 2px 0 0 0; font-size: 0.85rem; color: #64748b;">Visualiza, filtra, edita o elimina registros recientes</p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <select id="filter-recent-hema" class="form-control" style="width:auto; min-width:170px; padding:6px 10px; font-size:0.82rem;" onchange="renderRecentMantAreaTable('hematologia')">
+            <option value="">Todos los equipos</option>
+          </select>
+          <button type="button" class="btn btn-secondary" id="btn-refresh-recent-hematologia" onclick="loadRecentMantArea('hematologia')" style="padding: 6px 12px; font-size: 0.85rem;">
+            🔄 Actualizar Lista
+          </button>
+        </div>
+      </div>
+
+      <div class="table-responsive" style="overflow-x: auto;">
+        <table class="table" id="table-recent-hematologia" style="width: 100%; border-collapse: collapse; font-size: 0.84rem;">
+          <thead>
+            <tr style="border-bottom: 2px solid #e2e8f0; text-align: left;">
+              <th style="padding: 8px 4px; white-space: nowrap;">Fecha</th>
+              <th style="padding: 8px 4px;">Equipo</th>
+              <th style="padding: 8px 4px; text-align: center; white-space: nowrap;">Resp</th>
+              <th style="padding: 8px 4px;">Frecuencia</th>
+              <th style="padding: 8px 4px;">Actividad / Detalle</th>
+              <th style="padding: 8px 4px;">Obs</th>
+              <th style="padding: 8px 4px; text-align: center; white-space: nowrap;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-recent-hematologia">
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 16px; color: #94a3b8;">Cargando registros recientes...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECCIÓN: TÉCNICAS ESPECIALES Y FERTILIDAD ────────── -->
+  <section id="section-tec-especiales" class="section">
+    <p class="section-title">🧬 Técnicas Especiales y Fertilidad</p>
+    <p class="section-subtitle">Registro de mantención para Citometría, Autoinmunidad/Proteínas y Fertilidad</p>
+
+    <div id="tecesp-prefill-indicator" style="display:none; margin-bottom:12px;">
+      <span class="area-pill">📍 <span id="tecesp-prefill-name"></span></span>
+    </div>
+
+    <div class="card">
+      <div class="subgroup-filter-bar" id="tecesp-subgroup-filters"></div>
+
+      <form id="form-tec-especiales" autocomplete="off" onsubmit="submitMantencionArea('tec-especiales', event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="tecesp-fecha">Fecha</label>
+            <input type="date" id="tecesp-fecha" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tecesp-equipo">Equipo</label>
+            <select id="tecesp-equipo" class="form-control" required onchange="onSelectMantEquipo('tec-especiales')">
+              <option value="">Seleccionar equipo…</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="tecesp-note-box" class="note-box" style="display:none;"></div>
+
+        <!-- Pautas dinámicas -->
+        <div class="form-group" id="tecesp-tasks-group" style="display:none;">
+          <label class="form-label" id="tecesp-tasks-label">Actividades Realizadas</label>
+          <div id="tecesp-tasks-container" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="tecesp-resp">Responsable (iniciales)</label>
+          <input type="text" id="tecesp-resp" class="form-control"
+            placeholder="ABC" maxlength="4"
+            style="text-transform:uppercase; letter-spacing:3px; font-weight:700; font-size:18px;"
+            required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="tecesp-obs">Observaciones</label>
+            <input type="text" id="tecesp-obs" class="form-control" placeholder="Opcional…" list="list-tecesp-obs" />
+            <datalist id="list-tecesp-obs"></datalist>
+          </div>
+          <div class="form-group" id="tecesp-soluciona-group" style="display:none;">
+            <label class="form-label" for="tecesp-soluciona">¿Se Soluciona?</label>
+            <select id="tecesp-soluciona" class="form-control">
+              <option value="No aplica">No aplica</option>
+              <option value="Sí">✓ Sí</option>
+              <option value="No">✗ No (pendiente)</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btn-tecesp-submit">
+          <div class="spinner" id="spinner-tecesp"></div>
+          <span id="btn-tecesp-text">💾 Guardar Registro</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Tarjeta: ÚLTIMOS REGISTROS TÉCNICAS ESPECIALES -->
+    <div class="card" style="margin-top: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--text-color, #1e293b);">📋 Últimos Registros — Técnicas Especiales</h3>
+          <p style="margin: 2px 0 0 0; font-size: 0.85rem; color: #64748b;">Visualiza, filtra, edita o elimina registros recientes</p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <select id="filter-recent-tecesp" class="form-control" style="width:auto; min-width:170px; padding:6px 10px; font-size:0.82rem;" onchange="renderRecentMantAreaTable('tec-especiales')">
+            <option value="">Todos los equipos</option>
+          </select>
+          <button type="button" class="btn btn-secondary" id="btn-refresh-recent-tecesp" onclick="loadRecentMantArea('tec-especiales')" style="padding: 6px 12px; font-size: 0.85rem;">
+            🔄 Actualizar Lista
+          </button>
+        </div>
+      </div>
+
+      <div class="table-responsive" style="overflow-x: auto;">
+        <table class="table" id="table-recent-tecesp" style="width: 100%; border-collapse: collapse; font-size: 0.84rem;">
+          <thead>
+            <tr style="border-bottom: 2px solid #e2e8f0; text-align: left;">
+              <th style="padding: 8px 4px; white-space: nowrap;">Fecha</th>
+              <th style="padding: 8px 4px;">Equipo</th>
+              <th style="padding: 8px 4px; text-align: center; white-space: nowrap;">Resp</th>
+              <th style="padding: 8px 4px;">Frecuencia</th>
+              <th style="padding: 8px 4px;">Actividad / Detalle</th>
+              <th style="padding: 8px 4px;">Obs</th>
+              <th style="padding: 8px 4px; text-align: center; white-space: nowrap;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-recent-tecesp">
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 16px; color: #94a3b8;">Cargando registros recientes...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <!-- ── SECCIÓN: ADMIN / QR ─────────────────────────────── -->
   <section id="section-admin" class="section">
     <p class="section-title">🔑 Admin</p>
@@ -1068,11 +1588,12 @@
         <button class="qr-tab active" onclick="switchQrTab('areas')">🌡️ Áreas</button>
         <button class="qr-tab" onclick="switchQrTab('salas')">🧽 Salas</button>
         <button class="qr-tab" onclick="switchQrTab('centrifugas')">⚙️ Centríf.</button>
-        <button class="qr-tab" onclick="switchQrTab('refrigeradores')">🧊 Refri.</button>
-        <button class="qr-tab" onclick="switchQrTab('refri-limpieza')">🧹 Limp.R.</button>
+        <button class="qr-tab" onclick="switchQrTab('refrigeradores')">🧊 Refrigeradores</button>
         <button class="qr-tab" onclick="switchQrTab('conductividad')">💧 Conduct.</button>
         <button class="qr-tab" onclick="switchQrTab('etiquetadoras')">🏷️ Etiquet.</button>
         <button class="qr-tab" onclick="switchQrTab('cobas')">🔬 Cobas</button>
+        <button class="qr-tab" onclick="switchQrTab('hematologia')">🩸 Hematología</button>
+        <button class="qr-tab" onclick="switchQrTab('tec-especiales')">🧬 Téc. Esp.</button>
         <button class="qr-tab" onclick="switchQrTab('dxh900')">🛠️ DxH 900</button>
         <button class="qr-tab" onclick="switchQrTab('elim-muestras')">🗑️ Muestras</button>
       </div>
@@ -1092,7 +1613,8 @@
         <div id="qr-url-text" class="qr-url-display" style="display:none;"></div>
         <button class="btn btn-secondary btn-sm" onclick="printQR()" id="btn-print-qr" style="display:none;width:auto;">🖨️ Imprimir QR</button>
         <button class="btn btn-primary btn-sm" onclick="printLabel50x30()" id="btn-print-label" style="display:none;width:auto;margin-left:8px;background:linear-gradient(135deg, #0066FF, #00D4FF);">🏷️ Imprimir Etiqueta (50x30 mm)</button>
-        <button class="btn btn-secondary btn-sm" onclick="printAllElimLabels50x30()" id="btn-print-all-elim" style="display:none;width:auto;margin-left:8px;">📑 Imprimir Todos los Sectores (21)</button>
+        <button class="btn btn-secondary btn-sm" onclick="printAllCurrentTabLabels50x30()" id="btn-print-all-elim" style="display:none;width:auto;margin-left:8px;">📑 Imprimir Todas las Etiquetas</button>
+        <button class="btn btn-outline btn-sm" onclick="testQrInLocal()" id="btn-test-qr-local" style="display:none;width:auto;margin-left:8px;">🔗 Probar QR en Local</button>
       </div>
 
       <div class="note-box" style="margin-top:16px;margin-bottom:0;">
@@ -1169,7 +1691,7 @@
       <div class="form-group">
         <label class="form-label" for="rev-admin-obs">Observación (opcional)</label>
         <textarea id="rev-admin-obs" class="form-control" rows="2"
-          placeholder="Ingrese alguna observación de la revisión..."></textarea>
+          placeholder="Ingrese alguna observación de la revisión (se guarda solo en la hoja Revisiones del mes)..."></textarea>
       </div>
 
       <div id="rev-admin-error" class="alert-banner alert-danger" style="margin-bottom:12px;"></div>
@@ -1450,10 +1972,6 @@
     <span class="nav-icon">🧊</span>
     <span class="nav-label">Refrigeradores</span>
   </button>
-  <button class="nav-item nav-desktop-only" data-section="limp-refri" onclick="navigateTo('limp-refri')">
-    <span class="nav-icon">🧹</span>
-    <span class="nav-label">Limp. Refri</span>
-  </button>
   <button class="nav-item nav-desktop-only" data-section="conductividad" onclick="navigateTo('conductividad')">
     <span class="nav-icon">💧</span>
     <span class="nav-label">Conductividad</span>
@@ -1461,6 +1979,14 @@
   <button class="nav-item nav-desktop-only" data-section="dxh900" onclick="navigateTo('dxh900')">
     <span class="nav-icon">🛠️</span>
     <span class="nav-label">DxH 900</span>
+  </button>
+  <button class="nav-item nav-desktop-only" data-section="hematologia" onclick="navigateTo('hematologia')">
+    <span class="nav-icon">🩸</span>
+    <span class="nav-label">Hematología</span>
+  </button>
+  <button class="nav-item nav-desktop-only" data-section="tec-especiales" onclick="navigateTo('tec-especiales')">
+    <span class="nav-icon">🧬</span>
+    <span class="nav-label">Téc. Esp.</span>
   </button>
   <button class="nav-item nav-desktop-only" data-section="etiquetadoras" onclick="navigateTo('etiquetadoras')">
     <span class="nav-icon">🏷️</span>
@@ -1521,6 +2047,14 @@
           <span class="drawer-item-icon">🔬</span>
           <span class="drawer-item-text">Cobas 1 y 2</span>
         </button>
+        <button type="button" class="drawer-item nav-item" data-section="hematologia" onclick="navigateTo('hematologia')">
+          <span class="drawer-item-icon">🩸</span>
+          <span class="drawer-item-text">Hematología</span>
+        </button>
+        <button type="button" class="drawer-item nav-item" data-section="tec-especiales" onclick="navigateTo('tec-especiales')">
+          <span class="drawer-item-icon">🧬</span>
+          <span class="drawer-item-text">Téc. Especiales</span>
+        </button>
         <button type="button" class="drawer-item nav-item" data-section="dxh900" onclick="navigateTo('dxh900')">
           <span class="drawer-item-icon">🛠️</span>
           <span class="drawer-item-text">DxH 900</span>
@@ -1531,11 +2065,7 @@
         </button>
         <button type="button" class="drawer-item nav-item" data-section="refri-temp" onclick="navigateTo('refri-temp')">
           <span class="drawer-item-icon">🧊</span>
-          <span class="drawer-item-text">Refri. T°</span>
-        </button>
-        <button type="button" class="drawer-item nav-item" data-section="limp-refri" onclick="navigateTo('limp-refri')">
-          <span class="drawer-item-icon">🧹</span>
-          <span class="drawer-item-text">Limp. Refri.</span>
+          <span class="drawer-item-text">Refrigeradores</span>
         </button>
       </div>
     </div>
@@ -1789,7 +2319,7 @@
           <label class="form-label" for="edit-refri-turno">Turno</label>
           <select id="edit-refri-turno" class="form-control" required>
             <option value="Mañana">☀️ Mañana (AM)</option>
-            <option value="Tarde">🌙 Tarde (PM)</option>
+            <option value="Noche">🌙 Noche (PM)</option>
           </select>
         </div>
       </div>
@@ -1799,7 +2329,18 @@
         <select id="edit-refri-equipo" class="form-control" required></select>
       </div>
 
-      <div class="form-group" style="margin-bottom: 12px;">
+      <div class="form-group" style="margin-bottom: 10px;">
+        <label class="refri-apagado-toggle" style="font-size:12.5px;">
+          <input type="checkbox" id="edit-refri-chk-apagado" onchange="toggleEditRefriApagado()" />
+          <span>⏸️ Apagado / En descongelación</span>
+        </label>
+        <select id="edit-refri-estado-turno" class="form-control" style="display:none; margin-top:6px;">
+          <option value="APAGADO">⏸️ APAGADO</option>
+          <option value="DESCONGELACIÓN">❄️ DESCONGELACIÓN</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="edit-refri-temp-group" style="margin-bottom: 12px;">
         <label class="form-label" for="edit-refri-temp-val">Temperatura (°C)</label>
         <input type="number" id="edit-refri-temp-val" class="form-control" step="0.1" min="-100" max="50" required />
       </div>
@@ -1957,7 +2498,16 @@
       <div class="form-row" style="margin-bottom: 12px;">
         <div class="form-group">
           <label class="form-label" for="edit-cobas-frecuencia">Frecuencia</label>
-          <input type="text" id="edit-cobas-frecuencia" class="form-control" />
+          <select id="edit-cobas-frecuencia" class="form-control" required>
+            <option value="Diaria">Diaria</option>
+            <option value="Semanal">Semanal</option>
+            <option value="Quincenal">Quincenal</option>
+            <option value="Mensual">Mensual</option>
+            <option value="Cada 2 meses">Cada 2 meses</option>
+            <option value="Trimestral">Trimestral</option>
+            <option value="Semestral">Semestral</option>
+            <option value="Según sea necesario">Según sea necesario</option>
+          </select>
         </div>
         <div class="form-group">
           <label class="form-label" for="edit-cobas-resp">Responsable</label>
@@ -1980,6 +2530,69 @@
         <button type="submit" class="btn btn-primary" id="btn-edit-cobas-submit">
           <div class="spinner" id="spinner-edit-cobas"></div>
           <span id="btn-edit-cobas-text">💾 Guardar Cambios</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal: Editar Registro Hematología / Técnicas Especiales -->
+  <div class="modal-card" id="modal-edit-mant-area" style="display:none; max-width: 520px;" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modal-edit-mant-area-title" style="font-size: 1.15rem; font-weight: 700; margin-bottom: 16px;">✏️ Editar Mantención</div>
+    <form id="form-edit-mant-area" onsubmit="submitEditMantArea(event)" autocomplete="off">
+      <input type="hidden" id="edit-mant-area-key" />
+      <input type="hidden" id="edit-mant-area-rowindex" />
+      <input type="hidden" id="edit-mant-area-fecha-reg" />
+      <input type="hidden" id="edit-mant-area-old-mes" />
+      <input type="hidden" id="edit-mant-area-old-anio" />
+
+      <div class="form-row" style="margin-bottom: 12px;">
+        <div class="form-group">
+          <label class="form-label" for="edit-mant-area-fecha">Fecha</label>
+          <input type="date" id="edit-mant-area-fecha" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-mant-area-equipo">Equipo</label>
+          <select id="edit-mant-area-equipo" class="form-control" required></select>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-bottom: 12px;">
+        <div class="form-group">
+          <label class="form-label" for="edit-mant-area-frecuencia">Frecuencia</label>
+          <select id="edit-mant-area-frecuencia" class="form-control" required>
+            <option value="Diaria">Diaria</option>
+            <option value="Semanal">Semanal</option>
+            <option value="Quincenal">Quincenal</option>
+            <option value="Mensual">Mensual</option>
+            <option value="Anual / Servicio Técnico">Anual / Servicio Técnico</option>
+            <option value="Servicio Técnico">Servicio Técnico</option>
+            <option value="Según sea necesario">Según sea necesario</option>
+            <option value="Control Canal">Control Canal</option>
+            <option value="Registro Tinción">Registro Tinción</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-mant-area-resp">Responsable</label>
+          <input type="text" id="edit-mant-area-resp" class="form-control" maxlength="4" style="text-transform:uppercase; letter-spacing:2px; font-weight:700;" required />
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label" for="edit-mant-area-actividad">Actividad / Detalle</label>
+        <input type="text" id="edit-mant-area-actividad" class="form-control" required />
+      </div>
+
+      <div class="form-group" style="margin-bottom: 16px;">
+        <label class="form-label" for="edit-mant-area-obs">Observaciones</label>
+        <input type="text" id="edit-mant-area-obs" class="form-control" placeholder="Opcional…" />
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal({target:document.getElementById('modal-overlay')})">Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="btn-edit-mant-area-submit">
+          <div class="spinner" id="spinner-edit-mant-area"></div>
+          <span id="btn-edit-mant-area-text">💾 Guardar Cambios</span>
         </button>
       </div>
     </form>
@@ -2120,11 +2733,14 @@
   </div>
 </div>
 
+<datalist id="list-personal-initials"></datalist>
+
 <!-- ══ TOAST ════════════════════════════════════════════════ -->
 <div id="toast"></div>
 
 <!-- ══ SCRIPTS ══════════════════════════════════════════════ -->
 <?!= HtmlService.createHtmlOutputFromFile('js/qrcode').getContent(); ?>
+<?!= HtmlService.createHtmlOutputFromFile('js/equipos-catalog').getContent(); ?>
 <?!= HtmlService.createHtmlOutputFromFile('js/app-core').getContent(); ?>
 <?!= HtmlService.createHtmlOutputFromFile('js/app-dash').getContent(); ?>
 </body>

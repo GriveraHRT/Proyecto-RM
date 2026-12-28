@@ -1,193 +1,239 @@
 // Forms — Termo
-document.getElementById('form-termo').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const fechaEl = document.getElementById('termo-fecha');
-  if (!validateDateInputNotFuture(fechaEl)) return;
-  if (fechaEl.value === today() && state.ampm === 'PM' && getServerNow().getHours() < 12) {
-    showToast('⚠️ No es posible registrar el turno PM antes de las 12:00 hrs del día de hoy.', 'error');
-    return;
-  }
-  const respVal = document.getElementById('termo-resp').value.trim().toUpperCase();
-  if (!(await ensureResponsableRegistered(respVal))) return;
+const formTermo = document.getElementById('form-termo');
+if (formTermo) {
+  formTermo.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const fechaEl = document.getElementById('termo-fecha');
+    if (!validateDateInputNotFuture(fechaEl)) return;
+    if (fechaEl.value === today() && state.ampm === 'PM' && getServerNow().getHours() < 12) {
+      showToast('⚠️ No es posible registrar el turno PM antes de las 12:00 hrs del día de hoy.', 'error');
+      return;
+    }
+    const respVal = document.getElementById('termo-resp').value.trim().toUpperCase();
+    if (!(await ensureResponsableRegistered(respVal))) return;
 
-  setLoading('btn-termo-submit','spinner-termo','btn-termo-text',true);
-  try{
-    let dup = null;
-    try { dup = await checkDuplicateTermo(); } catch(e){}
-    if (dup) {
-      setLoading('btn-termo-submit','spinner-termo','btn-termo-text',false);
-      const confirmed = await showDuplicateConfirmModal(dup);
-      if (!confirmed) return;
-      setLoading('btn-termo-submit','spinner-termo','btn-termo-text',true);
-    }
-    const obsVal = document.getElementById('termo-obs').value;
-    const issues=isOutOfRange();
-    if(issues){
-      const ac=document.getElementById('termo-accion').value;
-      if(!ac){
+    setLoading('btn-termo-submit','spinner-termo','btn-termo-text',true);
+    try{
+      let dup = null;
+      try { dup = await checkDuplicateTermo(); } catch(e){}
+      if (dup) {
         setLoading('btn-termo-submit','spinner-termo','btn-termo-text',false);
-        showOutOfRangePopup(issues);
-        return;
+        const confirmed = await showDuplicateConfirmModal(dup);
+        if (!confirmed) return;
+        setLoading('btn-termo-submit','spinner-termo','btn-termo-text',true);
       }
-    }
-    const r=await apiPost({action:'saveTermo',fecha:document.getElementById('termo-fecha').value,ampm:state.ampm,area:document.getElementById('termo-area').value,temperatura:document.getElementById('termo-temp').value,humedad:document.getElementById('termo-hum').value,responsable:document.getElementById('termo-resp').value,observaciones:obsVal,accion_correctiva:document.getElementById('termo-accion').value||''});
-    if(r.success){
-      addDatalistOption('list-termo-obs', obsVal);showToast('✅ '+r.message);e.target.reset();document.getElementById('termo-fecha').value=today();resetRangos();autoSetAmPm();checkUrlParams();
-      clearRecordsMonthCache();
-      prefetchDashboard();
-      checkDuplicateTermo();
-      if(r.recentRecords && Array.isArray(r.recentRecords)){recentTermoCache=r.recentRecords;renderRecentTermoTable(recentTermoCache);}
-      else if(typeof loadRecentTermo==='function')loadRecentTermo();
-    }
-    else showToast('❌ '+r.error,'error');
-  }catch(err){showToast('❌ Error al guardar: ' + (err.message || 'Error de conexión'),'error')}
-  setLoading('btn-termo-submit','spinner-termo','btn-termo-text',false);
-});
+      const obsVal = document.getElementById('termo-obs').value;
+      const issues=isOutOfRange();
+      if(issues){
+        const ac=document.getElementById('termo-accion').value;
+        if(!ac){
+          setLoading('btn-termo-submit','spinner-termo','btn-termo-text',false);
+          showOutOfRangePopup(issues);
+          return;
+        }
+      }
+      const r=await apiPost({action:'saveTermo',fecha:document.getElementById('termo-fecha').value,ampm:state.ampm,area:document.getElementById('termo-area').value,temperatura:document.getElementById('termo-temp').value,humedad:document.getElementById('termo-hum').value,responsable:document.getElementById('termo-resp').value,observaciones:obsVal,accion_correctiva:document.getElementById('termo-accion').value||''});
+      if(r.success){
+        addDatalistOption('list-termo-obs', obsVal);showToast('✅ '+r.message);e.target.reset();document.getElementById('termo-fecha').value=today();resetRangos();autoSetAmPm();checkUrlParams();
+        clearRecordsMonthCache();
+        prefetchDashboard();
+        checkDuplicateTermo();
+        if(r.recentRecords && Array.isArray(r.recentRecords)){recentTermoCache=r.recentRecords;renderRecentTermoTable(recentTermoCache);}
+        else if(typeof loadRecentTermo==='function')loadRecentTermo();
+      }
+      else showToast('❌ '+r.error,'error');
+    }catch(err){showToast('❌ Error al guardar: ' + (err.message || 'Error de conexión'),'error')}
+    setLoading('btn-termo-submit','spinner-termo','btn-termo-text',false);
+  });
+}
 
 // Forms — Centrífugas
-document.getElementById('form-centrifugas').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const fechaEl = document.getElementById('cent-fecha');
-  if (!validateDateInputNotFuture(fechaEl)) return;
-  const obsVal=document.getElementById('cent-obs').value;
-  const sel=getSelectedChips('cent-chips');
-  if(!sel.length){showToast('Seleccione al menos una centrífuga','error');return}
-  const respVal = document.getElementById('cent-resp').value.trim().toUpperCase();
-  if (!(await ensureResponsableRegistered(respVal))) return;
+const formCentrifugas = document.getElementById('form-centrifugas');
+if (formCentrifugas) {
+  formCentrifugas.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const fechaEl = document.getElementById('cent-fecha');
+    if (!validateDateInputNotFuture(fechaEl)) return;
+    const obsVal=document.getElementById('cent-obs').value;
+    const sel=getSelectedChips('cent-chips');
+    if(!sel.length){showToast('Seleccione al menos una centrífuga','error');return}
+    const respVal = document.getElementById('cent-resp').value.trim().toUpperCase();
+    if (!(await ensureResponsableRegistered(respVal))) return;
 
-  setLoading('btn-cent-submit','spinner-cent','btn-cent-text',true);
-  try{
-    let dup = null;
-    try { dup = await checkDuplicateCentrifugas(); } catch(e){}
-    if (dup) {
-      setLoading('btn-cent-submit','spinner-cent','btn-cent-text',false);
-      const confirmed = await showDuplicateConfirmModal(dup);
-      if (!confirmed) return;
-      setLoading('btn-cent-submit','spinner-cent','btn-cent-text',true);
-    }
-    const r=await apiPost({action:'saveCentrifuga',fecha:document.getElementById('cent-fecha').value,centrifugas:sel,responsable:document.getElementById('cent-resp').value,tipo_mantencion:document.getElementById('cent-tipo').value,observaciones:obsVal});
-    if(r.success){
-      addDatalistOption('list-cent-obs',obsVal);showToast('✅ '+r.message);e.target.reset();document.getElementById('cent-fecha').value=today();document.getElementById('cent-tipo').value='Diaria';updateInfoCentrifuga();document.querySelectorAll('#cent-chips .chip-item').forEach(c=>c.classList.remove('selected'));document.getElementById('btn-grupo-preanalisis').classList.remove('active');if(typeof closeMultiSelect==='function')closeMultiSelect('cent-chips');if(typeof clearMultiSelectSearch==='function')clearMultiSelectSearch('cent-chips');if(typeof updateMultiSelectUI==='function')updateMultiSelectUI('cent-chips');
-      clearRecordsMonthCache();
-      prefetchDashboard();
-      checkDuplicateCentrifugas();
-      if(r.recentRecords && Array.isArray(r.recentRecords)){recentCentrifugasCache=r.recentRecords;renderRecentCentrifugasTable(recentCentrifugasCache);}
-      else if(typeof loadRecentCentrifugas==='function')loadRecentCentrifugas();
-    }
-    else showToast('❌ '+r.error,'error')
-  }catch(err){showToast('❌ Error al guardar: ' + (err.message || 'Error de conexión'),'error')}
-  setLoading('btn-cent-submit','spinner-cent','btn-cent-text',false)
-});
+    setLoading('btn-cent-submit','spinner-cent','btn-cent-text',true);
+    try{
+      let dup = null;
+      try { dup = await checkDuplicateCentrifugas(); } catch(e){}
+      if (dup) {
+        setLoading('btn-cent-submit','spinner-cent','btn-cent-text',false);
+        const confirmed = await showDuplicateConfirmModal(dup);
+        if (!confirmed) return;
+        setLoading('btn-cent-submit','spinner-cent','btn-cent-text',true);
+      }
+      const r=await apiPost({action:'saveCentrifuga',fecha:document.getElementById('cent-fecha').value,centrifugas:sel,responsable:document.getElementById('cent-resp').value,tipo_mantencion:document.getElementById('cent-tipo').value,observaciones:obsVal});
+      if(r.success){
+        addDatalistOption('list-cent-obs',obsVal);showToast('✅ '+r.message);e.target.reset();document.getElementById('cent-fecha').value=today();document.getElementById('cent-tipo').value='Diaria';updateInfoCentrifuga();document.querySelectorAll('#cent-chips .chip-item').forEach(c=>c.classList.remove('selected'));const btnPre=document.getElementById('btn-grupo-preanalisis');if(btnPre)btnPre.classList.remove('active');if(typeof closeMultiSelect==='function')closeMultiSelect('cent-chips');if(typeof clearMultiSelectSearch==='function')clearMultiSelectSearch('cent-chips');if(typeof updateMultiSelectUI==='function')updateMultiSelectUI('cent-chips');
+        clearRecordsMonthCache();
+        prefetchDashboard();
+        checkDuplicateCentrifugas();
+        if(r.recentRecords && Array.isArray(r.recentRecords)){recentCentrifugasCache=r.recentRecords;renderRecentCentrifugasTable(recentCentrifugasCache);}
+        else if(typeof loadRecentCentrifugas==='function')loadRecentCentrifugas();
+      }
+      else showToast('❌ '+r.error,'error')
+    }catch(err){showToast('❌ Error al guardar: ' + (err.message || 'Error de conexión'),'error')}
+    setLoading('btn-cent-submit','spinner-cent','btn-cent-text',false)
+  });
+}
 
 // Forms — Mesones
-document.getElementById('form-mesones').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const fechaEl = document.getElementById('meson-fecha');
-  if (!validateDateInputNotFuture(fechaEl)) return;
-  const obsVal=document.getElementById('meson-obs').value;
-  const sel=getSelectedChips('meson-chips');
-  if(!sel.length){showToast('Seleccione al menos una sala','error');return}
-  const respVal = document.getElementById('meson-resp').value.trim().toUpperCase();
-  if (!(await ensureResponsableRegistered(respVal))) return;
+const formMesones = document.getElementById('form-mesones');
+if (formMesones) {
+  formMesones.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const fechaEl = document.getElementById('meson-fecha');
+    if (!validateDateInputNotFuture(fechaEl)) return;
+    const obsVal=document.getElementById('meson-obs').value;
+    const sel=getSelectedChips('meson-chips');
+    if(!sel.length){showToast('Seleccione al menos una sala','error');return}
+    const respVal = document.getElementById('meson-resp').value.trim().toUpperCase();
+    if (!(await ensureResponsableRegistered(respVal))) return;
 
-  setLoading('btn-meson-submit','spinner-meson','btn-meson-text',true);
-  try{
-    let dup = null;
-    try { dup = await checkDuplicateMesones(); } catch(e){}
-    if (dup) {
-      setLoading('btn-meson-submit','spinner-meson','btn-meson-text',false);
-      const confirmed = await showDuplicateConfirmModal(dup);
-      if (!confirmed) return;
-      setLoading('btn-meson-submit','spinner-meson','btn-meson-text',true);
-    }
-    const r=await apiPost({action:'saveMesones',fecha:document.getElementById('meson-fecha').value,salas:sel,responsable:document.getElementById('meson-resp').value,observaciones:obsVal});
-    if(r.success){
-      addDatalistOption('list-meson-obs',obsVal);showToast('✅ '+r.message);e.target.reset();document.getElementById('meson-fecha').value=today();document.querySelectorAll('#meson-chips .chip-item').forEach(c=>c.classList.remove('selected'));if(typeof closeMultiSelect==='function')closeMultiSelect('meson-chips');if(typeof clearMultiSelectSearch==='function')clearMultiSelectSearch('meson-chips');if(typeof updateMultiSelectUI==='function')updateMultiSelectUI('meson-chips');
-      clearRecordsMonthCache();
-      prefetchDashboard();
-      checkDuplicateMesones();
-      if(r.recentRecords && Array.isArray(r.recentRecords)){recentMesonesCache=r.recentRecords;renderRecentMesonesTable(recentMesonesCache);}
-      else if(typeof loadRecentMesones==='function')loadRecentMesones();
-    }
-    else showToast('❌ '+r.error,'error')
-  }catch(err){showToast('❌ Error al guardar: ' + (err.message || 'Error de conexión'),'error')}
-  setLoading('btn-meson-submit','spinner-meson','btn-meson-text',false)
-});
+    setLoading('btn-meson-submit','spinner-meson','btn-meson-text',true);
+    try{
+      let dup = null;
+      try { dup = await checkDuplicateMesones(); } catch(e){}
+      if (dup) {
+        setLoading('btn-meson-submit','spinner-meson','btn-meson-text',false);
+        const confirmed = await showDuplicateConfirmModal(dup);
+        if (!confirmed) return;
+        setLoading('btn-meson-submit','spinner-meson','btn-meson-text',true);
+      }
+      const r=await apiPost({action:'saveMesones',fecha:document.getElementById('meson-fecha').value,salas:sel,responsable:document.getElementById('meson-resp').value,observaciones:obsVal});
+      if(r.success){
+        addDatalistOption('list-meson-obs',obsVal);showToast('✅ '+r.message);e.target.reset();document.getElementById('meson-fecha').value=today();document.querySelectorAll('#meson-chips .chip-item').forEach(c=>c.classList.remove('selected'));if(typeof closeMultiSelect==='function')closeMultiSelect('meson-chips');if(typeof clearMultiSelectSearch==='function')clearMultiSelectSearch('meson-chips');if(typeof updateMultiSelectUI==='function')updateMultiSelectUI('meson-chips');
+        clearRecordsMonthCache();
+        prefetchDashboard();
+        checkDuplicateMesones();
+        if(r.recentRecords && Array.isArray(r.recentRecords)){recentMesonesCache=r.recentRecords;renderRecentMesonesTable(recentMesonesCache);}
+        else if(typeof loadRecentMesones==='function')loadRecentMesones();
+      }
+      else showToast('❌ '+r.error,'error')
+    }catch(err){showToast('❌ Error al guardar: ' + (err.message || 'Error de conexión'),'error')}
+    setLoading('btn-meson-submit','spinner-meson','btn-meson-text',false)
+  });
+}
 
 // Forms — Temp Refrigeradores
-document.getElementById('form-refri-temp').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const fechaEl = document.getElementById('refri-fecha');
-  if (!validateDateInputNotFuture(fechaEl)) return;
-  if (fechaEl.value === today() && state.ampmRefri === 'PM' && getServerNow().getHours() < 12) {
-    showToast('⚠️ No es posible registrar el turno PM antes de las 12:00 hrs del día de hoy.', 'error');
-    return;
-  }
-  const respVal = document.getElementById('refri-resp').value.trim().toUpperCase();
-  if (!(await ensureResponsableRegistered(respVal))) return;
-  const obsVal = document.getElementById('refri-obs').value;
-  const issues=isOutOfRangeRefri();
-  if(issues){const ac=document.getElementById('refri-accion').value;if(!ac){showOutOfRangePopup(issues);return}}
-  setLoading('btn-refri-submit','spinner-refri','btn-refri-text',true);
-  try{
-    const r=await apiPost({action:'saveRefriTemp',fecha:document.getElementById('refri-fecha').value,ampm:state.ampmRefri,equipo:document.getElementById('refri-equipo').value,temperatura:document.getElementById('refri-temp-input').value,responsable:document.getElementById('refri-resp').value,observaciones:obsVal,accion_correctiva:document.getElementById('refri-accion').value||''});
-    if(r.success){
-      addDatalistOption('list-refri-obs', obsVal);showToast('✅ '+r.message);e.target.reset();document.getElementById('refri-fecha').value=today();resetRangoRefri();autoSetAmPm();if(typeof clearRecordsMonthCache==='function')clearRecordsMonthCache();prefetchDashboard();
-      if(r.recentRecords && Array.isArray(r.recentRecords)){recentRefriTempCache=r.recentRecords;renderRecentRefriTempTable(recentRefriTempCache);}
-      else if(typeof loadRecentRefriTemp==='function')loadRecentRefriTemp();
+const formRefriTemp = document.getElementById('form-refri-temp');
+if (formRefriTemp) {
+  formRefriTemp.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const fechaEl = document.getElementById('refri-fecha');
+    if (!validateDateInputNotFuture(fechaEl)) return;
+    if (fechaEl.value === today() && state.ampmRefri === 'PM' && getServerNow().getHours() < 12) {
+      showToast('⚠️ No es posible registrar el turno Noche (PM) antes de las 12:00 hrs del día de hoy.', 'error');
+      return;
     }
-    else showToast('❌ '+r.error,'error');
-  }catch(err){showToast('❌ Error al guardar: ' + (err.message || 'Error de conexión'),'error')}
-  setLoading('btn-refri-submit','spinner-refri','btn-refri-text',false);
-});
+    const eqVal = document.getElementById('refri-equipo').value;
+    if (!eqVal) { showToast('Seleccione un equipo.', 'error'); return; }
+    const respVal = document.getElementById('refri-resp').value.trim().toUpperCase();
+    if (!(await ensureResponsableRegistered(respVal))) return;
+    const obsVal = document.getElementById('refri-obs').value;
+    const isApagado = !!state.refriTurnoApagado;
+    const estadoTurno = isApagado ? (document.getElementById('refri-estado-turno-tipo').value || 'APAGADO') : '';
+    if (!isApagado) {
+      const issues=isOutOfRangeRefri();
+      if(issues){const ac=document.getElementById('refri-accion').value;if(!ac){showOutOfRangePopup(issues);return}}
+    }
+    setLoading('btn-refri-submit','spinner-refri','btn-refri-text',true);
+    try{
+      const r=await apiPost({
+        action:'saveRefriTemp',
+        fecha:document.getElementById('refri-fecha').value,
+        ampm:state.ampmRefri,
+        equipo:eqVal,
+        estado_turno:estadoTurno,
+        temperatura:isApagado ? estadoTurno : document.getElementById('refri-temp-input').value,
+        responsable:document.getElementById('refri-resp').value,
+        observaciones:obsVal,
+        accion_correctiva:isApagado ? '' : (document.getElementById('refri-accion').value||'')
+      });
+      if(r.success){
+        addDatalistOption('list-refri-obs', obsVal);showToast('✅ '+r.message);
+        const keepPrefill = document.getElementById('refri-prefill-indicator') && document.getElementById('refri-prefill-indicator').style.display !== 'none';
+        e.target.reset();
+        document.getElementById('refri-fecha').value=today();
+        resetRangoRefri();
+        if (keepPrefill && state.selectedRefri) {
+          document.getElementById('refri-equipo').value = state.selectedRefri;
+          checkRangoRefri();
+          renderRefriContextCard();
+        }
+        autoSetAmPm();
+        if(typeof clearRecordsMonthCache==='function')clearRecordsMonthCache();
+        prefetchDashboard();
+        if(r.recentRecords && Array.isArray(r.recentRecords)){recentRefriTempCache=r.recentRecords;renderRecentRefriTempTable(recentRefriTempCache);}
+        else if(typeof loadRecentRefriTemp==='function')loadRecentRefriTemp();
+      }
+      else showToast('❌ '+r.error,'error');
+    }catch(err){showToast('❌ Error al guardar: ' + (err.message || 'Error de conexión'),'error')}
+    setLoading('btn-refri-submit','spinner-refri','btn-refri-text',false);
+  });
+}
 
 // Forms — Limpieza Refrigeradores
-document.getElementById('form-limp-refri').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const fechaEl = document.getElementById('limp-refri-fecha');
-  if (!validateDateInputNotFuture(fechaEl)) return;
-  const obsVal=document.getElementById('limp-refri-obs').value;
-  const sel=getSelectedChips('limp-refri-chips');
-  if(!sel.length){showToast('Seleccione al menos un equipo','error');return}
-  const respVal = document.getElementById('limp-refri-resp').value.trim().toUpperCase();
-  if (!(await ensureResponsableRegistered(respVal))) return;
-  setLoading('btn-limp-refri-submit','spinner-limp-refri','btn-limp-refri-text',true);
-  try{
-    const r=await apiPost({action:'saveLimpiezaRefri',fecha:document.getElementById('limp-refri-fecha').value,equipos:sel,responsable:document.getElementById('limp-refri-resp').value,tipo_mantencion:document.getElementById('limp-refri-tipo').value,observaciones:obsVal});
-    if(r.success){
-      addDatalistOption('list-limp-refri-obs',obsVal);showToast('✅ '+r.message);e.target.reset();document.getElementById('limp-refri-fecha').value=today();document.getElementById('limp-refri-tipo').value='Semanal (externa)';updateInfoLimpRefri();document.querySelectorAll('#limp-refri-chips .chip-item').forEach(c=>c.classList.remove('selected'));if(typeof closeMultiSelect==='function')closeMultiSelect('limp-refri-chips');if(typeof clearMultiSelectSearch==='function')clearMultiSelectSearch('limp-refri-chips');if(typeof updateMultiSelectUI==='function')updateMultiSelectUI('limp-refri-chips');if(typeof clearRecordsMonthCache==='function')clearRecordsMonthCache();prefetchDashboard();
-      if(r.recentRecords && Array.isArray(r.recentRecords)){recentLimpRefriCache=r.recentRecords;renderRecentLimpRefriTable(recentLimpRefriCache);}
-      else if(typeof loadRecentLimpRefri==='function')loadRecentLimpRefri();
-    }
-    else showToast('❌ '+r.error,'error')
-  }catch(err){showToast('❌ Error al guardar: ' + (err.message || 'Error de conexión'),'error')}
-  setLoading('btn-limp-refri-submit','spinner-limp-refri','btn-limp-refri-text',false)
-});
+const formLimpRefri = document.getElementById('form-limp-refri');
+if (formLimpRefri) {
+  formLimpRefri.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const fechaEl = document.getElementById('limp-refri-fecha');
+    if (!validateDateInputNotFuture(fechaEl)) return;
+    const obsVal=document.getElementById('limp-refri-obs').value;
+    const sel=getSelectedChips('limp-refri-chips');
+    if(!sel.length){showToast('Seleccione al menos un equipo','error');return}
+    const respVal = document.getElementById('limp-refri-resp').value.trim().toUpperCase();
+    if (!(await ensureResponsableRegistered(respVal))) return;
+    setLoading('btn-limp-refri-submit','spinner-limp-refri','btn-limp-refri-text',true);
+    try{
+      const r=await apiPost({action:'saveLimpiezaRefri',fecha:document.getElementById('limp-refri-fecha').value,equipos:sel,responsable:document.getElementById('limp-refri-resp').value,tipo_mantencion:document.getElementById('limp-refri-tipo').value,observaciones:obsVal});
+      if(r.success){
+        addDatalistOption('list-limp-refri-obs',obsVal);showToast('✅ '+r.message);e.target.reset();document.getElementById('limp-refri-fecha').value=today();document.getElementById('limp-refri-tipo').value='Semanal (externa)';updateInfoLimpRefri();document.querySelectorAll('#limp-refri-chips .chip-item').forEach(c=>c.classList.remove('selected'));if(typeof closeMultiSelect==='function')closeMultiSelect('limp-refri-chips');if(typeof clearMultiSelectSearch==='function')clearMultiSelectSearch('limp-refri-chips');if(typeof updateMultiSelectUI==='function')updateMultiSelectUI('limp-refri-chips');if(typeof clearRecordsMonthCache==='function')clearRecordsMonthCache();prefetchDashboard();
+        if(r.recentRecords && Array.isArray(r.recentRecords)){recentLimpRefriCache=r.recentRecords;renderRecentLimpRefriTable(recentLimpRefriCache);}
+        else if(typeof loadRecentLimpRefri==='function')loadRecentLimpRefri();
+      }
+      else showToast('❌ '+r.error,'error')
+    }catch(err){showToast('❌ Error al guardar: ' + (err.message || 'Error de conexión'),'error')}
+    setLoading('btn-limp-refri-submit','spinner-limp-refri','btn-limp-refri-text',false)
+  });
+}
 
 // Forms — Conductividad
-document.getElementById('form-conductividad').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const fechaEl = document.getElementById('conduct-fecha');
-  if (!validateDateInputNotFuture(fechaEl)) return;
-  if (fechaEl.value === today() && state.ampmConduct === 'PM' && getServerNow().getHours() < 12) {
-    showToast('⚠️ No es posible registrar el turno PM antes de las 12:00 hrs del día de hoy.', 'error');
-    return;
-  }
-  const respVal = document.getElementById('conduct-resp').value.trim().toUpperCase();
-  if (!(await ensureResponsableRegistered(respVal))) return;
-  const obsVal = document.getElementById('conduct-obs').value;
-  setLoading('btn-conduct-submit','spinner-conduct','btn-conduct-text',true);
-  try{
-    const r=await apiPost({action:'saveConductividad',fecha:document.getElementById('conduct-fecha').value,ampm:state.ampmConduct,conductividad:document.getElementById('conduct-valor').value,responsable:document.getElementById('conduct-resp').value,observaciones:obsVal});
-    if(r.success){
-      addDatalistOption('list-conduct-obs', obsVal);showToast('✅ '+r.message);e.target.reset();document.getElementById('conduct-fecha').value=today();resetRangoConductividad();autoSetAmPm();if(typeof clearRecordsMonthCache==='function')clearRecordsMonthCache();prefetchDashboard();
-      if(r.recentRecords && Array.isArray(r.recentRecords)){recentConductividadCache=r.recentRecords;renderRecentConductividadTable(recentConductividadCache);}
-      else if(typeof loadRecentConductividad==='function')loadRecentConductividad();
+const formConductividad = document.getElementById('form-conductividad');
+if (formConductividad) {
+  formConductividad.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const fechaEl = document.getElementById('conduct-fecha');
+    if (!validateDateInputNotFuture(fechaEl)) return;
+    if (fechaEl.value === today() && state.ampmConduct === 'PM' && getServerNow().getHours() < 12) {
+      showToast('⚠️ No es posible registrar el turno PM antes de las 12:00 hrs del día de hoy.', 'error');
+      return;
     }
-    else showToast('❌ '+r.error,'error');
-  }catch(err){showToast('❌ Error al guardar: ' + (err.message || 'Error de conexión'),'error')}
-  setLoading('btn-conduct-submit','spinner-conduct','btn-conduct-text',false);
-});
+    const respVal = document.getElementById('conduct-resp').value.trim().toUpperCase();
+    if (!(await ensureResponsableRegistered(respVal))) return;
+    const obsVal = document.getElementById('conduct-obs').value;
+    setLoading('btn-conduct-submit','spinner-conduct','btn-conduct-text',true);
+    try{
+      const r=await apiPost({action:'saveConductividad',fecha:document.getElementById('conduct-fecha').value,ampm:state.ampmConduct,conductividad:document.getElementById('conduct-valor').value,responsable:document.getElementById('conduct-resp').value,observaciones:obsVal});
+      if(r.success){
+        addDatalistOption('list-conduct-obs', obsVal);showToast('✅ '+r.message);e.target.reset();document.getElementById('conduct-fecha').value=today();resetRangoConductividad();autoSetAmPm();if(typeof clearRecordsMonthCache==='function')clearRecordsMonthCache();prefetchDashboard();
+        if(r.recentRecords && Array.isArray(r.recentRecords)){recentConductividadCache=r.recentRecords;renderRecentConductividadTable(recentConductividadCache);}
+        else if(typeof loadRecentConductividad==='function')loadRecentConductividad();
+      }
+      else showToast('❌ '+r.error,'error');
+    }catch(err){showToast('❌ Error al guardar: ' + (err.message || 'Error de conexión'),'error')}
+    setLoading('btn-conduct-submit','spinner-conduct','btn-conduct-text',false);
+  });
+}
 
 // ── Cobas Tasks & Setup ─────────────────────────────────────
 const COBAS_TASKS = [
@@ -210,7 +256,7 @@ const COBAS_TASKS = [
   { id: 'f6', name: 'Pipe quincenal', freq: 'Quincenal', displayFreq: 'Quincenal' },
   
   { id: 'm1', name: 'Limpieza bidones de agua', freq: 'Mensual', displayFreq: 'Mensual' },
-  { id: 'm2', name: 'Chequeo recipiente de dilución and limpieza filtros de aspiración (ISE)', freq: 'Mensual', displayFreq: 'Mensual' },
+  { id: 'm2', name: 'Chequeo recipiente de dilución y limpieza filtros de aspiración (ISE)', freq: 'Mensual', displayFreq: 'Mensual' },
   { id: 'm3', name: 'Limpieza baño de incubación y cambio de cubetas (c702)', freq: 'Mensual', displayFreq: 'Mensual' },
   { id: 'm4', name: 'Limpieza filtros de aspiración de detergentes (c702)', freq: 'Mensual', displayFreq: 'Mensual' },
   { id: 'm5', name: 'Limpieza filtros de aire (c702/e801)', freq: 'Mensual', displayFreq: 'Mensual' },
@@ -251,16 +297,23 @@ window.toggleSelectAllAccordion = function(btn) {
 function initCobasChecklist() {
   const grids = document.querySelectorAll('#form-cobas .checklist-grid');
   const groupedFreqs = ['Diaria', 'Semanal', 'Quincenal', 'Mensual'];
+  const pluralMap = {
+    'Diaria': 'diarias',
+    'Semanal': 'semanales',
+    'Quincenal': 'quincenales',
+    'Mensual': 'mensuales'
+  };
   grids.forEach(grid => {
     const freq = grid.dataset.frecuencia;
     const tasks = COBAS_TASKS.filter(t => t.displayFreq === freq);
     
     if (groupedFreqs.includes(freq)) {
       const listItemsHtml = tasks.map(t => `<li style="margin-bottom: 4px;">${t.name}</li>`).join('');
+      const pluralTxt = pluralMap[freq] || freq.toLowerCase();
       grid.innerHTML = `
-        <div class="checklist-item group-item" data-group-freq="${freq}" onclick="this.classList.toggle('selected')">
+        <div class="checklist-item group-item" data-group-freq="${freq}" data-freq="${freq}" onclick="this.classList.toggle('selected')">
           <div class="checkbox-box"></div>
-          <div class="checklist-label" style="font-weight: 600;">Realizar todas las actividades ${freq.toLowerCase()}s</div>
+          <div class="checklist-label" style="font-weight: 600;">Realizar todas las actividades ${pluralTxt}</div>
         </div>
         <div style="margin-top: 8px; padding-left: 12px; font-size: 13px; color: var(--text-dim);">
           <ul style="margin: 0; padding-left: 16px; list-style-type: disc;">
@@ -270,13 +323,25 @@ function initCobasChecklist() {
       `;
     } else {
       grid.innerHTML = tasks.map(t => `
-        <div class="checklist-item" data-id="${t.id}" onclick="this.classList.toggle('selected')">
+        <div class="checklist-item" data-id="${t.id}" data-freq="${t.freq}" onclick="this.classList.toggle('selected')">
           <div class="checkbox-box"></div>
           <div class="checklist-label">${t.name}</div>
         </div>
       `).join('');
     }
   });
+}
+
+function autoPrecheckCobasDiaria(resetOthers) {
+  const formEl = document.getElementById('form-cobas');
+  if (!formEl) return;
+  if (resetOthers) {
+    formEl.querySelectorAll('.checklist-item.selected').forEach(c => c.classList.remove('selected'));
+  }
+  const diariaGroup = formEl.querySelector('.checklist-item[data-group-freq="Diaria"], .checklist-item[data-freq="Diaria"]');
+  if (diariaGroup) {
+    diariaGroup.classList.add('selected');
+  }
 }
 
 function getSelectedCobasTasks() {
@@ -307,6 +372,8 @@ const formCobas = document.getElementById('form-cobas');
 if (formCobas) {
   formCobas.addEventListener('submit', async e => {
     e.preventDefault();
+    const fechaEl = document.getElementById('cobas-fecha');
+    if (fechaEl && !validateDateInputNotFuture(fechaEl)) return;
     const obsVal = document.getElementById('cobas-obs').value;
     const respVal = document.getElementById('cobas-resp').value.trim().toUpperCase();
     
@@ -346,9 +413,6 @@ if (formCobas) {
           loadRecentCobas();
         }
         
-        // Reset checklist selections
-        document.querySelectorAll('#form-cobas .checklist-item.selected').forEach(c => c.classList.remove('selected'));
-        
         // Reset select-all buttons text
         document.querySelectorAll('#form-cobas .btn-select-all').forEach(btn => {
           btn.textContent = '☑️ Marcar todas';
@@ -367,8 +431,8 @@ if (formCobas) {
             if (chevron) chevron.textContent = '▼';
           }
         });
-        
-        prefetchDashboard();
+
+        autoPrecheckCobasDiaria(true);
       } else {
         showToast('❌ ' + r.error, 'error');
       }
@@ -387,7 +451,7 @@ function initDashSelectors(){
   if(!elMes||!elAnio)return;
   elMes.innerHTML=ms.map((m,i)=>`<option value="${i+1}"${i+1===state.dashMes?' selected':''}>${m}</option>`).join('');
   elMes.value=String(state.dashMes);
-  const currentY=new Date().getFullYear();
+  const currentY=(typeof getServerNow === 'function' ? getServerNow() : new Date()).getFullYear();
   const yearsSet=new Set([currentY-2,currentY-1,currentY,currentY+1,currentY+2,state.dashAnio]);
   elAnio.innerHTML=Array.from(yearsSet).sort((a,b)=>a-b).map(a=>`<option value="${a}"${a===state.dashAnio?' selected':''}>${a}</option>`).join('');
   elAnio.value=String(state.dashAnio);
@@ -419,9 +483,11 @@ function switchDashTab(t){
 }
 
 function getDiasHasta(m,a){
-  const h=new Date();
+  const h=(typeof getServerNow === 'function' ? getServerNow() : new Date());
+  const curY=h.getFullYear(), curM=h.getMonth()+1;
+  if(a>curY || (a===curY && m>curM)) return 0;
   const d=new Date(a,m,0).getDate();
-  return(a===h.getFullYear()&&m===(h.getMonth()+1))?h.getDate():d;
+  return (a===curY && m===curM) ? h.getDate() : d;
 }
 
 function ensureDashMaestrosFallback(){
@@ -587,7 +653,7 @@ async function loadDashboard(forceReload){
     ensureDashMaestrosFallback();
     if(state.dashMes===requestMes && state.dashAnio===requestAnio){
       if(!state.dashData || !state.dashCache || state.dashCache.key !== cacheKey){
-        const mockReg={mes:requestMes,anio:requestAnio,termo:[],centrifugas:[],mesones:[],refriTemp:[],limpiezaRefri:[],conductividad:[],cobas:[],elimMuestras:[],diasNoHabiles:[]};
+        const mockReg={mes:requestMes,anio:requestAnio,termo:[],centrifugas:[],mesones:[],refriTemp:[],limpiezaRefri:[],conductividad:[],cobas:[],hematologia:[],tecEspeciales:[],elimMuestras:[],diasNoHabiles:[]};
         state.dashData=mockReg;
         state.dashCache={key:cacheKey,data:mockReg,rev:null,timestamp:Date.now()};
         applyDashData(mockReg);
@@ -634,10 +700,11 @@ function renderDashContent(reg){
 function renderDailyView(reg){
   if(!reg) return;
   ensureDashMaestrosFallback();
-  const now = new Date();
+  const now = (typeof getServerNow === 'function') ? getServerNow() : new Date();
   const isCurrentMonth = (state.dashMes === (now.getMonth()+1) && state.dashAnio === now.getFullYear());
   const maxDayInMonth = new Date(state.dashAnio, state.dashMes, 0).getDate();
   const targetDay = isCurrentMonth ? now.getDate() : Math.min(now.getDate(), maxDayInMonth);
+  const targetDateObj = new Date(state.dashAnio, state.dashMes - 1, targetDay);
   const m = state.dashMaestros || {};
   const diasNoHabilesSet = new Set((reg.diasNoHabiles || []).map(Number));
   const isHabit = isCurrentMonth ? (m.isTodayHabit !== false) : !isNonWorkingDay(targetDay, state.dashMes, state.dashAnio, diasNoHabilesSet);
@@ -664,9 +731,9 @@ function renderDailyView(reg){
           const isNoHabit = !isHabit && item.horarioTurno === 'no';
           const done = termoHoy.some(r=>r.area===a&&r.turno===turno);
           if (isNoHabit && !done) {
-            html+=`<div class="status-item opt" style="opacity:0.55;" title="No exigido en días no hábiles"><span class="status-dot gray" style="background:#64748b;"></span>${a} (N/A)</div>`;
+            html+=`<div class="status-item opt" style="opacity:0.55;" title="No exigido en días no hábiles"><span class="status-dot gray" style="background:#64748b;"></span><span class="status-item-label">${a} (N/A)</span></div>`;
           } else {
-            html+=`<div class="status-item ${done?'done':'miss'}"><span class="status-dot ${done?'green':'red'}"></span>${a}</div>`;
+            html+=`<div class="status-item ${done?'done':'miss'}"><span class="status-dot ${done?'green':'red'}"></span><span class="status-item-label">${a}</span></div>`;
           }
         });
         html+='</div>';
@@ -686,18 +753,22 @@ function renderDailyView(reg){
     } else {
       list.forEach(item=>{
         const c = item.nombre;
+        const ubi = item.ubicacion || ((typeof getCentrifugaUbicacion === 'function') ? getCentrifugaUbicacion(c) : '');
         const isNoHabit = !isHabit && item.horarioTurno === 'no';
         const regFound = centHoy.find(r=>r.centrifuga===c && r.tipo_mantencion==='Semanal') || centHoy.find(r=>r.centrifuga===c);
         const done = !!regFound;
         const isSemanal = regFound && regFound.tipo_mantencion === 'Semanal';
+        const cShort = c.replace(/Centr[ií]fuga\s*/i, 'C');
+        const cDisp = ubi ? `${cShort} · ${ubi}` : cShort;
+        const cFull = ubi ? `${c} (${ubi})` : c;
         if (isNoHabit && !done) {
-          html+=`<div class="status-item opt" style="opacity:0.55;" title="No exigido en días no hábiles"><span class="status-dot gray" style="background:#64748b;"></span>${c.replace('Centrífuga ','C')} (N/A)</div>`;
+          html+=`<div class="status-item opt" style="opacity:0.55;" title="${escapeHtml(cFull)} — No exigido en días no hábiles"><span class="status-dot gray" style="background:#64748b;"></span><span class="status-item-label">${escapeHtml(cDisp)} (N/A)</span></div>`;
         } else {
-          const shortName = c.replace('Centrífuga ','C') + (isSemanal ? ' (Sem)' : '');
+          const shortName = cDisp + (isSemanal ? ' (Sem)' : '');
           const tooltip = isSemanal 
-            ? `${c}: Mantención Semanal realizada (${getInicialesResponsable(regFound.responsable)})` 
-            : (done ? `${c}: Mantención Diaria realizada (${getInicialesResponsable(regFound.responsable)})` : `${c}: Pendiente`);
-          html+=`<div class="status-item ${done?'done':'miss'}" title="${tooltip}"><span class="status-dot ${done?'green':'red'}"></span>${shortName}</div>`;
+            ? `${cFull}: Mantención Semanal realizada (${getInicialesResponsable(regFound.responsable)})` 
+            : (done ? `${cFull}: Mantención Diaria realizada (${getInicialesResponsable(regFound.responsable)})` : `${cFull}: Pendiente`);
+          html+=`<div class="status-item ${done?'done':'miss'}" title="${escapeHtml(tooltip)}"><span class="status-dot ${done?'green':'red'}"></span><span class="status-item-label">${escapeHtml(shortName)}</span></div>`;
         }
       });
     }
@@ -719,9 +790,9 @@ function renderDailyView(reg){
         const isNoHabit = !isHabit && esSoloHabil;
         const done = mesoHoy.some(r=>r.sala===s);
         if (isNoHabit && !done) {
-          html+=`<div class="status-item opt" style="opacity:0.55;" title="No exigido en días no hábiles"><span class="status-dot gray" style="background:#64748b;"></span>${s} (N/A)</div>`;
+          html+=`<div class="status-item opt" style="opacity:0.55;" title="No exigido en días no hábiles"><span class="status-dot gray" style="background:#64748b;"></span><span class="status-item-label">${s} (N/A)</span></div>`;
         } else {
-          html+=`<div class="status-item ${done?'done':'miss'}"><span class="status-dot ${done?'green':'red'}"></span>${s}</div>`;
+          html+=`<div class="status-item ${done?'done':'miss'}"><span class="status-dot ${done?'green':'red'}"></span><span class="status-item-label">${s}</span></div>`;
         }
       });
     }
@@ -730,12 +801,26 @@ function renderDailyView(reg){
 
   if(isModuloActivo('refri-temp')){
     const refriHoy=(reg.refriTemp||[]).filter(r=>parseInt(r.dia)===targetDay);
-    const refris = (m.refrigeradores && m.refrigeradores.length > 0) ? m.refrigeradores : (state.refrigeradores || []);
+    const allRefris = (m.refrigeradores && m.refrigeradores.length > 0) ? m.refrigeradores : (state.refrigeradores || []);
+    const refris = allRefris.filter(function(r) {
+      return (typeof esRefriExigibleManual === 'function') ? esRefriExigibleManual(r) : true;
+    });
     if(refris.length){
-      html+='<div class="card card-sm" style="margin-bottom:12px;"><div class="status-section-title">🧊 Temp. Refrigeradores</div>';
-      ['Mañana','Tarde'].forEach(turno=>{
+      html+='<div class="card card-sm" style="margin-bottom:12px;"><div class="status-section-title">🧊 Temp. Refrigeradores (Registro Manual: ' + refris.length + ' equipos)</div>';
+      ['Mañana','Noche'].forEach(turno=>{
         html+=`<div style="font-size:11px;font-weight:600;color:var(--text-dim);margin:6px 0 4px;text-transform:uppercase;">${turno}</div><div class="status-grid">`;
-        refris.forEach(r=>{const done=refriHoy.some(rt=>rt.equipo===(r.equipo||r)&&rt.turno===turno);const name=r.equipo||r;html+=`<div class="status-item ${done?'done':'miss'}"><span class="status-dot ${done?'green':'red'}"></span>${name}</div>`});
+        refris.forEach(r=>{
+          const name = r.equipo || r;
+          const matchObj = refriHoy.find(rt => {
+            const rtTur = (rt.turno === 'Mañana') ? 'Mañana' : 'Noche';
+            return rt.equipo === name && rtTur === turno;
+          });
+          const done = !!matchObj;
+          const rangeTxt = (typeof formatRefriRange === 'function') ? formatRefriRange(r, false) : (r.tempMin + ' a ' + r.tempMax + ' °C');
+          const tip = name + (r.ubicacion ? ' — ' + r.ubicacion : '') + (r.puerta ? ' (' + r.puerta + ')' : '') + ' | ' + rangeTxt + (done ? ' | Reg: ' + matchObj.temperatura : '');
+          const shortLbl = name + (r.ubicacion ? ' · ' + r.ubicacion : '');
+          html+=`<div class="status-item ${done?'done':'miss'}" title="${escapeHtml(tip)}"><span class="status-dot ${done?'green':'red'}"></span><span class="status-item-label">${escapeHtml(shortLbl)}</span></div>`;
+        });
         html+='</div>';
       });
       html+='</div>';
@@ -745,15 +830,22 @@ function renderDailyView(reg){
   if(isModuloActivo('conductividad')){
     const condHoy=(reg.conductividad||[]).filter(r=>parseInt(r.dia)===targetDay);
     html+='<div class="card card-sm" style="margin-bottom:12px;"><div class="status-section-title">💧 Conductividad</div><div class="status-grid">';
-    ['Mañana','Tarde'].forEach(turno=>{const done=condHoy.some(r=>r.turno===turno);html+=`<div class="status-item ${done?'done':'miss'}"><span class="status-dot ${done?'green':'red'}"></span>${turno}</div>`});
+    ['Mañana','Tarde'].forEach(turno=>{const done=condHoy.some(r=>r.turno===turno);html+=`<div class="status-item ${done?'done':'miss'}"><span class="status-dot ${done?'green':'red'}"></span><span class="status-item-label">${turno}</span></div>`});
     html+='</div></div>';
   }
 
   if(isModuloActivo('cobas')){
     const cobasHoy=(reg.cobas||[]).filter(r=>parseInt(r.dia)===targetDay&&r.frecuencia==='Diaria');
     html+='<div class="card card-sm" style="margin-bottom:12px;"><div class="status-section-title">🔬 Mantención Cobas (Diaria)</div><div class="status-grid">';
-    ['Cobas 1','Cobas 2'].forEach(eq=>{const done=cobasHoy.some(r=>r.equipo===eq);html+=`<div class="status-item ${done?'done':'miss'}"><span class="status-dot ${done?'green':'red'}"></span>${eq}</div>`});
+    ['Cobas 1','Cobas 2'].forEach(eq=>{const done=cobasHoy.some(r=>r.equipo===eq);html+=`<div class="status-item ${done?'done':'miss'}"><span class="status-dot ${done?'green':'red'}"></span><span class="status-item-label">${eq}</span></div>`});
     html+='</div></div>';
+  }
+
+  if(isModuloActivo('hematologia')){
+    html += renderMantAreaDailyCard('hematologia', '🩸 Hematología y Coagulación', reg.hematologia || [], targetDay, targetDateObj, isHabit);
+  }
+  if(isModuloActivo('tec-especiales')){
+    html += renderMantAreaDailyCard('tec-especiales', '🧬 Técnicas Especiales y Fertilidad', reg.tecEspeciales || [], targetDay, targetDateObj, isHabit);
   }
 
   if(isModuloActivo('elim-muestras')){
@@ -763,7 +855,7 @@ function renderDailyView(reg){
     const countText = elimHoy.length === 1 
       ? `1 sector (${elimHoy[0].sector || getInicialesResponsable(elimHoy[0].responsable)})` 
       : `${elimHoy.length} registros`;
-    html+=`<div class="status-item ${doneElim?'done':'miss'}"><span class="status-dot ${doneElim?'green':'red'}"></span>${doneElim?'Registrado hoy ('+countText+')':'Pendiente del día'}</div>`;
+    html+=`<div class="status-item ${doneElim?'done':'miss'}"><span class="status-dot ${doneElim?'green':'red'}"></span><span class="status-item-label">${doneElim?'Registrado hoy ('+countText+')':'Pendiente del día'}</span></div>`;
     html+='</div></div>';
   }
 
@@ -856,7 +948,8 @@ function renderMonthlyView(reg){
             chips += `<span class="day-chip chip-missing" title="Día ${d}: Sin registro">${d}</span>`;
           }
         }
-        html+=`<div style="font-size:12px;font-weight:600;margin:8px 0 4px;">${c} ${esSoloHabil ? '<span style="font-weight:normal; font-size:11px; color:var(--text-dim);">(Solo días hábiles)</span>' : ''} ${miss?'('+miss+' faltantes)':'✓'}</div><div class="missing-grid">${chips}</div>`;
+        const ubi = item.ubicacion || ((typeof getCentrifugaUbicacion === 'function') ? getCentrifugaUbicacion(c) : '');
+        html+=`<div style="font-size:12px;font-weight:600;margin:8px 0 4px;">${escapeHtml(c)}${ubi ? ' <span style="font-weight:normal; font-size:11px; color:var(--text-dim);">· ' + escapeHtml(ubi) + '</span>' : ''} ${esSoloHabil ? '<span style="font-weight:normal; font-size:11px; color:var(--text-dim);">(Solo días hábiles)</span>' : ''} ${miss?'('+miss+' faltantes)':'✓'}</div><div class="missing-grid">${chips}</div>`;
       });
     }
     html+='</div>';
@@ -895,14 +988,22 @@ function renderMonthlyView(reg){
   }
 
   if(isModuloActivo('refri-temp')){
-    const refris = (m.refrigeradores && m.refrigeradores.length > 0) ? m.refrigeradores : (state.refrigeradores || []);
+    const allRefris = (m.refrigeradores && m.refrigeradores.length > 0) ? m.refrigeradores : (state.refrigeradores || []);
+    const refris = allRefris.filter(function(r) {
+      return (typeof esRefriExigibleManual === 'function') ? esRefriExigibleManual(r) : true;
+    });
     if(refris.length){
-      html+='<div class="card card-sm" style="margin-bottom:12px;"><div class="status-section-title">🧊 Temp. Refrigeradores</div>';
+      html+='<div class="card card-sm" style="margin-bottom:12px;"><div class="status-section-title">🧊 Temp. Refrigeradores (Registro Manual: ' + refris.length + ' equipos)</div>';
       refris.forEach(r=>{
         const name=r.equipo||r;
-        html+=`<div style="font-size:12px;font-weight:600;margin:8px 0 4px;">${name}</div>`;
-        ['Mañana','Tarde'].forEach(turno=>{
-          const dias=new Set((reg.refriTemp||[]).filter(rt=>rt.equipo===name&&rt.turno===turno).map(rt=>parseInt(rt.dia)));
+        const rangeTxt = (typeof formatRefriRange === 'function') ? formatRefriRange(r, false) : ((r.tempMin !== undefined && r.tempMin !== null) ? r.tempMin + ' a ' + r.tempMax + ' °C' : 'Sin rango definido');
+        const metaTxt = [r.ubicacion, rangeTxt].filter(Boolean).join(' · ');
+        html+=`<div style="font-size:12px;font-weight:600;margin:8px 0 4px;">${escapeHtml(name)}${metaTxt ? ' <span style="font-weight:normal;font-size:11px;color:var(--text-dim);">(' + escapeHtml(metaTxt) + ')</span>' : ''}</div>`;
+        ['Mañana','Noche'].forEach(turno=>{
+          const dias=new Set((reg.refriTemp||[]).filter(rt=>{
+            const rtTur = (rt.turno === 'Mañana') ? 'Mañana' : 'Noche';
+            return rt.equipo===name && rtTur===turno;
+          }).map(rt=>parseInt(rt.dia)));
           let miss=0;
           let chips='';
           for(let d=1;d<=dh;d++){
@@ -947,6 +1048,14 @@ function renderMonthlyView(reg){
       html+=`<div style="font-size:12px;font-weight:600;margin:8px 0 4px;">${eq} ${miss?'('+miss+' días con faltantes)':'✓'}</div><div class="missing-grid">${chips}</div>`;
     });
     html+='</div>';
+  }
+
+  const revSet = new Set((reg.revisiones && Array.isArray(reg.revisiones.revisados)) ? reg.revisiones.revisados : []);
+  if(isModuloActivo('hematologia')){
+    html += renderMantAreaMonthlyCard('hematologia', '🩸 Hematología y Coagulación', reg.hematologia || [], dh, diasNoHabilesSet, revSet.has('hematologia'));
+  }
+  if(isModuloActivo('tec-especiales')){
+    html += renderMantAreaMonthlyCard('tec-especiales', '🧬 Técnicas Especiales y Fertilidad', reg.tecEspeciales || [], dh, diasNoHabilesSet, revSet.has('tecEspeciales'));
   }
 
   if(isModuloActivo('elim-muestras')){
@@ -1020,11 +1129,11 @@ async function loadRevStatus(){
   try{
     const rev=await apiGet({action:'getRevisiones',mes:mes,anio:anio});
     const revisados=rev.revisados||[];
-    const ALL_TYPES=[{key:'termo',name:'🌡️ Temp. Ambiental'},{key:'centrifugas',name:'⚙️ Centrífugas'},{key:'mesones',name:'🧽 Mesones'},{key:'refriTemp',name:'🧊 Temp. Refri.'},{key:'limpRefri',name:'🧹 Limp. Refri.'},{key:'conductividad',name:'💧 Conductividad'},{key:'cobas',name:'🔬 Mantención Cobas'},{key:'elimMuestras',name:'🗑️ Elim. Muestras'}];
+    const ALL_TYPES=[{key:'termo',name:'🌡️ Temp. Ambiental'},{key:'centrifugas',name:'⚙️ Centrífugas'},{key:'mesones',name:'🧽 Mesones'},{key:'refriTemp',name:'🧊 Temp. Refri.'},{key:'limpRefri',name:'🧹 Limp. Refri.'},{key:'conductividad',name:'💧 Conductividad'},{key:'cobas',name:'🔬 Mantención Cobas'},{key:'hematologia',name:'🩸 Hematología'},{key:'tecEspeciales',name:'🧬 Téc. Especiales'},{key:'elimMuestras',name:'🗑️ Elim. Muestras'}];
     let html='<div class="rev-status-title">Estado de revisión del mes</div><div class="status-grid">';
     ALL_TYPES.forEach(t=>{
       const done=revisados.indexOf(t.key)!==-1;
-      html+=`<div class="status-item ${done?'done':'miss'}"><span class="status-dot ${done?'green':'red'}"></span>${t.name}</div>`;
+      html+=`<div class="status-item ${done?'done':'miss'}"><span class="status-dot ${done?'green':'red'}"></span><span class="status-item-label">${t.name}</span></div>`;
     });
     html+='</div>';
     if(rev.revisiones && rev.revisiones.length > 0){
@@ -1342,11 +1451,12 @@ const MODULOS_LIST = [
   { key: 'termo', label: 'Ambiental (Temperatura / Humedad)', icon: '🌡️' },
   { key: 'centrifugas', label: 'Centrífugas', icon: '⚙️' },
   { key: 'mesones', label: 'Limpieza de Mesones', icon: '🧽' },
-  { key: 'refri-temp', label: 'Temp. Refrigeradores', icon: '🧊' },
-  { key: 'limp-refri', label: 'Limpieza Refrigeradores', icon: '🧹' },
+  { key: 'refri-temp', label: 'Refrigeradores y Congeladores (Temp., Hoja de Vida y Limpieza)', icon: '🧊' },
   { key: 'conductividad', label: 'Conductividad del Agua', icon: '💧' },
   { key: 'etiquetadoras', label: 'Etiquetadoras (Bitácora)', icon: '🏷️' },
   { key: 'cobas', label: 'Mantención Cobas', icon: '🔬' },
+  { key: 'hematologia', label: 'Mantención Hematología y Coagulación', icon: '🩸' },
+  { key: 'tec-especiales', label: 'Mantención Técnicas Especiales y Fertilidad', icon: '🧬' },
   { key: 'dxh900', label: 'Reparaciones DxH 900', icon: '🛠️' },
   { key: 'elim-muestras', label: 'Eliminación de Muestras', icon: '🗑️' }
 ];
@@ -1412,6 +1522,7 @@ async function submitModulosAdmin() {
     const toggle = document.getElementById(`modulo-toggle-${m.key}`);
     modulosObj[m.key] = toggle ? toggle.checked : true;
   });
+  modulosObj['limp-refri'] = modulosObj['refri-temp'];
 
   setLoading('btn-save-modulos', 'spinner-modulos-admin', 'btn-modulos-admin-text', true);
 
@@ -1460,7 +1571,7 @@ function addDatalistOption(id, val) {
 }
 
 // QR
-const QR_TABS=['areas','salas','centrifugas','refrigeradores','refri-limpieza','conductividad','etiquetadoras','cobas','dxh900','elim-muestras'];
+const QR_TABS=['areas','salas','centrifugas','refrigeradores','conductividad','etiquetadoras','cobas','hematologia','tec-especiales','dxh900','elim-muestras'];
 function switchQrTab(tab){
   state.qrTab=tab;
   const qrTabsElements = document.querySelectorAll('.qr-tab');
@@ -1468,41 +1579,92 @@ function switchQrTab(tab){
   const lbl=document.getElementById('qr-select-label');
   const selGroup=document.getElementById('qr-select-group');
   const btnPrintAll=document.getElementById('btn-print-all-elim');
-  if(btnPrintAll) btnPrintAll.style.display = (tab === 'elim-muestras') ? 'inline-flex' : 'none';
+  const showBatch = (tab === 'elim-muestras' || tab === 'hematologia' || tab === 'tec-especiales' || tab === 'refrigeradores');
+  if(btnPrintAll) {
+    btnPrintAll.style.display = showBatch ? 'inline-flex' : 'none';
+    if (tab === 'hematologia') btnPrintAll.textContent = '📑 Imprimir Todas (Hematología 50x30)';
+    else if (tab === 'tec-especiales') btnPrintAll.textContent = '📑 Imprimir Todas (Téc. Esp. 50x30)';
+    else if (tab === 'refrigeradores') btnPrintAll.textContent = '📑 Imprimir Todas (Refrigeradores 50x30)';
+    else btnPrintAll.textContent = '📑 Imprimir Todas las Etiquetas';
+  }
   // Reset QR display
-  document.getElementById('qr-canvas-wrap').classList.remove('visible');
-  document.getElementById('qr-label-text').style.display='none';
-  document.getElementById('qr-url-text').style.display='none';
-  document.getElementById('btn-print-qr').style.display='none';
-  document.getElementById('btn-print-label').style.display='none';
+  const wrapEl = document.getElementById('qr-canvas-wrap'); if (wrapEl) wrapEl.classList.remove('visible');
+  const lblEl = document.getElementById('qr-label-text'); if (lblEl) lblEl.style.display='none';
+  const urlEl = document.getElementById('qr-url-text'); if (urlEl) urlEl.style.display='none';
+  const pQrEl = document.getElementById('btn-print-qr'); if (pQrEl) pQrEl.style.display='none';
+  const pLblEl = document.getElementById('btn-print-label'); if (pLblEl) pLblEl.style.display='none';
+  const testLocalBtn = document.getElementById('btn-test-qr-local'); if (testLocalBtn) testLocalBtn.style.display='none';
+  state.lastGeneratedQrQuery = '';
+
   if(tab==='conductividad'){
-    // Conductividad: unique QR, no selector needed
-    selGroup.style.display='none';
-    generateQR(); // auto-generate
+    if (selGroup) selGroup.style.display='none';
+    generateQR();
   } else if(tab==='dxh900'){
-    // DxH 900: unique QR, no selector needed
-    selGroup.style.display='none';
-    generateQR(); // auto-generate
+    if (selGroup) selGroup.style.display='none';
+    generateQR();
   } else if(tab==='elim-muestras'){
-    selGroup.style.display='';
-    lbl.textContent='Selecciona Sector / Tipo de Muestra';
+    if (selGroup) selGroup.style.display='';
+    if (lbl) lbl.textContent='Selecciona Sector / Tipo de Muestra';
     const sectorList = (state.elimSectores && state.elimSectores.length) ? state.elimSectores : ELIM_SECTORES_DEF;
     populateSelect('admin-select', sectorList.map(s => s.nombre), '— Seleccionar Sector —');
+  } else if(tab==='hematologia' || tab==='tec-especiales'){
+    if (selGroup) selGroup.style.display='';
+    if (lbl) lbl.textContent = (tab === 'hematologia') ? 'Selecciona Equipo de Hematología' : 'Selecciona Equipo de Técnicas Especiales';
+    const sel = document.getElementById('admin-select');
+    if (sel && typeof getEquiposByArea === 'function') {
+      const items = getEquiposByArea(tab);
+      let optsHtml = '<option value="">— Seleccionar Equipo —</option>';
+      if (tab === 'hematologia') {
+        optsHtml += '<option value="microscopios-todos">🔬 Lote: Microscopios 1 al 8 (Todos)</option>';
+      }
+      const subgrupos = (typeof getSubgruposByArea === 'function') ? getSubgruposByArea(tab) : [];
+      subgrupos.forEach(sg => {
+        optsHtml += `<optgroup label="${escapeHtml(sg)}">`;
+        items.filter(eq => eq.subgrupo === sg).forEach(eq => {
+          optsHtml += `<option value="${escapeHtml(eq.id)}">${escapeHtml(eq.nombre)}</option>`;
+        });
+        optsHtml += '</optgroup>';
+      });
+      sel.innerHTML = optsHtml;
+    }
   } else {
-    selGroup.style.display='';
-    if(tab==='areas'){lbl.textContent='Selecciona Área';populateSelect('admin-select',state.areas,'— Seleccionar —')}
-    else if(tab==='salas'){lbl.textContent='Selecciona Sala';populateSelect('admin-select',state.salas,'— Seleccionar —')}
-    else if(tab==='centrifugas'){lbl.textContent='Selecciona Centrífuga';const items=[...state.centrifugas,'🏷️ Grupo Preanálisis'];populateSelect('admin-select',items,'— Seleccionar —')}
-    else if(tab==='refrigeradores'){lbl.textContent='Selecciona Refrigerador/Congelador';const items=state.refrigeradores.map(r=>r.equipo);populateSelect('admin-select',items,'— Seleccionar —')}
-    else if(tab==='refri-limpieza'){lbl.textContent='Selecciona Equipo (Limpieza)';populateSelect('admin-select',state.refriLimpieza,'— Seleccionar —')}
-    else if(tab==='cobas'){lbl.textContent='Selecciona Equipo';populateSelect('admin-select',['Cobas 1','Cobas 2'],'— Seleccionar —')}
-    else if(tab==='etiquetadoras'){
-      lbl.textContent='Selecciona Etiquetadora';
+    if (selGroup) selGroup.style.display='';
+    if(tab==='areas'){if(lbl)lbl.textContent='Selecciona Área';populateSelect('admin-select',state.areas,'— Seleccionar —')}
+    else if(tab==='salas'){if(lbl)lbl.textContent='Selecciona Sala';populateSelect('admin-select',state.salas,'— Seleccionar —')}
+    else if(tab==='centrifugas'){if(lbl)lbl.textContent='Selecciona Centrífuga';const items=(state.centrifugas||[]).map(c=>({value:c,label:(typeof formatCentrifugaConUbicacion==='function')?formatCentrifugaConUbicacion(c):c}));items.push({value:'🏷️ Grupo Preanálisis',label:'🏷️ Grupo Preanálisis'});populateSelect('admin-select',items,'— Seleccionar —')}
+    else if(tab==='refrigeradores'){
+      if(lbl)lbl.textContent='Selecciona Refrigerador / Congelador';
       const sel=document.getElementById('admin-select');
-      sel.innerHTML='<option value="">— Seleccionar —</option>'+state.etiquetadoras.map(e=>{
-        const text=`${e.nombreReal} (${e.nombrePractico || '--'} - ${e.ubicacion || '--'})`;
-        return `<option value="${e.nombreReal}">${text}</option>`;
-      }).join('');
+      if(sel){
+        const activeR = (state.refrigeradores || []).filter(function(r) { return (r.estado || 'Operativo') !== 'Dado de baja'; });
+        const refs = activeR.filter(function(r) { return String(r.tipo || '').toLowerCase().indexOf('congel') === -1; });
+        const congs = activeR.filter(function(r) { return String(r.tipo || '').toLowerCase().indexOf('congel') !== -1; });
+        let opts = '<option value="">— Seleccionar Equipo —</option>';
+        if (refs.length) {
+          opts += '<optgroup label="❄️ Refrigeradores (' + refs.length + ')">' + refs.map(function(r) {
+            return '<option value="' + escapeHtml(r.equipo) + '">' + escapeHtml(r.equipo + (r.ubicacion ? ' — ' + r.ubicacion : '') + (r.puerta ? ' (' + r.puerta + ')' : '')) + '</option>';
+          }).join('') + '</optgroup>';
+        }
+        if (congs.length) {
+          opts += '<optgroup label="🧊 Congeladores (' + congs.length + ')">' + congs.map(function(r) {
+            const hasR = (typeof hasRefriRange === 'function') ? hasRefriRange(r) : (r.tempMin !== null && r.tempMin !== undefined && r.tempMax !== null && r.tempMax !== undefined);
+            const rngLbl = hasR ? (r.tempMin + '..' + r.tempMax + '°C') : 'Sin rango';
+            return '<option value="' + escapeHtml(r.equipo) + '">' + escapeHtml(r.equipo + (r.ubicacion ? ' — ' + r.ubicacion : '') + ' [' + rngLbl + ']') + '</option>';
+          }).join('') + '</optgroup>';
+        }
+        sel.innerHTML = opts;
+      }
+    }
+    else if(tab==='cobas'){if(lbl)lbl.textContent='Selecciona Equipo';populateSelect('admin-select',['Cobas 1','Cobas 2'],'— Seleccionar —')}
+    else if(tab==='etiquetadoras'){
+      if(lbl)lbl.textContent='Selecciona Etiquetadora';
+      const sel=document.getElementById('admin-select');
+      if(sel){
+        sel.innerHTML='<option value="">— Seleccionar —</option>'+state.etiquetadoras.map(e=>{
+          const text=`${e.nombreReal} (${e.nombrePractico || '--'} - ${e.ubicacion || '--'})`;
+          return `<option value="${escapeHtml(e.nombreReal)}">${escapeHtml(text)}</option>`;
+        }).join('');
+      }
     }
   }
 }
@@ -1512,31 +1674,53 @@ function generateQR(){
   if (!base || base.includes('googleusercontent.com') || base.includes('userCodeAppPanel')) {
     base = 'https://script.google.com/macros/s/AKfycbxuqcui0-hjJ721uMWZk3w-4l2fVCaBWQgdMJqVMb5Pno339Jqetq4r62p3-1gGBUvFOg/exec';
   }
-  let url,val;
+  let url, val, queryPart = '';
   if(state.qrTab==='conductividad'){
-    url=`${base}?modulo=conductividad`;
+    queryPart = 'modulo=conductividad';
     val='Conductividad del Agua';
   } else if(state.qrTab==='dxh900'){
-    url=`${base}?modulo=dxh900`;
+    queryPart = 'modulo=dxh900';
     val='Registro de reparaciones DxH 900 Urgencias';
   } else if(state.qrTab==='elim-muestras'){
     const rawVal=document.getElementById('admin-select').value;
     if(!rawVal)return;
-    url=`${base}?modulo=elim-muestras&sector=${encodeURIComponent(rawVal)}`;
+    queryPart = `modulo=elim-muestras&sector=${encodeURIComponent(rawVal)}`;
     val=`Eliminación Muestras - ${rawVal}`;
+  } else if(state.qrTab==='hematologia'){
+    const rawVal=document.getElementById('admin-select').value;
+    if(!rawVal)return;
+    queryPart = `hema=${encodeURIComponent(rawVal)}`;
+    if (rawVal === 'microscopios-todos') {
+      val = 'Hematología - Microscopios 1 al 8 (Lote)';
+    } else {
+      const eq = (typeof findEquipoMantencion === 'function') ? findEquipoMantencion(rawVal) : null;
+      val = `Hematología - ${eq ? eq.nombre : rawVal}`;
+    }
+  } else if(state.qrTab==='tec-especiales'){
+    const rawVal=document.getElementById('admin-select').value;
+    if(!rawVal)return;
+    queryPart = `tecesp=${encodeURIComponent(rawVal)}`;
+    const eq = (typeof findEquipoMantencion === 'function') ? findEquipoMantencion(rawVal) : null;
+    val = `Técnicas Especiales - ${eq ? eq.nombre : rawVal}`;
   } else {
     const rawVal=document.getElementById('admin-select').value;
     if(!rawVal)return;
-    if(state.qrTab==='areas'){url=`${base}?area=${encodeURIComponent(rawVal)}`; val=`Temperatura Ambiental - ${rawVal}`;}
-    else if(state.qrTab==='salas'){url=`${base}?sala=${encodeURIComponent(rawVal)}`; val=`Limpieza Mesones - ${rawVal}`;}
-    else if(state.qrTab==='centrifugas'){if(rawVal.includes('Preanálisis'))url=`${base}?grupo=preanalisis`;else url=`${base}?centrifuga=${encodeURIComponent(rawVal)}`; val=`Mantención Centrífugas - ${rawVal}`;}
-    else if(state.qrTab==='refrigeradores'){url=`${base}?refri=${encodeURIComponent(rawVal)}`; val=`Temperatura Refrigeradores - ${rawVal}`;}
-    else if(state.qrTab==='refri-limpieza'){url=`${base}?limprefri=${encodeURIComponent(rawVal)}`; val=`Limpieza Refrigeradores - ${rawVal}`;}
-    else if(state.qrTab==='cobas'){url=`${base}?cobas=${encodeURIComponent(rawVal)}`; val=`Mantenimiento Cobas - ${rawVal}`;}
-    else if(state.qrTab==='etiquetadoras'){url=`${base}?etiquetadora=${encodeURIComponent(rawVal)}`; val=`Etiquetadora - ${rawVal}`;}
+    if(state.qrTab==='areas'){queryPart=`area=${encodeURIComponent(rawVal)}`; val=`Temperatura Ambiental - ${rawVal}`;}
+    else if(state.qrTab==='salas'){queryPart=`sala=${encodeURIComponent(rawVal)}`; val=`Limpieza Mesones - ${rawVal}`;}
+    else if(state.qrTab==='centrifugas'){if(rawVal.includes('Preanálisis'))queryPart=`grupo=preanalisis`;else queryPart=`centrifuga=${encodeURIComponent(rawVal)}`; val=`Mantención Centrífugas - ${rawVal}`;}
+    else if(state.qrTab==='refrigeradores'){
+      queryPart=`refri=${encodeURIComponent(rawVal)}`;
+      const rObj = (state.refrigeradores || []).find(function(x) { return x.equipo === rawVal; });
+      val = rObj ? `${rObj.equipo} — ${rObj.ubicacion || rObj.tipo}` : `Refrigeradores - ${rawVal}`;
+    }
+    else if(state.qrTab==='cobas'){queryPart=`cobas=${encodeURIComponent(rawVal)}`; val=`Mantenimiento Cobas - ${rawVal}`;}
+    else if(state.qrTab==='etiquetadoras'){queryPart=`etiquetadora=${encodeURIComponent(rawVal)}`; val=`Etiquetadora - ${rawVal}`;}
   }
+  url = `${base}?${queryPart}`;
+  state.lastGeneratedQrQuery = queryPart;
   const wrap=document.getElementById('qr-canvas-wrap');
   const canvas=document.getElementById('qr-canvas');
+  if(!canvas) return;
   canvas.innerHTML='';
   if(state.qrInstance)try{state.qrInstance.clear()}catch(e){}
   
@@ -1547,13 +1731,20 @@ function generateQR(){
     canvas.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}" style="width:220px;height:220px;display:block;" />`;
   }
   
-  wrap.classList.add('visible');
-  document.getElementById('qr-label-text').textContent=val;
-  document.getElementById('qr-label-text').style.display='block';
-  document.getElementById('qr-url-text').textContent=url;
-  document.getElementById('qr-url-text').style.display='block';
-  document.getElementById('btn-print-qr').style.display='inline-flex';
-  document.getElementById('btn-print-label').style.display='inline-flex';
+  if (wrap) wrap.classList.add('visible');
+  const lblEl = document.getElementById('qr-label-text'); if (lblEl) { lblEl.textContent=val; lblEl.style.display='block'; }
+  const urlEl = document.getElementById('qr-url-text'); if (urlEl) { urlEl.textContent=url; urlEl.style.display='block'; }
+  const btnP = document.getElementById('btn-print-qr'); if (btnP) btnP.style.display='inline-flex';
+  const btnL = document.getElementById('btn-print-label'); if (btnL) btnL.style.display='inline-flex';
+  const btnTest = document.getElementById('btn-test-qr-local'); if (btnTest) btnTest.style.display='inline-flex';
+}
+
+function testQrInLocal() {
+  if (!state.lastGeneratedQrQuery) {
+    showToast('⚠️ Genere un QR primero.', 'error');
+    return;
+  }
+  window.location.href = window.location.pathname + '?' + state.lastGeneratedQrQuery;
 }
 
 function printQR(){
@@ -1620,6 +1811,25 @@ function printLabel50x30() {
     const s = sectorList.find(x => x.nombre === rawVal);
     if (s && s.almacenamiento) {
       details2 = s.almacenamiento;
+    }
+  } else if (state.qrTab === 'refrigeradores') {
+    const rawVal = document.getElementById('admin-select').value;
+    const rObj = (state.refrigeradores || []).find(function(x) { return x.equipo === rawVal; });
+    const hasR = rObj && ((typeof hasRefriRange === 'function') ? hasRefriRange(rObj) : (rObj.tempMin !== null && rObj.tempMin !== undefined && rObj.tempMax !== null && rObj.tempMax !== undefined));
+    category = rObj ? (hasR ? (rObj.tipo + ' (' + rObj.tempMin + ' a ' + rObj.tempMax + '°C)') : rObj.tipo) : 'Refrigerador';
+    details = rObj ? (rObj.equipo + (rObj.ubicacion ? ' - ' + rObj.ubicacion : '')) : rawVal;
+    details2 = rObj && rObj.puerta ? ('Puerta ' + rObj.puerta) : '';
+  } else if (state.qrTab === 'hematologia' || state.qrTab === 'tec-especiales') {
+    const rawVal = document.getElementById('admin-select').value;
+    if (rawVal === 'microscopios-todos') {
+      category = 'Hematología';
+      details = 'Microscopios 1 al 8';
+      details2 = 'Lote completo';
+    } else {
+      const eq = (typeof findEquipoMantencion === 'function') ? findEquipoMantencion(rawVal) : null;
+      category = eq ? eq.subgrupo : (state.qrTab === 'hematologia' ? 'Hematología' : 'Téc. Especiales');
+      details = eq ? eq.nombre : rawVal;
+      details2 = '';
     }
   } else {
     const parts = val.split('-');
@@ -1834,9 +2044,11 @@ function printLabel50x30() {
     <div class="footer">Escanear para registrar</div>
   </div>
   <script>
+    window.onafterprint = () => {
+      window.close();
+    };
     window.onload = () => {
       window.print();
-      setTimeout(() => { window.close(); }, 500);
     };
   <\/script>
 </body>
@@ -1844,14 +2056,54 @@ function printLabel50x30() {
   w.document.close();
 }
 
-function printAllElimLabels50x30() {
+function printAllCurrentTabLabels50x30() {
   let base = (typeof getCanonicalApiUrl === 'function') ? getCanonicalApiUrl(API_URL) : API_URL;
   if (!base || base.includes('googleusercontent.com') || base.includes('userCodeAppPanel')) {
     base = 'https://script.google.com/macros/s/AKfycbxuqcui0-hjJ721uMWZk3w-4l2fVCaBWQgdMJqVMb5Pno339Jqetq4r62p3-1gGBUvFOg/exec';
   }
-  const sectorList = (state.elimSectores && state.elimSectores.length) ? state.elimSectores : ELIM_SECTORES_DEF;
-  if (!sectorList || !sectorList.length) {
-    showToast('⚠️ No hay sectores configurados para imprimir', 'error');
+  const tab = state.qrTab || 'elim-muestras';
+  let labelItems = [];
+
+  if (tab === 'refrigeradores') {
+    const activeR = (state.refrigeradores || []).filter(function(r) { return (r.estado || 'Operativo') !== 'Dado de baja'; });
+    labelItems = activeR.map(function(r) {
+      const hasR = (typeof hasRefriRange === 'function') ? hasRefriRange(r) : (r.tempMin !== null && r.tempMin !== undefined && r.tempMax !== null && r.tempMax !== undefined);
+      return {
+        url: `${base}?refri=${encodeURIComponent(r.equipo)}`,
+        category: hasR ? `${r.tipo} (${r.tempMin} a ${r.tempMax}°C)` : `${r.tipo}`,
+        details: `${r.equipo}${r.ubicacion ? ' - ' + r.ubicacion : ''}`,
+        details2: r.puerta ? `Puerta ${r.puerta}` : ''
+      };
+    });
+  } else if (tab === 'hematologia' || tab === 'tec-especiales') {
+    const eqs = (typeof getEquiposByArea === 'function') ? getEquiposByArea(tab) : [];
+    const qParam = (tab === 'hematologia') ? 'hema' : 'tecesp';
+    labelItems = eqs.map(eq => ({
+      url: `${base}?${qParam}=${encodeURIComponent(eq.id)}`,
+      category: eq.subgrupo || (tab === 'hematologia' ? 'Hematología' : 'Téc. Especiales'),
+      details: eq.nombre,
+      details2: ''
+    }));
+    if (tab === 'hematologia') {
+      labelItems.push({
+        url: `${base}?hema=microscopios-todos`,
+        category: 'Microscopios',
+        details: 'Microscopios 1 al 8 (Todos)',
+        details2: 'Registro por lote'
+      });
+    }
+  } else {
+    const sectorList = (state.elimSectores && state.elimSectores.length) ? state.elimSectores : ELIM_SECTORES_DEF;
+    labelItems = (sectorList || []).map(s => ({
+      url: `${base}?modulo=elim-muestras&sector=${encodeURIComponent(s.nombre)}`,
+      category: 'Eliminación Muestras',
+      details: s.nombre,
+      details2: s.almacenamiento || ''
+    }));
+  }
+
+  if (!labelItems.length) {
+    showToast('⚠️ No hay elementos configurados para imprimir', 'error');
     return;
   }
 
@@ -1875,6 +2127,11 @@ function printAllElimLabels50x30() {
         if (img && img.src) return img.src;
         const canvas = div.querySelector('canvas');
         if (canvas && canvas.toDataURL) return canvas.toDataURL('image/png');
+        const svg = div.querySelector('svg');
+        if (svg) {
+          const svgStr = new XMLSerializer().serializeToString(svg);
+          return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+        }
       }
     } catch (e) {
       console.warn('Fallback a qrserver para URL:', text, e);
@@ -1882,13 +2139,12 @@ function printAllElimLabels50x30() {
     return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(text)}`;
   };
 
-  const pagesHtml = sectorList.map(s => {
-    const url = `${base}?modulo=elim-muestras&sector=${encodeURIComponent(s.nombre)}`;
-    const qrImg = generateQrDataUrl(url);
-    const cleanCategory = escapeHtml('Eliminación Muestras');
-    const cleanDetails = escapeHtml(s.nombre);
-    const storageNote = s.almacenamiento ? escapeHtml(s.almacenamiento) : '';
-    const detailsFontSize = s.nombre.length > 30 ? '6.5pt' : '7.5pt';
+  const pagesHtml = labelItems.map(item => {
+    const qrImg = generateQrDataUrl(item.url);
+    const cleanCategory = escapeHtml(item.category);
+    const cleanDetails = escapeHtml(item.details);
+    const subNote = item.details2 ? escapeHtml(item.details2) : '';
+    const detailsFontSize = item.details.length > 28 ? '6.2pt' : '7.5pt';
 
     return `
       <div class="label-page">
@@ -1899,7 +2155,7 @@ function printAllElimLabels50x30() {
           <div class="title">Lab. Clínico HRT</div>
           <div class="category">${cleanCategory}</div>
           <div class="details" style="font-size:${detailsFontSize};">${cleanDetails}</div>
-          ${storageNote ? `<div class="details-secondary">${storageNote}</div>` : ''}
+          ${subNote ? `<div class="details-secondary">${subNote}</div>` : ''}
           <div class="footer">Escanear para registrar</div>
         </div>
       </div>
@@ -1909,7 +2165,7 @@ function printAllElimLabels50x30() {
   w.document.write(`<!DOCTYPE html>
 <html>
 <head>
-  <title>Etiquetas 50x30 - Eliminación de Muestras (Todos los Sectores)</title>
+  <title>Etiquetas 50x30 - Lote Completo</title>
   <style>
     @page {
       size: 50mm 30mm;
@@ -2021,6 +2277,9 @@ function printAllElimLabels50x30() {
 <body>
   ${pagesHtml}
   <script>
+    window.onafterprint = () => {
+      window.close();
+    };
     window.onload = () => {
       window.print();
     };
@@ -2028,6 +2287,10 @@ function printAllElimLabels50x30() {
 </body>
 </html>`);
   w.document.close();
+}
+
+function printAllElimLabels50x30() {
+  printAllCurrentTabLabels50x30();
 }
 
 // ── Etiquetadoras ────────────────────────────────────────────
@@ -2513,12 +2776,26 @@ async function init(){
   const elConduct = document.getElementById('conduct-fecha'); if (elConduct) elConduct.value = today();
   const elBitacora = document.getElementById('et-bitacora-fecha'); if (elBitacora) elBitacora.value = today();
   const elCobas = document.getElementById('cobas-fecha'); if (elCobas) elCobas.value = today();
+  const elHema = document.getElementById('hema-fecha'); if (elHema) elHema.value = today();
+  const elTecEsp = document.getElementById('tecesp-fecha'); if (elTecEsp) elTecEsp.value = today();
   const elDxh = document.getElementById('dxh-fecha'); if (elDxh) elDxh.value = today();
+  const elRfBit = document.getElementById('rf-bit-fecha'); if (elRfBit) elRfBit.value = today();
 
   try { autoSetAmPm(); } catch(e){}
   try { updateInfoCentrifuga(); } catch(e){}
   try { updateInfoLimpRefri(); } catch(e){}
   try { initCobasChecklist(); } catch(e){}
+  try {
+    const cobasEqSel = document.getElementById('cobas-equipo');
+    if (cobasEqSel && !cobasEqSel._precheckBound) {
+      cobasEqSel._precheckBound = true;
+      cobasEqSel.addEventListener('change', () => {
+        if (cobasEqSel.value) autoPrecheckCobasDiaria(false);
+      });
+    }
+  } catch(e){}
+  try { initMantencionAreaUI('hematologia'); } catch(e){}
+  try { initMantencionAreaUI('tec-especiales'); } catch(e){}
   try { initDashSelectors(); } catch(e){}
 
   // 1. Procesar parámetros de URL / QR de inmediato (0 ms) para navegar a la sección requerida sin esperar la red
@@ -2537,7 +2814,6 @@ async function init(){
     loadDashboard();
   }
 }
-init();
 
 // ── DxH 900 Urgencias ─────────────────────────────────────────
 
@@ -2831,7 +3107,7 @@ async function loadElimMuestrasHistorialForm() {
             <span style="color:var(--primary-color);">🗑️ ${r.sector ? `<strong>${escapeHtml(r.sector)}</strong>: ` : ''}${escapeHtml(r.muestras_eliminadas)}</span>
             <span style="color:var(--text-dim); font-size:11px;" title="${getNombreResponsable(r.responsable)}">📅 ${r.fecha} — 👤 ${getInicialesResponsable(r.responsable)}</span>
           </div>
-          ${r.revisado_por ? `<div style="font-size:11px; color:#10B981; margin-top:2px;">✓ Revisado por ${getInicialesResponsable(r.revisado_por)} (${r.fecha_revision})${r.obs_revision ? ` — Obs: <em>${escapeHtml(r.obs_revision)}</em>` : ''}</div>` : ''}
+          ${r.revisado_por ? `<div style="font-size:11px; color:#10B981; margin-top:2px;">✓ Revisado por ${getInicialesResponsable(r.revisado_por)} (${r.fecha_revision})</div>` : ''}
         </div>
       `).join('');
       list.style.display = 'block';
@@ -3048,13 +3324,29 @@ async function getRegistrosForMonth(mes, anio) {
 }
 
 function clearRecordsMonthCache(mes, anio) {
+  state.dashCache = null;
+  if (!mes || !anio || (parseInt(mes, 10) === state.dashMes && parseInt(anio, 10) === state.dashAnio)) {
+    state.dashData = null;
+  }
   if (state.recordsMonthCache) {
     if (mes && anio) {
-      delete state.recordsMonthCache[`${parseInt(mes)}-${parseInt(anio)}`];
+      delete state.recordsMonthCache[`${parseInt(mes, 10)}-${parseInt(anio, 10)}`];
     } else {
       state.recordsMonthCache = {};
     }
   }
+  try {
+    if (mes && anio) {
+      sessionStorage.removeItem(`dashCache_${parseInt(mes, 10)}-${parseInt(anio, 10)}`);
+    } else {
+      const keysToRemove = [];
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const k = sessionStorage.key(i);
+        if (k && k.indexOf('dashCache_') === 0) keysToRemove.push(k);
+      }
+      keysToRemove.forEach(k => sessionStorage.removeItem(k));
+    }
+  } catch (e) {}
 }
 
 // 1. Check Ambient (Termo)
@@ -3542,10 +3834,10 @@ function renderRecentTermoTable(records) {
     return `
       <tr style="border-bottom: 1px solid #f1f5f9;">
         <td style="padding: 8px 4px; white-space: nowrap;"><strong>${formatDDMMYYYY(r.fecha)}</strong> <span style="font-size:0.75rem; color:#64748b; margin-left:2px;">(${turnoBadge})</span></td>
-        <td style="padding: 8px 4px; font-size: 0.82rem;">${r.area || '-'}</td>
+        <td style="padding: 8px 4px; font-size: 0.82rem;">${escapeHtml(r.area || '-')}</td>
         <td style="padding: 8px 4px; text-align: center; white-space: nowrap;">${tempBadge}</td>
         <td style="padding: 8px 4px; text-align: center; white-space: nowrap;">${humBadge}</td>
-        <td style="padding: 8px 4px; text-align: center; font-weight:700; letter-spacing:1px; white-space: nowrap;" title="${getNombreResponsable(r.responsable)}">${getInicialesResponsable(r.responsable)}</td>
+        <td style="padding: 8px 4px; text-align: center; font-weight:700; letter-spacing:1px; white-space: nowrap;" title="${escapeHtml(getNombreResponsable(r.responsable))}">${escapeHtml(getInicialesResponsable(r.responsable))}</td>
         <td style="padding: 8px 4px; text-align: center; white-space: nowrap;">
           <button type="button" class="btn btn-secondary" style="padding: 4px 6px; font-size: 0.75rem;" onclick="openEditTermoModal(${idx})" title="Editar registro">✏️ Edit</button>
           <button type="button" class="btn btn-danger" style="padding: 4px 6px; font-size: 0.75rem; margin-left: 2px;" onclick="confirmDeleteTermo(${idx})" title="Eliminar registro">🗑️ Elim</button>
@@ -3692,7 +3984,10 @@ async function submitEditTermo(e) {
   setLoading('btn-edit-termo-submit', 'spinner-edit-termo', 'btn-edit-termo-text', false);
 }
 
+let _deletingRowLock = false;
+
 async function confirmDeleteTermo(index) {
+  if (_deletingRowLock) return;
   const rec = recentTermoCache[index];
   if (!rec) return;
 
@@ -3700,6 +3995,7 @@ async function confirmDeleteTermo(index) {
     return;
   }
 
+  _deletingRowLock = true;
   try {
     const res = await apiPost({
       action: 'deleteTermo',
@@ -3720,11 +4016,13 @@ async function confirmDeleteTermo(index) {
         loadRecentTermo();
       }
     } else {
-      showToast('❌ ' + (res.error || 'Error al eliminar registro'), 'error');
+      showToast('❌ ' + (res && res.error ? res.error : 'Error al eliminar registro'), 'error');
     }
   } catch (err) {
     console.error('Error confirmDeleteTermo:', err);
     showToast('❌ Error de conexión al eliminar', 'error');
+  } finally {
+    _deletingRowLock = false;
   }
 }
 
@@ -3920,18 +4218,22 @@ function renderRecentCentrifugasTable(records) {
     tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 16px; color: #94a3b8;">No hay registros recientes.</td></tr>';
     return;
   }
-  tbody.innerHTML = records.map((r, idx) => `
+  tbody.innerHTML = records.map((r, idx) => {
+    const cName = r.centrifuga || '-';
+    const cUbi = (r.centrifuga && typeof getCentrifugaUbicacion === 'function') ? getCentrifugaUbicacion(r.centrifuga) : '';
+    return `
     <tr style="border-bottom: 1px solid #f1f5f9;">
       <td style="padding: 8px 4px; white-space: nowrap;"><strong>${formatDDMMYYYY(r.fecha)}</strong></td>
-      <td style="padding: 8px 4px; font-weight:600;">${r.centrifuga || '-'}</td>
-      <td style="padding: 8px 4px; text-align: center; font-weight:700; letter-spacing:1px; white-space: nowrap;" title="${getNombreResponsable(r.responsable)}">${getInicialesResponsable(r.responsable)}</td>
-      <td style="padding: 8px 4px; text-align: center; white-space: nowrap;"><span class="chip" style="font-size:0.75rem;">${r.tipo_mantencion}</span></td>
+      <td style="padding: 8px 4px; font-weight:600;">${escapeHtml(cName)}${cUbi ? ' <span style="font-weight:400; font-size:0.75rem; color:var(--text-dim);">· ' + escapeHtml(cUbi) + '</span>' : ''}</td>
+      <td style="padding: 8px 4px; text-align: center; font-weight:700; letter-spacing:1px; white-space: nowrap;" title="${escapeHtml(getNombreResponsable(r.responsable))}">${escapeHtml(getInicialesResponsable(r.responsable))}</td>
+      <td style="padding: 8px 4px; text-align: center; white-space: nowrap;"><span class="chip" style="font-size:0.75rem;">${escapeHtml(r.tipo_mantencion)}</span></td>
       <td style="padding: 8px 4px; text-align: center; white-space: nowrap;">
         <button type="button" class="btn btn-secondary" style="padding: 4px 6px; font-size: 0.75rem;" onclick="openEditCentrifugaModal(${idx})" title="Editar">✏️ Edit</button>
         <button type="button" class="btn btn-danger" style="padding: 4px 6px; font-size: 0.75rem; margin-left: 2px;" onclick="confirmDeleteCentrifuga(${idx})" title="Eliminar">🗑️ Elim</button>
       </td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function openEditCentrifugaModal(idx) {
@@ -4005,10 +4307,12 @@ async function submitEditCentrifuga(e) {
 }
 
 async function confirmDeleteCentrifuga(idx) {
+  if (_deletingRowLock) return;
   const rec = recentCentrifugasCache[idx];
   if (!rec) return;
   if (!confirm(`¿Está seguro de eliminar el registro de centrífuga "${rec.centrifuga}" del día ${rec.fecha}?`)) return;
 
+  _deletingRowLock = true;
   try {
     const res = await apiPost({
       action: 'deleteCentrifuga',
@@ -4029,10 +4333,12 @@ async function confirmDeleteCentrifuga(idx) {
         loadRecentCentrifugas();
       }
     } else {
-      showToast('❌ ' + (res.error || 'Error al eliminar registro'), 'error');
+      showToast('❌ ' + (res && res.error ? res.error : 'Error al eliminar registro'), 'error');
     }
   } catch (err) {
     showToast('❌ Error de conexión al eliminar', 'error');
+  } finally {
+    _deletingRowLock = false;
   }
 }
 
@@ -4088,8 +4394,8 @@ function renderRecentMesonesTable(records) {
   tbody.innerHTML = records.map((r, idx) => `
     <tr style="border-bottom: 1px solid #f1f5f9;">
       <td style="padding: 8px 4px; white-space: nowrap;"><strong>${formatDDMMYYYY(r.fecha)}</strong></td>
-      <td style="padding: 8px 4px; font-weight:600;">${r.sala || '-'}</td>
-      <td style="padding: 8px 4px; text-align: center; font-weight:700; letter-spacing:1px; white-space: nowrap;" title="${getNombreResponsable(r.responsable)}">${getInicialesResponsable(r.responsable)}</td>
+      <td style="padding: 8px 4px; font-weight:600;">${escapeHtml(r.sala || '-')}</td>
+      <td style="padding: 8px 4px; text-align: center; font-weight:700; letter-spacing:1px; white-space: nowrap;" title="${escapeHtml(getNombreResponsable(r.responsable))}">${escapeHtml(getInicialesResponsable(r.responsable))}</td>
       <td style="padding: 8px 4px; text-align: center; white-space: nowrap;">
         <button type="button" class="btn btn-secondary" style="padding: 4px 6px; font-size: 0.75rem;" onclick="openEditMesonModal(${idx})" title="Editar">✏️ Edit</button>
         <button type="button" class="btn btn-danger" style="padding: 4px 6px; font-size: 0.75rem; margin-left: 2px;" onclick="confirmDeleteMeson(${idx})" title="Eliminar">🗑️ Elim</button>
@@ -4166,10 +4472,12 @@ async function submitEditMeson(e) {
 }
 
 async function confirmDeleteMeson(idx) {
+  if (_deletingRowLock) return;
   const rec = recentMesonesCache[idx];
   if (!rec) return;
   if (!confirm(`¿Está seguro de eliminar el registro de mesón de "${rec.sala}" del día ${rec.fecha}?`)) return;
 
+  _deletingRowLock = true;
   try {
     const res = await apiPost({
       action: 'deleteMeson',
@@ -4190,10 +4498,12 @@ async function confirmDeleteMeson(idx) {
         loadRecentMesones();
       }
     } else {
-      showToast('❌ ' + (res.error || 'Error al eliminar registro'), 'error');
+      showToast('❌ ' + (res && res.error ? res.error : 'Error al eliminar registro'), 'error');
     }
   } catch (err) {
     showToast('❌ Error de conexión al eliminar', 'error');
+  } finally {
+    _deletingRowLock = false;
   }
 }
 
@@ -4242,26 +4552,61 @@ async function loadRecentRefriTemp() {
 function renderRecentRefriTempTable(records) {
   const tbody = document.getElementById('tbody-recent-refri-temp');
   if (!tbody) return;
-  if (!records || records.length === 0) {
+  const filtEl = document.getElementById('filter-recent-refri-temp');
+  const eqFilter = filtEl ? filtEl.value : '';
+  const filtered = (records || []).filter(function(r) {
+    return !eqFilter || r.equipo === eqFilter;
+  });
+  if (!filtered || filtered.length === 0) {
     tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 16px; color: #94a3b8;">No hay registros recientes.</td></tr>';
     return;
   }
-  tbody.innerHTML = records.map((r, idx) => {
-    const turnoBadge = r.turno === 'Mañana' ? '☀️ AM' : '🌙 PM';
+  tbody.innerHTML = filtered.map((r) => {
+    const origIdx = (records || []).indexOf(r);
+    const turnoBadge = r.turno === 'Mañana' ? '☀️ Mañana' : '🌙 Noche';
+    const rawT = String(r.temperatura !== undefined && r.temperatura !== null ? r.temperatura : '').trim().toUpperCase();
+    const isSpec = (rawT === 'APAGADO' || rawT === 'DESCONGELACIÓN' || rawT === 'DESCONGELACION');
+    let tempHtml = '';
+    if (isSpec) {
+      tempHtml = '<span class="refri-state-badge refri-state-off">' + escapeHtml(rawT === 'APAGADO' ? '⏸️ APAGADO' : '❄️ DESCONG.') + '</span>';
+    } else {
+      const rObj = (state.refrigeradores || []).find(function(x) { return x.equipo === r.equipo; });
+      const tNum = parseFloat(r.temperatura);
+      const hasRange = rObj && ((typeof hasRefriRange === 'function') ? hasRefriRange(rObj) : (rObj.tempMin !== null && rObj.tempMin !== undefined && rObj.tempMin !== '' && rObj.tempMax !== null && rObj.tempMax !== undefined && rObj.tempMax !== ''));
+      const oor = hasRange && !isNaN(tNum) && (tNum < parseFloat(rObj.tempMin) || tNum > parseFloat(rObj.tempMax));
+      if (oor) {
+        tempHtml = '<span style="color:#dc2626; font-weight:700; background:#fee2e2; padding:2px 6px; border-radius:4px;">⚠️ ' + escapeHtml(r.temperatura) + ' °C</span>';
+      } else if (!hasRange) {
+        tempHtml = '<span style="font-weight:700; color:var(--text);">' + escapeHtml(r.temperatura) + ' °C</span>';
+      } else {
+        tempHtml = '<span style="font-weight:700; color:#16a34a;">' + escapeHtml(r.temperatura) + ' °C</span>';
+      }
+    }
     return `
       <tr style="border-bottom: 1px solid #f1f5f9;">
         <td style="padding: 8px 4px; white-space: nowrap;"><strong>${formatDDMMYYYY(r.fecha)}</strong> <span style="font-size:0.75rem; color:#64748b;">(${turnoBadge})</span></td>
-        <td style="padding: 8px 4px; font-weight:600;">${r.equipo || '-'}</td>
-        <td style="padding: 8px 4px; text-align: center; font-weight:700; color:#16a34a; white-space: nowrap;">${r.temperatura} °C</td>
-        <td style="padding: 8px 4px; text-align: center; font-weight:700; letter-spacing:1px; white-space: nowrap;" title="${getNombreResponsable(r.responsable)}">${getInicialesResponsable(r.responsable)}</td>
-        <td style="padding: 8px 4px; font-size: 0.82rem;">${[r.accion_correctiva, r.observaciones].filter(Boolean).join(' - ') || '-'}</td>
+        <td style="padding: 8px 4px; font-weight:600;">${escapeHtml(r.equipo || '-')}</td>
+        <td style="padding: 8px 4px; text-align: center; white-space: nowrap;">${tempHtml}</td>
+        <td style="padding: 8px 4px; text-align: center; font-weight:700; letter-spacing:1px; white-space: nowrap;" title="${escapeHtml(getNombreResponsable(r.responsable))}">${escapeHtml(getInicialesResponsable(r.responsable))}</td>
+        <td style="padding: 8px 4px; font-size: 0.82rem;">${escapeHtml([r.accion_correctiva, r.observaciones].filter(Boolean).join(' - ') || '-')}</td>
         <td style="padding: 8px 4px; text-align: center; white-space: nowrap;">
-          <button type="button" class="btn btn-secondary" style="padding: 4px 6px; font-size: 0.75rem;" onclick="openEditRefriTempModal(${idx})" title="Editar">✏️ Edit</button>
-          <button type="button" class="btn btn-danger" style="padding: 4px 6px; font-size: 0.75rem; margin-left: 2px;" onclick="confirmDeleteRefriTemp(${idx})" title="Eliminar">🗑️ Elim</button>
+          <button type="button" class="btn btn-secondary" style="padding: 4px 6px; font-size: 0.75rem;" onclick="openEditRefriTempModal(${origIdx})" title="Editar">✏️ Edit</button>
+          <button type="button" class="btn btn-danger" style="padding: 4px 6px; font-size: 0.75rem; margin-left: 2px;" onclick="confirmDeleteRefriTemp(${origIdx})" title="Eliminar">🗑️ Elim</button>
         </td>
       </tr>
     `;
   }).join('');
+}
+
+function toggleEditRefriApagado() {
+  const chk = document.getElementById('edit-refri-chk-apagado');
+  const selEst = document.getElementById('edit-refri-estado-turno');
+  const tGrp = document.getElementById('edit-refri-temp-group');
+  const tInp = document.getElementById('edit-refri-temp-val');
+  const isOn = chk ? chk.checked : false;
+  if (selEst) selEst.style.display = isOn ? '' : 'none';
+  if (tGrp) tGrp.style.display = isOn ? 'none' : '';
+  if (tInp) tInp.required = !isOn;
 }
 
 function openEditRefriTempModal(idx) {
@@ -4272,20 +4617,29 @@ function openEditRefriTempModal(idx) {
   document.getElementById('edit-refri-old-mes').value = rec.mes || '';
   document.getElementById('edit-refri-old-anio').value = rec.anio || '';
   document.getElementById('edit-refri-fecha').value = parseFechaToInput(rec.fecha);
-  document.getElementById('edit-refri-turno').value = rec.turno === 'Tarde' ? 'Tarde' : 'Mañana';
-  document.getElementById('edit-refri-temp-val').value = rec.temperatura;
+  document.getElementById('edit-refri-turno').value = rec.turno === 'Mañana' ? 'Mañana' : 'Noche';
+
+  const rawT = String(rec.temperatura !== undefined && rec.temperatura !== null ? rec.temperatura : '').trim().toUpperCase();
+  const isSpec = (rawT === 'APAGADO' || rawT === 'DESCONGELACIÓN' || rawT === 'DESCONGELACION');
+  const chk = document.getElementById('edit-refri-chk-apagado');
+  const selEst = document.getElementById('edit-refri-estado-turno');
+  if (chk) chk.checked = isSpec;
+  if (selEst) selEst.value = rawT.indexOf('DESCONG') !== -1 ? 'DESCONGELACIÓN' : 'APAGADO';
+  toggleEditRefriApagado();
+  document.getElementById('edit-refri-temp-val').value = isSpec ? '' : rec.temperatura;
+
   document.getElementById('edit-refri-resp').value = getInicialesResponsable(rec.responsable);
   document.getElementById('edit-refri-obs').value = rec.observaciones || '';
 
   const selectEq = document.getElementById('edit-refri-equipo');
   if (selectEq && Array.isArray(state.refrigeradores)) {
-    selectEq.innerHTML = state.refrigeradores.map(e => `<option value="${e.equipo || e}" ${(e.equipo || e) === rec.equipo ? 'selected' : ''}>${e.equipo || e}</option>`).join('');
+    selectEq.innerHTML = state.refrigeradores.map(e => `<option value="${escapeHtml(e.equipo || e)}" ${(e.equipo || e) === rec.equipo ? 'selected' : ''}>${escapeHtml(e.equipo || e)}</option>`).join('');
   }
 
   const selectAcc = document.getElementById('edit-refri-accion');
   if (selectAcc && Array.isArray(state.acciones)) {
     selectAcc.innerHTML = '<option value="">Ninguna / Opcional</option>' +
-      state.acciones.map(a => `<option value="${a}" ${a === rec.accion_correctiva ? 'selected' : ''}>${a}</option>`).join('');
+      state.acciones.map(a => `<option value="${escapeHtml(a)}" ${a === rec.accion_correctiva ? 'selected' : ''}>${escapeHtml(a)}</option>`).join('');
   }
 
   document.querySelectorAll('.modal-card').forEach(m => m.style.display = 'none');
@@ -4303,13 +4657,16 @@ async function submitEditRefriTemp(e) {
   const fechaReg = document.getElementById('edit-refri-fecha-reg').value;
   const fechaVal = document.getElementById('edit-refri-fecha').value;
   const turnoVal = document.getElementById('edit-refri-turno').value;
-  if (fechaVal === today() && (turnoVal === 'Tarde' || turnoVal === 'PM') && getServerNow().getHours() < 12) {
-    showToast('⚠️ No es posible registrar el turno PM antes de las 12:00 hrs del día de hoy.', 'error');
+  if (fechaVal === today() && (turnoVal === 'Noche' || turnoVal === 'Tarde' || turnoVal === 'PM') && getServerNow().getHours() < 12) {
+    showToast('⚠️ No es posible registrar el turno Noche (PM) antes de las 12:00 hrs del día de hoy.', 'error');
     return;
   }
   const equipoVal = document.getElementById('edit-refri-equipo').value;
-  const tempVal = document.getElementById('edit-refri-temp-val').value;
-  const accVal = document.getElementById('edit-refri-accion').value;
+  const chk = document.getElementById('edit-refri-chk-apagado');
+  const isSpec = chk ? chk.checked : false;
+  const estadoTurno = isSpec ? (document.getElementById('edit-refri-estado-turno').value || 'APAGADO') : '';
+  const tempVal = isSpec ? estadoTurno : document.getElementById('edit-refri-temp-val').value;
+  const accVal = isSpec ? '' : document.getElementById('edit-refri-accion').value;
   const respVal = document.getElementById('edit-refri-resp').value.trim().toUpperCase();
   if (!(await ensureResponsableRegistered(respVal))) return;
   const obsVal = document.getElementById('edit-refri-obs').value;
@@ -4323,6 +4680,7 @@ async function submitEditRefriTemp(e) {
       fecha: fechaVal,
       turno: turnoVal,
       equipo: equipoVal,
+      estado_turno: estadoTurno,
       temperatura: tempVal,
       accion_correctiva: accVal,
       responsable: respVal,
@@ -4350,10 +4708,12 @@ async function submitEditRefriTemp(e) {
 }
 
 async function confirmDeleteRefriTemp(idx) {
+  if (_deletingRowLock) return;
   const rec = recentRefriTempCache[idx];
   if (!rec) return;
   if (!confirm(`¿Está seguro de eliminar el registro de temp. de "${rec.equipo}" del día ${rec.fecha}?`)) return;
 
+  _deletingRowLock = true;
   try {
     const res = await apiPost({
       action: 'deleteRefriTemp',
@@ -4374,10 +4734,12 @@ async function confirmDeleteRefriTemp(idx) {
         loadRecentRefriTemp();
       }
     } else {
-      showToast('❌ ' + (res.error || 'Error al eliminar registro'), 'error');
+      showToast('❌ ' + (res && res.error ? res.error : 'Error al eliminar registro'), 'error');
     }
   } catch (err) {
     showToast('❌ Error de conexión al eliminar', 'error');
+  } finally {
+    _deletingRowLock = false;
   }
 }
 
@@ -4433,10 +4795,10 @@ function renderRecentLimpRefriTable(records) {
   tbody.innerHTML = records.map((r, idx) => `
     <tr style="border-bottom: 1px solid #f1f5f9;">
       <td style="padding: 8px 4px; white-space: nowrap;"><strong>${formatDDMMYYYY(r.fecha)}</strong></td>
-      <td style="padding: 8px 4px;"><span class="chip" style="font-size:0.75rem;">${r.tipo_mantencion}</span></td>
-      <td style="padding: 8px 4px; font-weight:600;">${r.equipo || '-'}</td>
-      <td style="padding: 8px 4px; text-align: center; font-weight:700; letter-spacing:1px; white-space: nowrap;" title="${getNombreResponsable(r.responsable)}">${getInicialesResponsable(r.responsable)}</td>
-      <td style="padding: 8px 4px; font-size: 0.82rem;">${r.observaciones || '-'}</td>
+      <td style="padding: 8px 4px;"><span class="chip" style="font-size:0.75rem;">${escapeHtml(r.tipo_mantencion)}</span></td>
+      <td style="padding: 8px 4px; font-weight:600;">${escapeHtml(r.equipo || '-')}</td>
+      <td style="padding: 8px 4px; text-align: center; font-weight:700; letter-spacing:1px; white-space: nowrap;" title="${escapeHtml(getNombreResponsable(r.responsable))}">${escapeHtml(getInicialesResponsable(r.responsable))}</td>
+      <td style="padding: 8px 4px; font-size: 0.82rem;">${escapeHtml(r.observaciones || '-')}</td>
       <td style="padding: 8px 4px; text-align: center; white-space: nowrap;">
         <button type="button" class="btn btn-secondary" style="padding: 4px 6px; font-size: 0.75rem;" onclick="openEditLimpRefriModal(${idx})" title="Editar">✏️ Edit</button>
         <button type="button" class="btn btn-danger" style="padding: 4px 6px; font-size: 0.75rem; margin-left: 2px;" onclick="confirmDeleteLimpRefri(${idx})" title="Eliminar">🗑️ Elim</button>
@@ -4516,10 +4878,12 @@ async function submitEditLimpRefri(e) {
 }
 
 async function confirmDeleteLimpRefri(idx) {
+  if (_deletingRowLock) return;
   const rec = recentLimpRefriCache[idx];
   if (!rec) return;
   if (!confirm(`¿Está seguro de eliminar la limpieza de "${rec.equipo}" del día ${rec.fecha}?`)) return;
 
+  _deletingRowLock = true;
   try {
     const res = await apiPost({
       action: 'deleteLimpRefri',
@@ -4540,10 +4904,12 @@ async function confirmDeleteLimpRefri(idx) {
         loadRecentLimpRefri();
       }
     } else {
-      showToast('❌ ' + (res.error || 'Error al eliminar registro'), 'error');
+      showToast('❌ ' + (res && res.error ? res.error : 'Error al eliminar registro'), 'error');
     }
   } catch (err) {
     showToast('❌ Error de conexión al eliminar', 'error');
+  } finally {
+    _deletingRowLock = false;
   }
 }
 
@@ -4607,8 +4973,8 @@ function renderRecentConductividadTable(records) {
       <tr style="border-bottom: 1px solid #f1f5f9;">
         <td style="padding: 8px 4px; white-space: nowrap;"><strong>${formatDDMMYYYY(r.fecha)}</strong> <span style="font-size:0.75rem; color:#64748b;">(${turnoBadge})</span></td>
         <td style="padding: 8px 4px; text-align: center; white-space: nowrap;">${badge}</td>
-        <td style="padding: 8px 4px; text-align: center; font-weight:700; letter-spacing:1px; white-space: nowrap;" title="${getNombreResponsable(r.responsable)}">${getInicialesResponsable(r.responsable)}</td>
-        <td style="padding: 8px 4px; font-size: 0.82rem;">${r.observaciones || '-'}</td>
+        <td style="padding: 8px 4px; text-align: center; font-weight:700; letter-spacing:1px; white-space: nowrap;" title="${escapeHtml(getNombreResponsable(r.responsable))}">${escapeHtml(getInicialesResponsable(r.responsable))}</td>
+        <td style="padding: 8px 4px; font-size: 0.82rem;">${escapeHtml(r.observaciones || '-')}</td>
         <td style="padding: 8px 4px; text-align: center; white-space: nowrap;">
           <button type="button" class="btn btn-secondary" style="padding: 4px 6px; font-size: 0.75rem;" onclick="openEditConductividadModal(${idx})" title="Editar">✏️ Edit</button>
           <button type="button" class="btn btn-danger" style="padding: 4px 6px; font-size: 0.75rem; margin-left: 2px;" onclick="confirmDeleteConductividad(${idx})" title="Eliminar">🗑️ Elim</button>
@@ -4689,10 +5055,12 @@ async function submitEditConductividad(e) {
 }
 
 async function confirmDeleteConductividad(idx) {
+  if (_deletingRowLock) return;
   const rec = recentConductividadCache[idx];
   if (!rec) return;
   if (!confirm(`¿Está seguro de eliminar el registro de conductividad del día ${rec.fecha}?`)) return;
 
+  _deletingRowLock = true;
   try {
     const res = await apiPost({
       action: 'deleteConductividad',
@@ -4713,10 +5081,12 @@ async function confirmDeleteConductividad(idx) {
         loadRecentConductividad();
       }
     } else {
-      showToast('❌ ' + (res.error || 'Error al eliminar registro'), 'error');
+      showToast('❌ ' + (res && res.error ? res.error : 'Error al eliminar registro'), 'error');
     }
   } catch (err) {
     showToast('❌ Error de conexión al eliminar', 'error');
+  } finally {
+    _deletingRowLock = false;
   }
 }
 
@@ -4772,11 +5142,11 @@ function renderRecentCobasTable(records) {
   tbody.innerHTML = records.map((r, idx) => `
     <tr style="border-bottom: 1px solid #f1f5f9;">
       <td style="padding: 8px 4px; white-space: nowrap;"><strong>${formatDDMMYYYY(r.fecha)}</strong></td>
-      <td style="padding: 8px 4px; font-weight:600;">${r.equipo || '-'}</td>
-      <td style="padding: 8px 4px; text-align: center; font-weight:700; letter-spacing:1px; white-space: nowrap;" title="${getNombreResponsable(r.responsable)}">${getInicialesResponsable(r.responsable)}</td>
-      <td style="padding: 8px 4px;"><span class="chip" style="font-size:0.75rem;">${r.frecuencia || '-'}</span></td>
-      <td style="padding: 8px 4px; font-size: 0.82rem;">${r.actividad || '-'}</td>
-      <td style="padding: 8px 4px; font-size: 0.82rem;">${r.observaciones || '-'}</td>
+      <td style="padding: 8px 4px; font-weight:600;">${escapeHtml(r.equipo || '-')}</td>
+      <td style="padding: 8px 4px; text-align: center; font-weight:700; letter-spacing:1px; white-space: nowrap;" title="${escapeHtml(getNombreResponsable(r.responsable))}">${escapeHtml(getInicialesResponsable(r.responsable))}</td>
+      <td style="padding: 8px 4px;"><span class="chip" style="font-size:0.75rem;">${escapeHtml(r.frecuencia || '-')}</span></td>
+      <td style="padding: 8px 4px; font-size: 0.82rem;">${escapeHtml(r.actividad || '-')}</td>
+      <td style="padding: 8px 4px; font-size: 0.82rem;">${escapeHtml(r.observaciones || '-')}</td>
       <td style="padding: 8px 4px; text-align: center; white-space: nowrap;">
         <button type="button" class="btn btn-secondary" style="padding: 4px 6px; font-size: 0.75rem;" onclick="openEditCobasModal(${idx})" title="Editar">✏️ Edit</button>
         <button type="button" class="btn btn-danger" style="padding: 4px 6px; font-size: 0.75rem; margin-left: 2px;" onclick="confirmDeleteCobas(${idx})" title="Eliminar">🗑️ Elim</button>
@@ -4855,10 +5225,12 @@ async function submitEditCobas(e) {
 }
 
 async function confirmDeleteCobas(idx) {
+  if (_deletingRowLock) return;
   const rec = recentCobasCache[idx];
   if (!rec) return;
   if (!confirm(`¿Está seguro de eliminar el registro de mantención Cobas de "${rec.equipo}" del día ${rec.fecha}?`)) return;
 
+  _deletingRowLock = true;
   try {
     const res = await apiPost({
       action: 'deleteCobas',
@@ -4879,10 +5251,12 @@ async function confirmDeleteCobas(idx) {
         loadRecentCobas();
       }
     } else {
-      showToast('❌ ' + (res.error || 'Error al eliminar registro'), 'error');
+      showToast('❌ ' + (res && res.error ? res.error : 'Error al eliminar registro'), 'error');
     }
   } catch (err) {
     showToast('❌ Error de conexión al eliminar', 'error');
+  } finally {
+    _deletingRowLock = false;
   }
 }
 
@@ -5100,7 +5474,7 @@ function renderDiagnosticoAsistente(diag) {
       <div class="asistente-subitem" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:6px 8px; border-bottom:1px solid rgba(255,255,255,0.05); gap:8px;">
         <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer; margin:0; flex:1; min-width:180px;">
           <input type="checkbox" class="asistente-check-subitem" data-module="centrifugas" data-entity="${encodeURIComponent(cent)}" checked onchange="actualizarTotalAsistente()" style="width:16px; height:16px; cursor:pointer;" />
-          <span>⚙️ ${cent} <span style="font-size:11px; font-weight:normal; color:var(--text-dim);">(${count} días)</span></span>
+          <span>⚙️ ${escapeHtml((typeof formatCentrifugaConUbicacion === 'function') ? formatCentrifugaConUbicacion(cent) : cent)} <span style="font-size:11px; font-weight:normal; color:var(--text-dim);">(${count} días)</span></span>
         </label>
         <div style="display:flex; align-items:center; gap:6px;">
           <label style="font-size:11px; color:var(--text-dim); margin:0;">Sigla:</label>
@@ -5213,7 +5587,7 @@ function renderDiagnosticoAsistente(diag) {
         </div>
         <div class="form-group" style="margin-bottom:0; background:rgba(255,255,255,0.03); padding:8px; border-radius:6px;">
           <label class="form-label" style="font-size:11px;">Conductividad Nominal (µS/cm)</label>
-          <input type="number" id="asistente-conduct-val" class="form-control form-control-sm" value="0.80" step="0.01" style="height:30px; font-size:12px;" />
+          <input type="number" id="asistente-conduct-val" class="form-control form-control-sm" value="0.42" step="0.01" style="height:30px; font-size:12px;" />
         </div>
       </div>
     `;
@@ -5277,6 +5651,70 @@ function renderDiagnosticoAsistente(diag) {
     `;
   }
 
+  // 8. Hematología y Coagulación
+  if (diag.faltantes.hematologia && diag.faltantes.hematologia.length > 0) {
+    const hemaMap = {};
+    diag.faltantes.hematologia.forEach(it => {
+      hemaMap[it.equipo] = (hemaMap[it.equipo] || 0) + 1;
+    });
+    const itemsHemaHtml = Object.entries(hemaMap).map(([eq, count]) => `
+      <div class="asistente-subitem" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:6px 8px; border-bottom:1px solid rgba(255,255,255,0.05); gap:8px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer; margin:0; flex:1; min-width:180px;">
+          <input type="checkbox" class="asistente-check-subitem" data-module="hematologia" data-entity="${encodeURIComponent(eq)}" checked onchange="actualizarTotalAsistente()" style="width:16px; height:16px; cursor:pointer;" />
+          <span>🩸 ${escapeHtml(eq)} <span style="font-size:11px; font-weight:normal; color:var(--text-dim);">(${count} días)</span></span>
+        </label>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <label style="font-size:11px; color:var(--text-dim); margin:0;">Sigla:</label>
+          <input type="text" class="asistente-sigla-subitem form-control" value="${defaultResp}" placeholder="Ej: GRC" maxlength="4" style="width:65px; height:28px; text-transform:uppercase; font-weight:700; text-align:center; font-size:11px; padding:2px 4px;" list="list-personal-initials" />
+        </div>
+      </div>
+    `).join('');
+    html += `
+      <div class="asistente-module-card card card-sm" style="margin-bottom:12px; border:1px solid rgba(255,255,255,0.08);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid rgba(255,255,255,0.08);">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-weight:700; font-size:14px;">🩸 Hematología y Coagulación</span>
+            <span class="badge-pill" style="font-size:11px; background:rgba(0,102,255,0.15); color:var(--primary-color); padding:2px 8px; border-radius:10px;">${diag.faltantes.hematologia.length} días</span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleGrupoAsistente('hematologia')" style="padding:2px 8px; font-size:11px; height:24px;">Seleccionar / Deseleccionar</button>
+        </div>
+        <div>${itemsHemaHtml}</div>
+      </div>
+    `;
+  }
+
+  // 9. Técnicas Especiales y Fertilidad
+  if (diag.faltantes.tecEspeciales && diag.faltantes.tecEspeciales.length > 0) {
+    const tecMap = {};
+    diag.faltantes.tecEspeciales.forEach(it => {
+      tecMap[it.equipo] = (tecMap[it.equipo] || 0) + 1;
+    });
+    const itemsTecHtml = Object.entries(tecMap).map(([eq, count]) => `
+      <div class="asistente-subitem" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:6px 8px; border-bottom:1px solid rgba(255,255,255,0.05); gap:8px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer; margin:0; flex:1; min-width:180px;">
+          <input type="checkbox" class="asistente-check-subitem" data-module="tecEspeciales" data-entity="${encodeURIComponent(eq)}" checked onchange="actualizarTotalAsistente()" style="width:16px; height:16px; cursor:pointer;" />
+          <span>🧬 ${escapeHtml(eq)} <span style="font-size:11px; font-weight:normal; color:var(--text-dim);">(${count} días)</span></span>
+        </label>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <label style="font-size:11px; color:var(--text-dim); margin:0;">Sigla:</label>
+          <input type="text" class="asistente-sigla-subitem form-control" value="${defaultResp}" placeholder="Ej: GRC" maxlength="4" style="width:65px; height:28px; text-transform:uppercase; font-weight:700; text-align:center; font-size:11px; padding:2px 4px;" list="list-personal-initials" />
+        </div>
+      </div>
+    `).join('');
+    html += `
+      <div class="asistente-module-card card card-sm" style="margin-bottom:12px; border:1px solid rgba(255,255,255,0.08);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid rgba(255,255,255,0.08);">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-weight:700; font-size:14px;">🧬 Técnicas Especiales y Fertilidad</span>
+            <span class="badge-pill" style="font-size:11px; background:rgba(0,102,255,0.15); color:var(--primary-color); padding:2px 8px; border-radius:10px;">${diag.faltantes.tecEspeciales.length} días</span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleGrupoAsistente('tecEspeciales')" style="padding:2px 8px; font-size:11px; height:24px;">Seleccionar / Deseleccionar</button>
+        </div>
+        <div>${itemsTecHtml}</div>
+      </div>
+    `;
+  }
+
   container.innerHTML = html;
   actualizarTotalAsistente();
 }
@@ -5316,6 +5754,12 @@ function actualizarTotalAsistente() {
   }
   if (diag.faltantes.elimMuestras && checkedEntities.elimMuestras && checkedEntities.elimMuestras.has('elimMuestras')) {
     count += diag.faltantes.elimMuestras.length;
+  }
+  if (diag.faltantes.hematologia && checkedEntities.hematologia) {
+    count += diag.faltantes.hematologia.filter(it => checkedEntities.hematologia.has(it.equipo)).length;
+  }
+  if (diag.faltantes.tecEspeciales && checkedEntities.tecEspeciales) {
+    count += diag.faltantes.tecEspeciales.filter(it => checkedEntities.tecEspeciales.has(it.equipo)).length;
   }
 
   const btnTxt = document.getElementById('btn-asistente-exec-text');
@@ -5434,7 +5878,8 @@ async function ejecutarRegularizacionMasiva() {
   }
 
   if (diag.faltantes.conductividad && checkedEntities.conductividad && checkedEntities.conductividad.has('conductividad')) {
-    const condInput = parseFloat(document.getElementById('asistente-conduct-val').value) || 0.80;
+    const condRaw = parseFloat(document.getElementById('asistente-conduct-val').value);
+    const condInput = (!isNaN(condRaw)) ? condRaw : 0.42;
     payload.conductividad = diag.faltantes.conductividad.map(it => ({
       ...it,
       conductividad: condInput,
@@ -5456,6 +5901,24 @@ async function ejecutarRegularizacionMasiva() {
       ...it,
       responsable: entitySiglas.elimMuestras['elimMuestras'] || globalResp
     }));
+  }
+
+  if (diag.faltantes.hematologia && checkedEntities.hematologia) {
+    payload.hematologia = diag.faltantes.hematologia
+      .filter(it => checkedEntities.hematologia.has(it.equipo))
+      .map(it => ({
+        ...it,
+        responsable: entitySiglas.hematologia[it.equipo] || globalResp
+      }));
+  }
+
+  if (diag.faltantes.tecEspeciales && checkedEntities.tecEspeciales) {
+    payload.tecEspeciales = diag.faltantes.tecEspeciales
+      .filter(it => checkedEntities.tecEspeciales.has(it.equipo))
+      .map(it => ({
+        ...it,
+        responsable: entitySiglas.tecEspeciales[it.equipo] || globalResp
+      }));
   }
 
   const spin = document.getElementById('spinner-asistente-exec');
@@ -5499,6 +5962,8 @@ async function ejecutarRegularizacionMasiva() {
         if (res.stats.refriTemp) statsHtml += `<div style="font-size:12px; color:var(--text-dim); margin-bottom:3px;">• 🧊 Refrigeradores: <strong>${res.stats.refriTemp}</strong></div>`;
         if (res.stats.conductividad) statsHtml += `<div style="font-size:12px; color:var(--text-dim); margin-bottom:3px;">• 💧 Conductividad: <strong>${res.stats.conductividad}</strong></div>`;
         if (res.stats.cobas) statsHtml += `<div style="font-size:12px; color:var(--text-dim); margin-bottom:3px;">• 🔬 Cobas: <strong>${res.stats.cobas}</strong> tareas</div>`;
+        if (res.stats.hematologia) statsHtml += `<div style="font-size:12px; color:var(--text-dim); margin-bottom:3px;">• 🩸 Hematología: <strong>${res.stats.hematologia}</strong> registros</div>`;
+        if (res.stats.tecEspeciales) statsHtml += `<div style="font-size:12px; color:var(--text-dim); margin-bottom:3px;">• 🧬 Téc. Especiales: <strong>${res.stats.tecEspeciales}</strong> registros</div>`;
         if (res.stats.elimMuestras) statsHtml += `<div style="font-size:12px; color:var(--text-dim); margin-bottom:3px;">• 🗑️ Eliminación Muestras: <strong>${res.stats.elimMuestras}</strong></div>`;
         statsEl.innerHTML = statsHtml;
       }
@@ -5523,4 +5988,1304 @@ function finalizarAsistente() {
     if (anioEl) anioEl.value = state.dashAnio;
   }
   navigateTo('dashboard');
+}
+
+// ── Módulos: Hematología & Técnicas Especiales ───────────────────
+const MANT_AREA_CFG = {
+  'hematologia': {
+    prefix: 'hema',
+    tbodyId: 'tbody-recent-hematologia',
+    refreshBtnId: 'btn-refresh-recent-hematologia',
+    filterId: 'filter-recent-hema',
+    recentAction: 'getRecentHematologia',
+    dashKey: 'hematologia',
+    obsListId: 'list-hema-obs',
+    label: 'Hematología'
+  },
+  'tec-especiales': {
+    prefix: 'tecesp',
+    tbodyId: 'tbody-recent-tecesp',
+    refreshBtnId: 'btn-refresh-recent-tecesp',
+    filterId: 'filter-recent-tecesp',
+    recentAction: 'getRecentTecEspeciales',
+    dashKey: 'tecEspeciales',
+    obsListId: 'list-tecesp-obs',
+    label: 'Técnicas Especiales'
+  }
+};
+
+const recentMantAreaCache = {
+  'hematologia': [],
+  'tec-especiales': []
+};
+
+function _getMantCfg(area) {
+  return MANT_AREA_CFG[area] || MANT_AREA_CFG['hematologia'];
+}
+
+function initMantencionAreaUI(area) {
+  const cfg = _getMantCfg(area);
+  if (typeof getEquiposByArea !== 'function') return;
+  const items = getEquiposByArea(area);
+  const subgrupos = (typeof getSubgruposByArea === 'function') ? getSubgruposByArea(area) : [];
+
+  const sgBar = document.getElementById(`${cfg.prefix}-subgroup-filters`);
+  if (sgBar) {
+    let pillsHtml = `<button type="button" class="subgroup-pill active" data-sg="" onclick="filterMantSubgrupo('${area}', '')">Todos</button>`;
+    subgrupos.forEach(sg => {
+      pillsHtml += `<button type="button" class="subgroup-pill" data-sg="${escapeHtml(sg)}" onclick="filterMantSubgrupo('${area}', '${escapeHtml(sg).replace(/'/g, "\\'")}')">${escapeHtml(sg)}</button>`;
+    });
+    sgBar.innerHTML = pillsHtml;
+  }
+
+  filterMantSubgrupo(area, '');
+
+  const recentFilter = document.getElementById(cfg.filterId);
+  if (recentFilter) {
+    recentFilter.innerHTML = '<option value="">Todos los equipos</option>' +
+      items.map(eq => `<option value="${escapeHtml(eq.nombre)}">${escapeHtml(eq.nombre)}</option>`).join('');
+  }
+
+  if (area === 'hematologia') {
+    const chipsBox = document.getElementById('hema-microscopios-chips');
+    if (chipsBox) {
+      const micros = items.filter(eq => eq.modoEspecial === 'lote_microscopios');
+      chipsBox.innerHTML = micros.map(eq => {
+        const shortLbl = eq.nombre.replace(/^Microscopio\s+/i, '');
+        return `<button type="button" class="micro-chip" data-eq-id="${escapeHtml(eq.id)}" onclick="toggleMicroscopioChip('${escapeHtml(eq.id)}')"><span>🔬</span><span class="micro-chip-label">${escapeHtml(shortLbl)}</span></button>`;
+      }).join('');
+    }
+  }
+}
+
+function filterMantSubgrupo(area, subgrupo) {
+  const cfg = _getMantCfg(area);
+  const sgBar = document.getElementById(`${cfg.prefix}-subgroup-filters`);
+  if (sgBar) {
+    sgBar.querySelectorAll('.subgroup-pill').forEach(btn => {
+      btn.classList.toggle('active', (btn.dataset.sg || '') === (subgrupo || ''));
+    });
+  }
+
+  const sel = document.getElementById(`${cfg.prefix}-equipo`);
+  if (!sel || typeof getEquiposByArea !== 'function') return;
+  const prevVal = sel.value;
+  const allItems = getEquiposByArea(area);
+  const items = subgrupo ? allItems.filter(eq => eq.subgrupo === subgrupo) : allItems;
+  const sgs = subgrupo ? [subgrupo] : ((typeof getSubgruposByArea === 'function') ? getSubgruposByArea(area) : []);
+
+  let opts = '<option value="">Seleccionar equipo…</option>';
+  sgs.forEach(sg => {
+    const groupEqs = items.filter(eq => eq.subgrupo === sg);
+    if (!groupEqs.length) return;
+    opts += `<optgroup label="${escapeHtml(sg)}">`;
+    groupEqs.forEach(eq => {
+      opts += `<option value="${escapeHtml(eq.id)}">${escapeHtml(eq.nombre)}</option>`;
+    });
+    opts += '</optgroup>';
+  });
+  sel.innerHTML = opts;
+
+  if (prevVal && items.some(eq => eq.id === prevVal)) {
+    sel.value = prevVal;
+  } else if (subgrupo && items.length === 1) {
+    sel.value = items[0].id;
+    onSelectMantEquipo(area);
+  } else {
+    onSelectMantEquipo(area);
+  }
+}
+
+function selectMantEquipoFromQR(area, rawVal) {
+  const cfg = _getMantCfg(area);
+  const sel = document.getElementById(`${cfg.prefix}-equipo`);
+  if (!sel || typeof findEquipoMantencion !== 'function') return false;
+
+  let decoded = String(rawVal || '').trim();
+  try { decoded = decodeURIComponent(decoded).trim(); } catch (e) {}
+  filterMantSubgrupo(area, '');
+
+  const ind = document.getElementById(`${cfg.prefix}-prefill-indicator`);
+  const indName = document.getElementById(`${cfg.prefix}-prefill-name`);
+
+  if (area === 'hematologia' && decoded.toLowerCase() === 'microscopios-todos') {
+    sel.value = 'microscopio-1';
+    onSelectMantEquipo(area);
+    selectAllMicroscopios(true);
+    if (ind && indName) {
+      indName.textContent = 'Microscopios 1 al 8 (Todos)';
+      ind.style.display = 'block';
+    }
+    return true;
+  }
+
+  const eq = findEquipoMantencion(decoded);
+  if (!eq || eq.area !== area) return false;
+  sel.value = eq.id;
+  onSelectMantEquipo(area);
+  if (ind && indName) {
+    indName.textContent = eq.nombre;
+    ind.style.display = 'block';
+  }
+  return true;
+}
+
+function toggleMicroscopioChip(eqId) {
+  const chipsBox = document.getElementById('hema-microscopios-chips');
+  if (!chipsBox) return;
+  const chip = chipsBox.querySelector(`.micro-chip[data-eq-id="${eqId}"]`);
+  if (chip) chip.classList.toggle('selected');
+}
+
+function selectAllMicroscopios(all) {
+  const chipsBox = document.getElementById('hema-microscopios-chips');
+  const selEl = document.getElementById('hema-equipo');
+  if (!chipsBox) return;
+  const currentId = selEl ? selEl.value : '';
+  chipsBox.querySelectorAll('.micro-chip').forEach(ch => {
+    if (all) {
+      ch.classList.add('selected');
+    } else {
+      ch.classList.toggle('selected', ch.dataset.eqId === currentId);
+    }
+  });
+}
+
+window.toggleMantFreqAll = function(btn, containerId, freq) {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  const items = box.querySelectorAll(`.checklist-item[data-freq="${freq}"]`);
+  if (!items.length) return;
+  const allSel = Array.from(items).every(el => el.classList.contains('selected'));
+  items.forEach(el => el.classList.toggle('selected', !allSel));
+  btn.textContent = allSel ? '☑️ Marcar todas' : '⬜ Desmarcar todas';
+};
+
+window.setHaemaPair = function(mode) {
+  const chks = [];
+  for (let c = 1; c <= 4; c++) {
+    const chk = document.getElementById(`haema-chk-${c}`);
+    if (chk) chks.push({ idx: c, el: chk });
+  }
+  chks.forEach(item => {
+    if (mode === '1-2') item.el.checked = (item.idx === 1 || item.idx === 2);
+    else if (mode === '3-4') item.el.checked = (item.idx === 3 || item.idx === 4);
+    else if (mode === 'all') item.el.checked = true;
+    else if (mode === 'none') item.el.checked = false;
+  });
+};
+
+function onSelectMantEquipo(area) {
+  const cfg = _getMantCfg(area);
+  const sel = document.getElementById(`${cfg.prefix}-equipo`);
+  const eqId = sel ? sel.value : '';
+  const eq = (eqId && typeof findEquipoMantencion === 'function') ? findEquipoMantencion(eqId) : null;
+
+  const noteEl = document.getElementById(`${cfg.prefix}-note-box`);
+  const tasksGroup = document.getElementById(`${cfg.prefix}-tasks-group`);
+  const tasksLabel = document.getElementById(`${cfg.prefix}-tasks-label`);
+  const tasksCont = document.getElementById(`${cfg.prefix}-tasks-container`);
+
+  const microLote = document.getElementById('hema-microscopios-lote');
+  const serieGrp = document.getElementById('hema-serie-group');
+  const solGrp = document.getElementById('tecesp-soluciona-group');
+  const haemaCard = document.getElementById('card-haema-matrix');
+
+  if (!eq) {
+    if (noteEl) noteEl.style.display = 'none';
+    if (tasksGroup) tasksGroup.style.display = 'none';
+    if (tasksCont) tasksCont.innerHTML = '';
+    if (area === 'hematologia' && microLote) microLote.style.display = 'none';
+    if (area === 'hematologia' && serieGrp) serieGrp.style.display = 'none';
+    if (area === 'tec-especiales' && solGrp) solGrp.style.display = 'none';
+    return;
+  }
+
+  if (noteEl) {
+    if (eq.notaTecnica) {
+      noteEl.innerHTML = `<div class="note-box-title">📌 Nota de Registro</div>${eq.notaTecnica}`;
+      noteEl.style.display = 'block';
+    } else {
+      noteEl.style.display = 'none';
+    }
+  }
+  if (area === 'hematologia' && microLote) {
+    const isMicro = eq.modoEspecial === 'lote_microscopios';
+    microLote.style.display = isMicro ? 'block' : 'none';
+    if (isMicro) selectAllMicroscopios(false);
+  }
+  if (area === 'hematologia' && serieGrp) {
+    serieGrp.style.display = (eq.campoExtra === 'serie') ? 'block' : 'none';
+  }
+  if (area === 'tec-especiales' && solGrp) {
+    solGrp.style.display = (eq.campoExtra === 'se_soluciona') ? 'block' : 'none';
+  }
+  if (area === 'hematologia' && haemaCard && eq.id === 'haema-t4') {
+    haemaCard.style.display = 'block';
+    renderHaemaT4Matrix();
+  }
+
+  if (!tasksGroup || !tasksCont) return;
+  tasksGroup.style.display = 'block';
+
+  if (eq.modoEspecial === 'canales_haema') {
+    if (tasksLabel) tasksLabel.textContent = 'Canales Controlados y Hora de Ejecución';
+    const now = (typeof getServerNow === 'function') ? getServerNow() : new Date();
+    const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    const canalPauta = (eq.pautas && eq.pautas[0]) ? eq.pautas[0] : { items: [] };
+    const canales = (canalPauta.items && canalPauta.items.length)
+      ? canalPauta.items.map(it => it.nombre)
+      : ['Canal 1', 'Canal 2', 'Canal 3', 'Canal 4'];
+    tasksCont.innerHTML = `
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+        <label class="form-label" for="haema-hora" style="margin:0;">🕐 Hora Control:</label>
+        <input type="time" id="haema-hora" class="form-control" value="${hhmm}" style="width:auto; min-width:130px;" required />
+        <button type="button" class="chip-group-btn" onclick="setHaemaPair('1-2')">⚡ Par 1–2</button>
+        <button type="button" class="chip-group-btn" onclick="setHaemaPair('3-4')">⚡ Par 3–4</button>
+        <button type="button" class="chip-group-btn" onclick="setHaemaPair('all')">✅ Todos</button>
+        <button type="button" class="chip-group-btn" onclick="setHaemaPair('none')">🧹 Limpiar</button>
+      </div>
+      <div class="haema-channels-grid">
+        ${canales.map((cName, idx) => {
+          const num = idx + 1;
+          return `
+            <div class="haema-channel-card">
+              <label style="display:flex; align-items:center; gap:8px; font-weight:700; cursor:pointer; margin-bottom:6px;">
+                <input type="checkbox" id="haema-chk-${num}" checked style="width:18px; height:18px; cursor:pointer;" />
+                <span>${escapeHtml(cName)}</span>
+              </label>
+              <select id="haema-est-${num}" class="form-control" style="padding:6px 8px; font-size:0.85rem;">
+                <option value="OK" selected>✓ OK / Dentro de Rango</option>
+                <option value="Fuera de rango">⚠️ Fuera de Rango</option>
+                <option value="No usado">— No usado</option>
+              </select>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+    return;
+  }
+
+  if (tasksLabel) tasksLabel.textContent = 'Actividades Realizadas';
+  const contId = `${cfg.prefix}-tasks-container`;
+  let html = '';
+  const grupos = eq.pautas || [];
+
+  grupos.forEach((grp) => {
+    const tareas = grp.items || [];
+    const hasExplicitPrecheck = tareas.some(t => t.premarcadoItem === true || t.premarcadoItem === false);
+    const shouldPrecheckGroup = (!hasExplicitPrecheck && (grp.premarcado === true || grp.frecuencia === 'Diaria'));
+
+    const freqEsc = escapeHtml(grp.frecuencia);
+    const displayLabel = escapeHtml(grp.displayFreq || grp.frecuencia);
+    html += `
+      <div class="mant-freq-block" style="margin-bottom:12px; border:1px solid var(--border); border-radius:10px; padding:10px 12px; background:var(--card-bg-alt, rgba(255,255,255,0.03));">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <strong style="font-size:0.9rem;">${displayLabel}${grp.alertaDias ? ' <span style="font-size:11px; color:var(--text-dim); font-weight:normal;">(alerta c/' + grp.alertaDias + 'd)</span>' : ''}</strong>
+          <button type="button" class="btn btn-secondary btn-sm" style="width:auto; padding:3px 9px; font-size:11px;" onclick="toggleMantFreqAll(this, '${contId}', '${freqEsc.replace(/'/g, "\\'")}')">☑️ Marcar / Desmarcar</button>
+        </div>
+        <div class="checklist-grid">
+          ${tareas.map(t => {
+            const checked = hasExplicitPrecheck ? (t.premarcadoItem === true) : shouldPrecheckGroup;
+            return `
+              <div class="checklist-item${checked ? ' selected' : ''}" data-freq="${freqEsc}" data-task-name="${escapeHtml(t.nombre)}" onclick="this.classList.toggle('selected')">
+                <div class="checkbox-box"></div>
+                <div class="checklist-label">${escapeHtml(t.nombre)}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  });
+
+  tasksCont.innerHTML = html;
+}
+
+async function submitMantencionArea(area, e) {
+  if (e) e.preventDefault();
+  const cfg = _getMantCfg(area);
+  const fechaEl = document.getElementById(`${cfg.prefix}-fecha`);
+  if (fechaEl && !validateDateInputNotFuture(fechaEl)) return;
+
+  const selEl = document.getElementById(`${cfg.prefix}-equipo`);
+  const eqId = selEl ? selEl.value : '';
+  const eq = (eqId && typeof findEquipoMantencion === 'function') ? findEquipoMantencion(eqId) : null;
+  if (!eq) {
+    showToast('Seleccione un equipo.', 'error');
+    return;
+  }
+
+  const respEl = document.getElementById(`${cfg.prefix}-resp`);
+  const respVal = respEl ? respEl.value.trim().toUpperCase() : '';
+  if (!respVal) {
+    showToast('Responsable es obligatorio.', 'error');
+    return;
+  }
+  if (!(await ensureResponsableRegistered(respVal))) return;
+
+  let equiposPayload = [eq.nombre];
+  if (area === 'hematologia' && eq.modoEspecial === 'lote_microscopios') {
+    const selectedChips = Array.from(document.querySelectorAll('#hema-microscopios-chips .micro-chip.selected'));
+    if (!selectedChips.length) {
+      showToast('Seleccione al menos un microscopio.', 'error');
+      return;
+    }
+    equiposPayload = selectedChips.map(ch => {
+      const mEq = findEquipoMantencion(ch.dataset.eqId);
+      return mEq ? mEq.nombre : ch.dataset.eqId;
+    });
+  }
+
+  let actividades = [];
+
+  if (eq.modoEspecial === 'canales_haema') {
+    const horaEl = document.getElementById('haema-hora');
+    const hora = horaEl && horaEl.value ? horaEl.value : '08:00';
+    for (let c = 1; c <= 4; c++) {
+      const chk = document.getElementById(`haema-chk-${c}`);
+      const est = document.getElementById(`haema-est-${c}`);
+      if (chk && chk.checked) {
+        const estVal = est ? est.value : 'OK';
+        actividades.push({
+          frecuencia: 'Control Canal',
+          nombre: `Canal ${c}: ${estVal} (${hora})`
+        });
+      }
+    }
+    if (!actividades.length) {
+      showToast('Seleccione al menos un canal de Haema T4.', 'error');
+      return;
+    }
+  } else {
+    const checkedItems = Array.from(document.querySelectorAll(`#${cfg.prefix}-tasks-container .checklist-item.selected`));
+    if (!checkedItems.length) {
+      showToast('Seleccione al menos una actividad.', 'error');
+      return;
+    }
+    actividades = checkedItems.map(el => ({
+      frecuencia: el.dataset.freq || 'Diaria',
+      nombre: el.dataset.taskName || el.textContent.trim()
+    }));
+  }
+
+  const obsEl = document.getElementById(`${cfg.prefix}-obs`);
+  const obsVal = obsEl ? obsEl.value.trim() : '';
+  const serieEl = document.getElementById('hema-serie');
+  const serieVal = (area === 'hematologia' && eq.campoExtra === 'serie' && serieEl) ? serieEl.value.trim() : '';
+  const solEl = document.getElementById('tecesp-soluciona');
+  const solVal = (area === 'tec-especiales' && eq.campoExtra === 'se_soluciona' && solEl) ? solEl.value : '';
+
+  setLoading(`btn-${cfg.prefix}-submit`, `spinner-${cfg.prefix}`, `btn-${cfg.prefix}-text`, true);
+  try {
+    const r = await apiPost({
+      action: 'saveMantencionArea',
+      area: area,
+      fecha: fechaEl ? fechaEl.value : today(),
+      subgrupo: eq.subgrupo,
+      equipo: eq.nombre,
+      equipos: equiposPayload,
+      responsable: respVal,
+      actividades: actividades,
+      observaciones: obsVal,
+      serie: serieVal,
+      se_soluciona: solVal
+    });
+
+    if (r && r.success) {
+      try { localStorage.setItem('last_user_initials', respVal); } catch (ex) {}
+      addDatalistOption(cfg.obsListId, obsVal);
+      showToast('✅ ' + r.message);
+      if (obsEl) obsEl.value = '';
+      if (serieEl) serieEl.value = '';
+      if (solEl) solEl.value = 'No aplica';
+      if (fechaEl) fechaEl.value = today();
+      if (typeof clearRecordsMonthCache === 'function') clearRecordsMonthCache();
+      prefetchDashboard();
+      if (r.recentRecords && Array.isArray(r.recentRecords)) {
+        recentMantAreaCache[area] = r.recentRecords;
+        renderRecentMantAreaTable(area, recentMantAreaCache[area]);
+      } else {
+        loadRecentMantArea(area);
+      }
+      if (area === 'hematologia' && eq.id === 'haema-t4') {
+        renderHaemaT4Matrix();
+      }
+      onSelectMantEquipo(area);
+    } else {
+      showToast('❌ ' + (r && r.error ? r.error : 'Error al guardar'), 'error');
+    }
+  } catch (err) {
+    showToast('❌ Error al guardar: ' + (err.message || 'Error de conexión'), 'error');
+  } finally {
+    setLoading(`btn-${cfg.prefix}-submit`, `spinner-${cfg.prefix}`, `btn-${cfg.prefix}-text`, false);
+  }
+}
+
+async function renderHaemaT4Matrix(forceFresh) {
+  const card = document.getElementById('card-haema-matrix');
+  const box = document.getElementById('haema-matrix-content');
+  if (!card || !box) return;
+
+  const now = (typeof getServerNow === 'function') ? getServerNow() : new Date();
+  const mes = state.dashMes || (now.getMonth() + 1);
+  const anio = state.dashAnio || now.getFullYear();
+
+  try {
+    if (forceFresh && typeof clearRecordsMonthCache === 'function') {
+      clearRecordsMonthCache(mes, anio);
+    }
+    const reg = await getRegistrosForMonth(mes, anio);
+    const list = ((reg && reg.hematologia) ? reg.hematologia : []).filter(r => r.equipo === 'Canal Controlado Haema T4');
+
+    const selHema = document.getElementById('hema-equipo');
+    const isHaemaSelected = selHema && selHema.value === 'haema-t4';
+    if (!list.length && !isHaemaSelected) {
+      card.style.display = 'none';
+      return;
+    }
+    card.style.display = 'block';
+
+    if (!list.length) {
+      box.innerHTML = '<div style="padding:12px; text-align:center; color:var(--text-dim); font-size:0.85rem;">Sin controles de canales registrados este mes.</div>';
+      return;
+    }
+
+    const byDateHora = {};
+    list.forEach(r => {
+      const act = String(r.actividad || '');
+      const mTime = act.match(/\((\d{1,2}:\d{2})\)/);
+      const hora = mTime ? mTime[1] : '--:--';
+      const key = `${r.fecha}|${hora}`;
+      if (!byDateHora[key]) {
+        byDateHora[key] = { fecha: r.fecha, dia: parseInt(r.dia, 10) || 0, hora: hora, ch: {}, resp: r.responsable };
+      }
+      const mCh = act.match(/Canal\s*([1-4]):\s*([^()]+)/i);
+      if (mCh) {
+        byDateHora[key].ch[mCh[1]] = mCh[2].trim();
+      }
+    });
+
+    const rows = Object.values(byDateHora).sort((a, b) => {
+      if (b.dia !== a.dia) return b.dia - a.dia;
+      return b.hora > a.hora ? 1 : (b.hora < a.hora ? -1 : 0);
+    });
+    const renderCell = (val) => {
+      if (!val) return '<span style="color:var(--text-dim);">—</span>';
+      if (val.toUpperCase() === 'OK') return '<span class="chip-ok" style="padding:2px 6px; border-radius:6px; font-size:0.75rem;">✓ OK</span>';
+      if (val.indexOf('Fuera') !== -1) return '<span class="chip-missing" style="padding:2px 6px; border-radius:6px; font-size:0.75rem;">⚠️ F/R</span>';
+      return `<span class="chip-na" style="padding:2px 6px; border-radius:6px; font-size:0.75rem;">${escapeHtml(val)}</span>`;
+    };
+
+    box.innerHTML = `
+      <table class="haema-matrix-table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Canal 1</th>
+            <th>Canal 2</th>
+            <th>Canal 3</th>
+            <th>Canal 4</th>
+            <th>Resp</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(rw => `
+            <tr>
+              <td><strong>${escapeHtml(formatDDMMYYYY(rw.fecha))}</strong></td>
+              <td>${escapeHtml(rw.hora)}</td>
+              <td>${renderCell(rw.ch['1'])}</td>
+              <td>${renderCell(rw.ch['2'])}</td>
+              <td>${renderCell(rw.ch['3'])}</td>
+              <td>${renderCell(rw.ch['4'])}</td>
+              <td><strong>${escapeHtml(getInicialesResponsable(rw.resp))}</strong></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  } catch (err) {
+    box.innerHTML = '<div style="padding:10px; color:var(--text-dim);">No se pudo cargar la matriz.</div>';
+  }
+}
+
+async function loadRecentMantArea(area) {
+  const cfg = _getMantCfg(area);
+  const lockKey = 'mant_' + area;
+  if (inFlightRecent[lockKey]) return inFlightRecent[lockKey];
+  const tbody = document.getElementById(cfg.tbodyId);
+  if (!tbody) return;
+  const cacheArr = recentMantAreaCache[area] || [];
+  if (!cacheArr.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 16px; color: #94a3b8;">🔄 Cargando registros recientes...</td></tr>';
+  }
+  setRecentRefreshBtnLoading(cfg.refreshBtnId, true);
+
+  inFlightRecent[lockKey] = (async () => {
+    try {
+      const r = await apiGet({ action: cfg.recentAction, limit: 25 });
+      if (r && r.success && Array.isArray(r.records)) {
+        recentMantAreaCache[area] = r.records;
+        renderRecentMantAreaTable(area, r.records);
+      } else {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 16px; color: #ef4444;">Error cargando registros</td></tr>';
+      }
+    } catch (e) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 16px; color: #ef4444;">Error de conexión</td></tr>';
+    } finally {
+      delete inFlightRecent[lockKey];
+      setRecentRefreshBtnLoading(cfg.refreshBtnId, false);
+    }
+  })();
+  return inFlightRecent[lockKey];
+}
+
+function renderRecentMantAreaTable(area, records) {
+  const cfg = _getMantCfg(area);
+  const list = records || recentMantAreaCache[area] || [];
+  const tbody = document.getElementById(cfg.tbodyId);
+  if (!tbody) return;
+  const filterEl = document.getElementById(cfg.filterId);
+  const filterVal = filterEl ? filterEl.value : '';
+
+  const indexed = list.map((r, idx) => ({ r, idx })).filter(item => !filterVal || item.r.equipo === filterVal);
+  if (!indexed.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 16px; color: #94a3b8;">No hay registros recientes.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = indexed.map(({ r, idx }) => `
+    <tr style="border-bottom: 1px solid #f1f5f9;">
+      <td style="padding: 8px 4px; white-space: nowrap;"><strong>${escapeHtml(formatDDMMYYYY(r.fecha))}</strong></td>
+      <td style="padding: 8px 4px; font-weight:600;">${escapeHtml(r.equipo || '-')}</td>
+      <td style="padding: 8px 4px; text-align: center; font-weight:700; letter-spacing:1px; white-space: nowrap;" title="${escapeHtml(getNombreResponsable(r.responsable))}">${escapeHtml(getInicialesResponsable(r.responsable))}</td>
+      <td style="padding: 8px 4px;"><span class="chip" style="font-size:0.75rem;">${escapeHtml(r.frecuencia || '-')}</span></td>
+      <td style="padding: 8px 4px; font-size: 0.82rem;">${escapeHtml(r.actividad || '-')}</td>
+      <td style="padding: 8px 4px; font-size: 0.82rem;">${escapeHtml(r.observaciones || '-')}</td>
+      <td style="padding: 8px 4px; text-align: center; white-space: nowrap;">
+        <button type="button" class="btn btn-secondary" style="padding: 4px 6px; font-size: 0.75rem;" onclick="openEditMantAreaModal('${area}', ${idx})" title="Editar">✏️ Edit</button>
+        <button type="button" class="btn btn-danger" style="padding: 4px 6px; font-size: 0.75rem; margin-left: 2px;" onclick="confirmDeleteMantArea('${area}', ${idx})" title="Eliminar">🗑️ Elim</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function openEditMantAreaModal(area, idx) {
+  const rec = (recentMantAreaCache[area] || [])[idx];
+  if (!rec) return;
+  const cfg = _getMantCfg(area);
+
+  document.getElementById('edit-mant-area-key').value = area;
+  document.getElementById('edit-mant-area-rowindex').value = rec.rowIndex;
+  document.getElementById('edit-mant-area-fecha-reg').value = rec.fecha_registro || '';
+  document.getElementById('edit-mant-area-old-mes').value = rec.mes || '';
+  document.getElementById('edit-mant-area-old-anio').value = rec.anio || '';
+  document.getElementById('edit-mant-area-fecha').value = parseFechaToInput(rec.fecha);
+
+  const eqSel = document.getElementById('edit-mant-area-equipo');
+  if (eqSel && typeof getEquiposByArea === 'function') {
+    const eqs = getEquiposByArea(area);
+    eqSel.innerHTML = eqs.map(eq => `<option value="${escapeHtml(eq.nombre)}">${escapeHtml(eq.nombre)}</option>`).join('');
+    if (!eqs.some(eq => eq.nombre === rec.equipo) && rec.equipo) {
+      eqSel.innerHTML += `<option value="${escapeHtml(rec.equipo)}">${escapeHtml(rec.equipo)}</option>`;
+    }
+    eqSel.value = rec.equipo || '';
+  }
+
+  document.getElementById('edit-mant-area-frecuencia').value = rec.frecuencia || 'Diaria';
+  document.getElementById('edit-mant-area-resp').value = getInicialesResponsable(rec.responsable);
+  document.getElementById('edit-mant-area-actividad').value = rec.actividad || '';
+  document.getElementById('edit-mant-area-obs').value = rec.observaciones || '';
+
+  const titleEl = document.getElementById('modal-edit-mant-area-title');
+  if (titleEl) titleEl.textContent = `✏️ Editar Mantención — ${cfg.label}`;
+
+  document.querySelectorAll('.modal-card').forEach(m => m.style.display = 'none');
+  const modal = document.getElementById('modal-edit-mant-area');
+  if (modal) modal.style.display = 'block';
+  const overlay = document.getElementById('modal-overlay');
+  if (overlay) overlay.classList.add('active');
+}
+
+async function submitEditMantArea(e) {
+  e.preventDefault();
+  const fechaInput = document.getElementById('edit-mant-area-fecha');
+  if (!validateDateInputNotFuture(fechaInput)) return;
+
+  const area = document.getElementById('edit-mant-area-key').value || 'hematologia';
+  const respVal = document.getElementById('edit-mant-area-resp').value.trim().toUpperCase();
+  if (!(await ensureResponsableRegistered(respVal))) return;
+
+  setLoading('btn-edit-mant-area-submit', 'spinner-edit-mant-area', 'btn-edit-mant-area-text', true);
+  try {
+    const res = await apiPost({
+      action: 'updateMantencionArea',
+      area: area,
+      rowIndex: parseInt(document.getElementById('edit-mant-area-rowindex').value, 10),
+      fecha_registro: document.getElementById('edit-mant-area-fecha-reg').value,
+      fecha: fechaInput.value,
+      equipo: document.getElementById('edit-mant-area-equipo').value,
+      frecuencia: document.getElementById('edit-mant-area-frecuencia').value,
+      actividad: document.getElementById('edit-mant-area-actividad').value,
+      responsable: respVal,
+      observaciones: document.getElementById('edit-mant-area-obs').value
+    });
+
+    if (res && res.success) {
+      showToast('✅ ' + res.message);
+      closeModal({ target: document.getElementById('modal-overlay') });
+      if (typeof clearRecordsMonthCache === 'function') clearRecordsMonthCache();
+      if (typeof prefetchDashboard === 'function') prefetchDashboard();
+      if (res.recentRecords && Array.isArray(res.recentRecords)) {
+        recentMantAreaCache[area] = res.recentRecords;
+        renderRecentMantAreaTable(area, res.recentRecords);
+      } else {
+        loadRecentMantArea(area);
+      }
+      if (area === 'hematologia') renderHaemaT4Matrix();
+    } else {
+      showToast('❌ ' + (res && res.error ? res.error : 'Error al actualizar'), 'error');
+    }
+  } catch (err) {
+    showToast('❌ Error de conexión al actualizar', 'error');
+  } finally {
+    setLoading('btn-edit-mant-area-submit', 'spinner-edit-mant-area', 'btn-edit-mant-area-text', false);
+  }
+}
+
+async function confirmDeleteMantArea(area, idx) {
+  if (_deletingRowLock) return;
+  const rec = (recentMantAreaCache[area] || [])[idx];
+  if (!rec) return;
+  if (!confirm(`¿Está seguro de eliminar el registro de "${rec.equipo}" (${rec.actividad}) del día ${rec.fecha}?`)) return;
+
+  _deletingRowLock = true;
+  try {
+    const res = await apiPost({
+      action: 'deleteMantencionArea',
+      area: area,
+      rowIndex: rec.rowIndex,
+      fecha_registro: rec.fecha_registro,
+      mes: rec.mes,
+      anio: rec.anio
+    });
+
+    if (res && res.success) {
+      showToast('✅ ' + res.message);
+      if (typeof clearRecordsMonthCache === 'function') clearRecordsMonthCache();
+      if (typeof prefetchDashboard === 'function') prefetchDashboard();
+      if (res.recentRecords && Array.isArray(res.recentRecords)) {
+        recentMantAreaCache[area] = res.recentRecords;
+        renderRecentMantAreaTable(area, res.recentRecords);
+      } else {
+        loadRecentMantArea(area);
+      }
+      if (area === 'hematologia') renderHaemaT4Matrix();
+    } else {
+      showToast('❌ ' + (res && res.error ? res.error : 'Error al eliminar'), 'error');
+    }
+  } catch (err) {
+    showToast('❌ Error de conexión al eliminar', 'error');
+  } finally {
+    _deletingRowLock = false;
+  }
+}
+
+function indexMantRecordsByEquipoAndDay(records) {
+  const byEq = {};
+  (records || []).forEach(r => {
+    const eq = r.equipo || '';
+    const d = parseInt(r.dia, 10);
+    if (!eq || !d) return;
+    if (!byEq[eq]) byEq[eq] = {};
+    if (!byEq[eq][d]) byEq[eq][d] = [];
+    byEq[eq][d].push(r);
+  });
+  return byEq;
+}
+
+function renderMantAreaDailyCard(areaKey, title, records, targetDay, targetDateObj, isHabit) {
+  if (typeof getEquiposByArea !== 'function') return '';
+  const items = getEquiposByArea(areaKey);
+  const subgrupos = getSubgruposByArea(areaKey);
+  const byEq = indexMantRecordsByEquipoAndDay(records);
+
+  let html = `<div class="card card-sm" style="margin-bottom:12px;"><div class="status-section-title">${title}</div>`;
+  subgrupos.forEach(sg => {
+    const eqs = items.filter(e => e.subgrupo === sg);
+    html += `<details class="dash-subgroup-details" open><summary style="font-size:12px; font-weight:700; color:var(--text-dim); margin:6px 0; cursor:pointer;">${escapeHtml(sg)} (${eqs.length})</summary><div class="status-grid">`;
+    eqs.forEach(eq => {
+      const dayRecs = (byEq[eq.nombre] && byEq[eq.nombre][targetDay]) ? byEq[eq.nombre][targetDay] : [];
+      if (eq.regimen === 'sin_alerta') {
+        const doneCnt = dayRecs.length;
+        html += `<div class="status-item ${doneCnt ? 'done' : 'opt'}" style="${doneCnt ? '' : 'opacity:0.7;'}" title="Registro por uso / demanda (sin alerta)">` +
+                `<span class="status-dot ${doneCnt ? 'green' : 'gray'}" style="${doneCnt ? '' : 'background:#64748b;'}"></span>` +
+                `<span class="status-item-label">${escapeHtml(eq.nombre)}${doneCnt ? ' (' + doneCnt + ')' : ' (s/uso)'}</span></div>`;
+        return;
+      }
+      const done = dayRecs.length > 0;
+      const exigible = (typeof esDiaExigibleEquipo === 'function') ? esDiaExigibleEquipo(eq, targetDateObj, isHabit) : isHabit;
+      if (done) {
+        html += `<div class="status-item done"><span class="status-dot green"></span><span class="status-item-label">${escapeHtml(eq.nombre)}</span></div>`;
+      } else if (!exigible) {
+        html += `<div class="status-item opt" style="opacity:0.55;" title="No exigido hoy"><span class="status-dot gray" style="background:#64748b;"></span><span class="status-item-label">${escapeHtml(eq.nombre)} (N/A)</span></div>`;
+      } else {
+        html += `<div class="status-item miss"><span class="status-dot red"></span><span class="status-item-label">${escapeHtml(eq.nombre)}</span></div>`;
+      }
+    });
+    html += '</div></details>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function renderMantAreaMonthlyCard(areaKey, title, records, dh, diasNoHabilesSet, isReviewed) {
+  if (typeof getEquiposByArea !== 'function') return '';
+  const items = getEquiposByArea(areaKey);
+  const subgrupos = getSubgruposByArea(areaKey);
+  const byEq = indexMantRecordsByEquipoAndDay(records);
+  const revTag = isReviewed
+    ? ' <span class="badge-pill" style="font-size:11px; background:rgba(22,163,74,0.18); color:#22c55e; padding:2px 8px; border-radius:10px; margin-left:8px;">✓ Revisado</span>'
+    : ' <span class="badge-pill" style="font-size:11px; background:rgba(148,163,184,0.15); color:var(--text-dim); padding:2px 8px; border-radius:10px; margin-left:8px;">Pendiente rev.</span>';
+
+  let html = `<div class="card card-sm" style="margin-bottom:12px;"><div class="status-section-title">${title}${revTag}</div>`;
+  subgrupos.forEach(sg => {
+    const eqs = items.filter(e => e.subgrupo === sg);
+    html += `<details class="dash-subgroup-details" open><summary style="font-size:12px; font-weight:700; color:var(--text-dim); margin:8px 0 4px; cursor:pointer;">${escapeHtml(sg)}</summary>`;
+    eqs.forEach(eq => {
+      const eqMap = byEq[eq.nombre] || {};
+      let miss = 0;
+      let chips = '';
+      for (let d = 1; d <= dh; d++) {
+        const dayRecs = eqMap[d] || [];
+        if (eq.regimen === 'sin_alerta') {
+          if (dayRecs.length > 0) {
+            chips += `<span class="day-chip chip-ok" title="Día ${d}: ${dayRecs.length} registro(s)">${d}</span>`;
+          } else {
+            chips += `<span class="day-chip chip-na" title="Día ${d}: Registro opcional">${d}</span>`;
+          }
+          continue;
+        }
+        const perRec = dayRecs.find(r => r.frecuencia === 'Semanal' || r.frecuencia === 'Quincenal' || r.frecuencia === 'Mensual');
+        const hasDaily = dayRecs.length > 0;
+        const esHabil = !isNonWorkingDay(d, state.dashMes, state.dashAnio, diasNoHabilesSet);
+        const dt = new Date(state.dashAnio, state.dashMes - 1, d);
+        const exigible = (typeof esDiaExigibleEquipo === 'function') ? esDiaExigibleEquipo(eq, dt, esHabil) : esHabil;
+
+        if (perRec) {
+          const letter = perRec.frecuencia === 'Quincenal' ? 'Q' : (perRec.frecuencia === 'Mensual' ? 'M' : 'S');
+          chips += `<span class="day-chip chip-ok chip-semanal" title="Día ${d}: ${perRec.frecuencia}">${d}<span class="chip-badge-s">${letter}</span></span>`;
+        } else if (hasDaily) {
+          chips += `<span class="day-chip chip-ok" title="Día ${d}: Registrado">${d}</span>`;
+        } else if (!exigible) {
+          chips += `<span class="day-chip chip-na" title="Día ${d}: No exigido">${d}</span>`;
+        } else {
+          miss++;
+          chips += `<span class="day-chip chip-missing" title="Día ${d}: Faltante">${d}</span>`;
+        }
+      }
+      const regHint = eq.regimen === '24_7'
+        ? '<span style="font-weight:normal; font-size:11px; color:var(--text-dim);"> (24/7)</span>'
+        : (eq.regimen === 'mar_mie_habil'
+          ? '<span style="font-weight:normal; font-size:11px; color:var(--text-dim);"> (Mar/Mié hábiles)</span>'
+          : (eq.regimen === 'sin_alerta' ? '<span style="font-weight:normal; font-size:11px; color:var(--text-dim);"> (Sin alerta)</span>' : ''));
+      html += `<div style="font-size:12px;font-weight:600;margin:8px 0 4px;">${escapeHtml(eq.nombre)}${regHint} ${eq.regimen === 'sin_alerta' ? '' : (miss ? '(' + miss + ' faltantes)' : '✓')}</div><div class="missing-grid">${chips}</div>`;
+    });
+    html += '</details>';
+  });
+  html += '</div>';
+  return html;
+}
+
+// ── Refrigeradores y Congeladores — Hoja de Vida, Inventario y Fallos ──
+let _refriCurrentBitacora = [];
+
+function _normRefriText(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+function getFilteredRefriList() {
+  const all = Array.isArray(state.refrigeradores) ? state.refrigeradores : [];
+  const f = state.refriVidaFilter || 'activos';
+  const inp = document.getElementById('refri-vida-search-input');
+  const rawQ = inp ? inp.value : '';
+  const tokens = _normRefriText(rawQ).split(/[\s\-–—,.:/]+/).filter(Boolean);
+
+  return all.filter(function(r) {
+    const estado = r.estado || 'Operativo';
+    const isBaja = (estado === 'Dado de baja');
+    if (f === 'baja') {
+      if (!isBaja) return false;
+    } else {
+      if (isBaja) return false;
+      if (f === 'refrigeradores' && String(r.tipo || '').toLowerCase().indexOf('congel') !== -1) return false;
+      if (f === 'congeladores' && String(r.tipo || '').toLowerCase().indexOf('congel') === -1) return false;
+      if (f === 'manual' && !((typeof esRefriExigibleManual === 'function') ? esRefriExigibleManual(r) : (String(r.exigeManual || '').toUpperCase() === 'SI'))) return false;
+      if (f === 'alerta' && estado === 'Operativo') return false;
+    }
+    if (!tokens.length) return true;
+    const blob = _normRefriText([r.equipo, r.tipo, r.marca, r.modelo, r.serie, r.inventario, r.puerta, r.ubicacion, r.receptor, r.estado, r.comentario].join(' '));
+    return tokens.every(function(tok) { return blob.indexOf(tok) !== -1; });
+  });
+}
+
+function renderRefriFleetView() {
+  const all = Array.isArray(state.refrigeradores) ? state.refrigeradores : [];
+  const activos = all.filter(function(r) { return (r.estado || 'Operativo') !== 'Dado de baja'; });
+  const operativos = activos.filter(function(r) { return (r.estado || 'Operativo') === 'Operativo'; });
+  const conFalla = activos.filter(function(r) { return (r.estado || 'Operativo') !== 'Operativo'; });
+  const manuales = activos.filter(function(r) {
+    return (typeof esRefriExigibleManual === 'function') ? esRefriExigibleManual(r) : (String(r.exigeManual || '').toUpperCase() === 'SI');
+  });
+
+  const kpiBox = document.getElementById('refri-vida-kpis');
+  if (kpiBox) {
+    kpiBox.innerHTML =
+      '<div class="refri-kpi-card"><span class="refri-kpi-val">' + activos.length + '</span><span class="refri-kpi-lbl">🧊 Equipos activos</span></div>' +
+      '<div class="refri-kpi-card"><span class="refri-kpi-val" style="color:var(--success);">' + operativos.length + '</span><span class="refri-kpi-lbl">✅ Operativos</span></div>' +
+      '<div class="refri-kpi-card"><span class="refri-kpi-val" style="color:' + (conFalla.length ? '#d97706' : 'var(--text)') + ';">' + conFalla.length + '</span><span class="refri-kpi-lbl">⚠️ Obs. / Apagado / Falla</span></div>' +
+      '<div class="refri-kpi-card"><span class="refri-kpi-val" style="color:var(--primary);">' + manuales.length + '</span><span class="refri-kpi-lbl">📝 Temp. manual 24/7</span></div>';
+  }
+
+  // Sync active filter pill
+  document.querySelectorAll('#refri-vida-filters .subgroup-pill').forEach(function(btn) {
+    btn.classList.toggle('active', btn.dataset.filter === (state.refriVidaFilter || 'activos'));
+  });
+
+  const grid = document.getElementById('refri-fleet-grid');
+  if (!grid) return;
+  const filtered = getFilteredRefriList();
+  if (!filtered.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:16px; color:var(--text-dim); font-size:13px;">Sin equipos que coincidan con el filtro actual.</div>';
+    return;
+  }
+
+  const selCode = (document.getElementById('refri-vida-select') ? document.getElementById('refri-vida-select').value : '') || state.selectedRefri;
+  grid.innerHTML = filtered.map(function(r) {
+    const isCong = String(r.tipo || '').toLowerCase().indexOf('congel') !== -1;
+    const icon = isCong ? '🧊' : '❄️';
+    const estado = r.estado || 'Operativo';
+    const badgeCls = (typeof getRefriEstadoBadgeClass === 'function') ? getRefriEstadoBadgeClass(estado) : 'refri-state-ok';
+    const isManual = (typeof esRefriExigibleManual === 'function') ? esRefriExigibleManual(r) : (String(r.exigeManual || '').toUpperCase() === 'SI');
+    const isSel = (selCode === r.equipo);
+    const shortEst = estado === 'Apagado / Descongelación' ? 'Apagado' : (estado === 'Descompuesto / Sin uso' ? 'Sin uso' : estado);
+    return (
+      '<button type="button" class="refri-fleet-card' + (isSel ? ' selected' : '') + '" onclick="selectRefriVida(\'' + escapeHtml(r.equipo).replace(/'/g, '&#039;') + '\')">' +
+        '<div class="refri-fleet-card-head">' +
+          '<span class="refri-fleet-code">' + icon + ' ' + escapeHtml(r.equipo) + '</span>' +
+          '<span class="refri-state-badge ' + badgeCls + '" style="font-size:10px; padding:1px 6px;">' + escapeHtml(shortEst) + '</span>' +
+        '</div>' +
+        '<div class="refri-fleet-ubi">' + escapeHtml(r.ubicacion || '-') + (r.puerta && r.puerta !== 'No aplica' ? ' · ' + escapeHtml(r.puerta) : '') + '</div>' +
+        '<div class="refri-fleet-foot">' +
+          '<span>' + escapeHtml((typeof formatRefriRange === 'function') ? formatRefriRange(r, true) : (r.tempMin + ' a ' + r.tempMax + '°C')) + '</span>' +
+          '<span>' + (isManual ? '📝 Manual' : ('📡 ' + escapeHtml(r.receptor || '-'))) + '</span>' +
+        '</div>' +
+      '</button>'
+    );
+  }).join('');
+}
+
+function setRefriVidaFilter(filterKey) {
+  state.refriVidaFilter = filterKey || 'activos';
+  renderRefriFleetView();
+}
+
+function showRefriVidaDropdown() {
+  const dd = document.getElementById('refri-vida-search-dropdown');
+  if (!dd) return;
+  dd.style.display = 'block';
+  renderRefriVidaDropdown(getFilteredRefriList());
+  if (window._rfOnClickOutside) {
+    document.removeEventListener('click', window._rfOnClickOutside);
+  }
+  window._rfOnClickOutside = function(ev) {
+    const inp = document.getElementById('refri-vida-search-input');
+    const clr = document.getElementById('btn-clear-refri-search');
+    if (dd && !dd.contains(ev.target) && ev.target !== inp && ev.target !== clr) {
+      hideRefriVidaDropdown();
+    }
+  };
+  setTimeout(function() {
+    if (window._rfOnClickOutside) document.addEventListener('click', window._rfOnClickOutside);
+  }, 10);
+}
+
+function hideRefriVidaDropdown() {
+  const dd = document.getElementById('refri-vida-search-dropdown');
+  if (dd) dd.style.display = 'none';
+  if (window._rfOnClickOutside) {
+    document.removeEventListener('click', window._rfOnClickOutside);
+    window._rfOnClickOutside = null;
+  }
+}
+
+function renderRefriVidaDropdown(items) {
+  const dd = document.getElementById('refri-vida-search-dropdown');
+  if (!dd) return;
+  if (!items || !items.length) {
+    dd.innerHTML = '<div style="padding:12px; color:var(--text-dim); font-size:13px; text-align:center;">Sin resultados.</div>';
+    return;
+  }
+  dd.innerHTML = items.map(function(r) {
+    return (
+      '<div class="custom-dropdown-item" data-eq="' + escapeHtml(r.equipo) + '" onclick="selectRefriVida(this.dataset.eq)">' +
+        '<span style="font-weight:600; font-size:13.5px; color:var(--text);">' + escapeHtml(r.equipo) + ' — ' + escapeHtml(r.marca || '') + ' ' + escapeHtml(r.modelo || '') + '</span>' +
+        '<span style="font-size:11px; color:var(--text-dim);">📍 ' + escapeHtml(r.ubicacion || '-') + ' · Puerta: ' + escapeHtml(r.puerta || '-') + ' · S/N: ' + escapeHtml(r.serie || '-') + '</span>' +
+      '</div>'
+    );
+  }).join('');
+}
+
+function filterRefriVidaSearch() {
+  const inp = document.getElementById('refri-vida-search-input');
+  const clr = document.getElementById('btn-clear-refri-search');
+  if (clr) clr.style.display = (inp && inp.value.trim()) ? 'flex' : 'none';
+  const filtered = getFilteredRefriList();
+  renderRefriFleetView();
+  const dd = document.getElementById('refri-vida-search-dropdown');
+  if (dd && dd.style.display !== 'none') {
+    renderRefriVidaDropdown(filtered);
+  }
+}
+
+function clearRefriVidaSearch(e) {
+  if (e && typeof e.preventDefault === 'function') e.preventDefault();
+  if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+  const inp = document.getElementById('refri-vida-search-input');
+  if (inp) inp.value = '';
+  const clr = document.getElementById('btn-clear-refri-search');
+  if (clr) clr.style.display = 'none';
+  hideRefriVidaDropdown();
+  renderRefriFleetView();
+}
+
+function selectRefriVida(code, skipScroll) {
+  const r = (state.refrigeradores || []).find(function(x) { return x.equipo === code; });
+  if (!r) return;
+  state.selectedRefri = r.equipo;
+  const hidden = document.getElementById('refri-vida-select');
+  if (hidden) hidden.value = r.equipo;
+  hideRefriVidaDropdown();
+  renderRefriFleetView();
+
+  const cont = document.getElementById('refri-details-container');
+  if (cont) cont.style.display = '';
+  const view = document.getElementById('refri-view-panel');
+  const form = document.getElementById('form-refri-master');
+  if (view) view.style.display = '';
+  if (form) form.style.display = 'none';
+  const btnEdit = document.getElementById('btn-edit-refri-master');
+  if (btnEdit) btnEdit.textContent = '✏️ Modificar Parámetros';
+  const btnTemp = document.getElementById('btn-refri-go-temp');
+  if (btnTemp) btnTemp.style.display = (r.estado === 'Dado de baja') ? 'none' : '';
+  const fTitle = document.getElementById('refri-ficha-title');
+  if (fTitle) fTitle.textContent = '📋 Ficha Técnica — ' + r.equipo;
+
+  const bitCard = document.getElementById('refri-bitacora-form-card');
+  if (bitCard) bitCard.style.display = '';
+  const histCard = document.getElementById('refri-bitacora-history-card');
+  if (histCard) histCard.style.display = '';
+
+  const estado = r.estado || 'Operativo';
+  const badgeCls = (typeof getRefriEstadoBadgeClass === 'function') ? getRefriEstadoBadgeClass(estado) : 'refri-state-ok';
+  const isManual = (typeof esRefriExigibleManual === 'function') ? esRefriExigibleManual(r) : (String(r.exigeManual || '').toUpperCase() === 'SI');
+  const badgesEl = document.getElementById('refri-ficha-badges');
+  if (badgesEl) {
+    badgesEl.innerHTML =
+      '<span class="refri-state-badge ' + badgeCls + '">' + escapeHtml(estado) + '</span>' +
+      (isManual
+        ? '<span class="refri-state-badge refri-state-manual">📝 Exige Temperatura Manual 24/7</span>'
+        : '<span class="refri-state-badge refri-state-off">📡 Monitoreo: ' + escapeHtml(r.receptor || 'Sin alerta manual') + '</span>');
+  }
+
+  const setTxt = function(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = (val !== undefined && val !== null && String(val).trim() !== '') ? String(val) : '—';
+  };
+  setTxt('lbl-rf-equipo', r.equipo);
+  const hasR = (typeof hasRefriRange === 'function') ? hasRefriRange(r) : (r.tempMin !== null && r.tempMin !== undefined && r.tempMin !== '' && r.tempMax !== null && r.tempMax !== undefined && r.tempMax !== '');
+  setTxt('lbl-rf-tipo-rango', hasR ? (r.tipo + ' (' + r.tempMin + ' a ' + r.tempMax + ' °C)') : (r.tipo + ' — Sin rango definido'));
+  setTxt('lbl-rf-marca', r.marca);
+  setTxt('lbl-rf-modelo', r.modelo);
+  setTxt('lbl-rf-serie', r.serie);
+  setTxt('lbl-rf-inv', r.inventario);
+  setTxt('lbl-rf-puerta', r.puerta);
+  setTxt('lbl-rf-ubicacion', r.ubicacion);
+  setTxt('lbl-rf-receptor', r.receptor);
+  setTxt('lbl-rf-exige', String(r.exigeManual || 'NO').toUpperCase() === 'SI' ? 'SI (Alerta diaria 20:00)' : 'NO');
+  setTxt('lbl-rf-comentario', r.comentario);
+
+  // Fill edit form
+  document.getElementById('edit-rf-is-new').value = '0';
+  const eqInp = document.getElementById('edit-rf-equipo');
+  if (eqInp) { eqInp.value = r.equipo; eqInp.readOnly = true; }
+  document.getElementById('edit-rf-tipo').value = r.tipo || 'Refrigerador';
+  document.getElementById('edit-rf-tmin').value = (r.tempMin !== null && r.tempMin !== undefined && r.tempMin !== '') ? r.tempMin : '';
+  document.getElementById('edit-rf-tmax').value = (r.tempMax !== null && r.tempMax !== undefined && r.tempMax !== '') ? r.tempMax : '';
+  document.getElementById('edit-rf-marca').value = r.marca || '';
+  document.getElementById('edit-rf-modelo').value = r.modelo || '';
+  document.getElementById('edit-rf-serie').value = r.serie || '';
+  document.getElementById('edit-rf-inv').value = r.inventario || 'Sin número';
+  document.getElementById('edit-rf-puerta').value = r.puerta || '';
+  document.getElementById('edit-rf-ubicacion').value = r.ubicacion || '';
+  document.getElementById('edit-rf-receptor').value = (r.receptor === 'TBC' || r.receptor === 'URG' || r.receptor === 'Manual') ? r.receptor : 'Manual';
+  document.getElementById('edit-rf-exige').value = String(r.exigeManual || 'NO').toUpperCase() === 'SI' ? 'SI' : 'NO';
+  document.getElementById('edit-rf-estado').value = estado;
+  document.getElementById('edit-rf-comentario').value = r.comentario || '';
+  document.getElementById('edit-rf-password').value = '';
+
+  const bitFecha = document.getElementById('rf-bit-fecha');
+  if (bitFecha) bitFecha.value = today();
+
+  loadRefriBitacora(r.equipo);
+  if (!skipScroll && cont && typeof cont.scrollIntoView === 'function') {
+    cont.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function openNewRefriMasterForm() {
+  const cont = document.getElementById('refri-details-container');
+  if (cont) cont.style.display = '';
+  const view = document.getElementById('refri-view-panel');
+  const form = document.getElementById('form-refri-master');
+  if (view) view.style.display = 'none';
+  if (form) form.style.display = '';
+  document.getElementById('refri-bitacora-form-card').style.display = 'none';
+  document.getElementById('refri-bitacora-history-card').style.display = 'none';
+  document.getElementById('btn-refri-go-temp').style.display = 'none';
+  document.getElementById('btn-edit-refri-master').textContent = '✕ Cerrar';
+  document.getElementById('refri-ficha-title').textContent = '➕ Agregar Nuevo Refrigerador / Congelador';
+  document.getElementById('edit-rf-is-new').value = '1';
+  const eqInp = document.getElementById('edit-rf-equipo');
+  if (eqInp) { eqInp.value = ''; eqInp.readOnly = false; }
+  document.getElementById('edit-rf-tipo').value = 'Refrigerador';
+  onRefriTipoPresetChange();
+  document.getElementById('edit-rf-marca').value = '';
+  document.getElementById('edit-rf-modelo').value = '';
+  document.getElementById('edit-rf-serie').value = '';
+  document.getElementById('edit-rf-inv').value = 'Sin número';
+  document.getElementById('edit-rf-puerta').value = '';
+  document.getElementById('edit-rf-ubicacion').value = '';
+  document.getElementById('edit-rf-receptor').value = 'TBC';
+  document.getElementById('edit-rf-exige').value = 'NO';
+  document.getElementById('edit-rf-estado').value = 'Operativo';
+  document.getElementById('edit-rf-comentario').value = '';
+  document.getElementById('edit-rf-resp').value = '';
+  document.getElementById('edit-rf-password').value = '';
+  if (cont && typeof cont.scrollIntoView === 'function') cont.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function toggleEditRefriMaster() {
+  const isNew = document.getElementById('edit-rf-is-new').value === '1';
+  const view = document.getElementById('refri-view-panel');
+  const form = document.getElementById('form-refri-master');
+  const btn = document.getElementById('btn-edit-refri-master');
+  if (isNew) {
+    document.getElementById('refri-details-container').style.display = 'none';
+    document.getElementById('edit-rf-is-new').value = '0';
+    return;
+  }
+  const editing = form.style.display === '';
+  if (editing) {
+    form.style.display = 'none';
+    view.style.display = '';
+    if (btn) btn.textContent = '✏️ Modificar Parámetros';
+  } else {
+    view.style.display = 'none';
+    form.style.display = '';
+    document.getElementById('edit-rf-password').value = '';
+    if (btn) btn.textContent = '👁️ Ver Ficha';
+  }
+}
+
+function onRefriTipoPresetChange() {
+  const tipo = document.getElementById('edit-rf-tipo').value;
+  const tMin = document.getElementById('edit-rf-tmin');
+  const tMax = document.getElementById('edit-rf-tmax');
+  if (!tMin || !tMax) return;
+  if (tipo === 'Congelador (-70°C)') { tMin.value = -80; tMax.value = -50; }
+  else if (tipo === 'Congelador (-40°C)') { tMin.value = -45; tMax.value = -30; }
+  else if (tipo === 'Congelador (-20°C)') { tMin.value = -30; tMax.value = -15; }
+  else if (tipo === 'Congelador (sin rango)') { tMin.value = ''; tMax.value = ''; }
+  else { tMin.value = 2; tMax.value = 8; }
+}
+
+async function saveRefriMasterForm(e) {
+  e.preventDefault();
+  const respVal = document.getElementById('edit-rf-resp').value.trim().toUpperCase();
+  if (!respVal) { showToast('Ingrese las iniciales del responsable.', 'error'); return; }
+  if (!(await ensureResponsableRegistered(respVal))) return;
+
+  const payload = {
+    action: 'saveOrUpdateRefriMaestro',
+    equipo: document.getElementById('edit-rf-equipo').value.trim(),
+    tipo: document.getElementById('edit-rf-tipo').value,
+    tempMin: document.getElementById('edit-rf-tmin').value,
+    tempMax: document.getElementById('edit-rf-tmax').value,
+    marca: document.getElementById('edit-rf-marca').value.trim(),
+    modelo: document.getElementById('edit-rf-modelo').value.trim(),
+    serie: document.getElementById('edit-rf-serie').value.trim(),
+    inventario: document.getElementById('edit-rf-inv').value.trim() || 'Sin número',
+    puerta: document.getElementById('edit-rf-puerta').value.trim(),
+    ubicacion: document.getElementById('edit-rf-ubicacion').value.trim(),
+    receptor: document.getElementById('edit-rf-receptor').value,
+    exigeManual: document.getElementById('edit-rf-exige').value,
+    estado: document.getElementById('edit-rf-estado').value,
+    comentario: document.getElementById('edit-rf-comentario').value.trim(),
+    responsable: respVal,
+    password: document.getElementById('edit-rf-password').value
+  };
+
+  setLoading('btn-save-rf-master', 'spinner-save-rf-master', 'btn-save-rf-master-text', true);
+  try {
+    const res = await apiPost(payload);
+    if (res && res.success) {
+      showToast('✅ ' + res.message, 'success');
+      if (Array.isArray(res.refrigeradores)) {
+        state.refrigeradores = res.refrigeradores;
+        if (state.dashMaestros) state.dashMaestros.refrigeradores = res.refrigeradores;
+      }
+      addDatalistOption('list-refri-comentario', payload.comentario);
+      if (typeof populateRefriSelectsAndChips === 'function') populateRefriSelectsAndChips();
+      if (typeof clearRecordsMonthCache === 'function') clearRecordsMonthCache();
+      prefetchDashboard();
+      selectRefriVida(payload.equipo, true);
+    } else {
+      showToast('❌ ' + ((res && res.error) || 'Error al guardar ficha'), 'error');
+    }
+  } catch (err) {
+    showToast('❌ Error de conexión al guardar ficha', 'error');
+  }
+  setLoading('btn-save-rf-master', 'spinner-save-rf-master', 'btn-save-rf-master-text', false);
+}
+
+async function loadRefriBitacora(equipo) {
+  const loading = document.getElementById('refri-bitacora-loading');
+  const empty = document.getElementById('refri-bitacora-history-empty');
+  const list = document.getElementById('refri-bitacora-history-list');
+  if (!loading || !empty || !list) return;
+  loading.style.display = 'block';
+  empty.style.display = 'none';
+  list.style.display = 'none';
+  try {
+    const data = await apiGet({ action: 'getRefriHistorial', equipo: equipo });
+    _refriCurrentBitacora = Array.isArray(data) ? data : [];
+    loading.style.display = 'none';
+    renderRefriBitacoraList();
+  } catch (e) {
+    loading.style.display = 'none';
+    empty.textContent = 'Error cargando historial.';
+    empty.style.display = 'block';
+  }
+}
+
+function renderRefriBitacoraList() {
+  const empty = document.getElementById('refri-bitacora-history-empty');
+  const list = document.getElementById('refri-bitacora-history-list');
+  const filtEl = document.getElementById('filter-refri-bitacora-anio');
+  const mode = filtEl ? filtEl.value : 'todos';
+  if (!empty || !list) return;
+
+  const filtered = (_refriCurrentBitacora || []).filter(function(ev) {
+    if (mode === '2026') return parseInt(ev.anio, 10) === 2026;
+    if (mode === '2025') return parseInt(ev.anio, 10) === 2025;
+    if (mode === 'fallos') {
+      const t = String(ev.tipo_evento || '').toLowerCase();
+      return t.indexOf('fallo') !== -1 || t.indexOf('alerta') !== -1;
+    }
+    if (mode === 'mantenciones') {
+      const t = String(ev.tipo_evento || '').toLowerCase();
+      return t.indexOf('mantención') !== -1 || t.indexOf('reparación') !== -1 || t.indexOf('batería') !== -1;
+    }
+    return true;
+  });
+
+  if (!filtered.length) {
+    empty.textContent = 'Sin eventos registrados para el filtro seleccionado.';
+    empty.style.display = 'block';
+    list.style.display = 'none';
+    return;
+  }
+
+  empty.style.display = 'none';
+  list.innerHTML = filtered.map(function(ev) {
+    const fStr = formatDDMMYYYY(ev.fecha);
+    const estBadge = ev.estado_resultante
+      ? ' <span class="refri-state-badge ' + ((typeof getRefriEstadoBadgeClass === 'function') ? getRefriEstadoBadgeClass(ev.estado_resultante) : 'refri-state-off') + '" style="font-size:10px; padding:1px 6px;">→ ' + escapeHtml(ev.estado_resultante) + '</span>'
+      : '';
+    const otUrl = (ev.enlace_ot && /^https?:\/\//i.test(ev.enlace_ot)) ? ev.enlace_ot : '';
+    const otBtn = otUrl
+      ? '<div><a href="' + escapeHtml(otUrl) + '" target="_blank" rel="noopener noreferrer" class="btn-drive-ot">📄 Ver Informe / OT ↗</a></div>'
+      : '';
+    return (
+      '<div class="refri-timeline-item">' +
+        '<div class="refri-timeline-head">' +
+          '<span class="refri-timeline-type">' + escapeHtml(ev.tipo_evento || 'Evento') + estBadge + '</span>' +
+          '<span class="refri-timeline-meta" title="' + escapeHtml(getNombreResponsable(ev.responsable)) + '">📅 ' + escapeHtml(fStr) + ' · 👤 ' + escapeHtml(ev.responsable === 'Histórico Planilla' ? 'Histórico' : getInicialesResponsable(ev.responsable)) + '</span>' +
+        '</div>' +
+        '<div class="refri-timeline-desc">' + escapeHtml(ev.descripcion || '') + '</div>' +
+        otBtn +
+      '</div>'
+    );
+  }).join('');
+  list.style.display = 'block';
+}
+
+async function saveRefriBitacoraForm(e) {
+  e.preventDefault();
+  const eq = document.getElementById('refri-vida-select').value;
+  if (!eq) { showToast('Seleccione un equipo primero.', 'error'); return; }
+  const fechaEl = document.getElementById('rf-bit-fecha');
+  if (!validateDateInputNotFuture(fechaEl)) return;
+  const respVal = document.getElementById('rf-bit-resp').value.trim().toUpperCase();
+  if (!respVal) { showToast('Ingrese las iniciales del responsable.', 'error'); return; }
+  if (!(await ensureResponsableRegistered(respVal))) return;
+
+  const payload = {
+    action: 'saveRefriBitacora',
+    equipo: eq,
+    fecha: fechaEl.value,
+    tipo_evento: document.getElementById('rf-bit-tipo').value,
+    descripcion: document.getElementById('rf-bit-desc').value.trim(),
+    enlace_ot: document.getElementById('rf-bit-ot').value.trim(),
+    nuevo_estado: document.getElementById('rf-bit-nuevo-estado').value,
+    responsable: respVal
+  };
+
+  setLoading('btn-save-rf-bitacora', 'spinner-save-rf-bitacora', 'btn-save-rf-bitacora-text', true);
+  try {
+    const res = await apiPost(payload);
+    if (res && res.success) {
+      showToast('✅ ' + res.message, 'success');
+      addDatalistOption('list-refri-bitacora-desc', payload.descripcion);
+      document.getElementById('rf-bit-tipo').value = '';
+      document.getElementById('rf-bit-desc').value = '';
+      document.getElementById('rf-bit-ot').value = '';
+      document.getElementById('rf-bit-nuevo-estado').value = '';
+      document.getElementById('rf-bit-resp').value = '';
+      if (Array.isArray(res.refrigeradores)) {
+        state.refrigeradores = res.refrigeradores;
+        if (state.dashMaestros) state.dashMaestros.refrigeradores = res.refrigeradores;
+        if (typeof populateRefriSelectsAndChips === 'function') populateRefriSelectsAndChips();
+        if (typeof clearRecordsMonthCache === 'function') clearRecordsMonthCache();
+        prefetchDashboard();
+        selectRefriVida(eq, true);
+      } else {
+        loadRefriBitacora(eq);
+      }
+    } else {
+      showToast('❌ ' + ((res && res.error) || 'Error al guardar evento'), 'error');
+    }
+  } catch (err) {
+    showToast('❌ Error de conexión al guardar evento', 'error');
+  }
+  setLoading('btn-save-rf-bitacora', 'spinner-save-rf-bitacora', 'btn-save-rf-bitacora-text', false);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
 }

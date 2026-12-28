@@ -18,6 +18,8 @@ const ALL_REV_TYPES = [
   { value: 'limpRefri', label: '🧹 Limp. Refrigeradores' },
   { value: 'conductividad', label: '💧 Conductividad' },
   { value: 'cobas', label: '🔬 Mantención Cobas' },
+  { value: 'hematologia', label: '🩸 Hematología y Coagulación' },
+  { value: 'tecEspeciales', label: '🧬 Técnicas Especiales y Fertilidad' },
   { value: 'elimMuestras', label: '🗑️ Eliminación Muestras' }
 ];
 
@@ -83,7 +85,8 @@ const state={
   qrInstance:null,qrTab:'areas',
   dashMes:new Date().getMonth()+1,dashAnio:new Date().getFullYear(),
   dashTab:'diario',dashData:null,dashMaestros:null,dashCache:null,
-  maestrosPromise:null,modulosActivos:null,serverTimeOffset:0
+  maestrosPromise:null,modulosActivos:null,serverTimeOffset:0,
+  selectedRefri:'',refriSubTab:'temp',refriVidaFilter:'activos',refriTurnoApagado:false,refriHistCache:{}
 };
 
 function debounce(fn, delay = 200) {
@@ -304,6 +307,7 @@ async function apiGet(p) {
 }
 
 let isSubmittingGlobal = false;
+let inFlightPostPromise = null;
 let lastSubmitPayload = '';
 let lastSubmitTime = 0;
 
@@ -311,16 +315,19 @@ async function apiPost(b) {
   const action = b && b.action ? b.action : 'unknown';
   const currentPayload = JSON.stringify(b);
   const now = Date.now();
-  // Bloquear reintentos idénticos accidentales mientras haya un envío en curso o dentro de los primeros 5 segundos
-  if (isSubmittingGlobal && currentPayload === lastSubmitPayload && (now - lastSubmitTime) < 5000) {
-    console.warn('Envío repetido bloqueado en cliente:', action);
-    return { success: true, message: 'Su registro ya se está procesando...' };
+  // Si la petición idéntica sigue en curso, compartir la promesa real (nunca devolver éxito falso)
+  if (inFlightPostPromise && currentPayload === lastSubmitPayload && (now - lastSubmitTime) < 15000) {
+    console.warn('Envío duplicado unido a petición en curso:', action);
+    return inFlightPostPromise;
+  }
+  if (isSubmittingGlobal && currentPayload === lastSubmitPayload && (now - lastSubmitTime) < 1200) {
+    throw new Error('Envío repetido muy rápido; espere un momento e intente de nuevo.');
   }
   isSubmittingGlobal = true;
   lastSubmitPayload = currentPayload;
   lastSubmitTime = now;
 
-  try {
+  inFlightPostPromise = (async () => {
     // 1. Si estamos dentro de Google Apps Script iframe, enviar directo vía google.script.run (cero CORS, guardado garantizado)
     if (canUseGoogleScriptRun()) {
       try {
@@ -344,10 +351,15 @@ async function apiPost(b) {
     }, 45000, 0);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.json();
+  })();
+
+  try {
+    return await inFlightPostPromise;
   } finally {
+    inFlightPostPromise = null;
     setTimeout(() => {
       isSubmittingGlobal = false;
-    }, 1500);
+    }, 500);
   }
 }
 
@@ -362,8 +374,8 @@ function updateClock(){
 setInterval(updateClock,1000);updateClock();
 
 // Theme
-function toggleTheme(){const d=document.documentElement,dark=d.getAttribute('data-theme')==='dark';d.setAttribute('data-theme',dark?'':'dark');document.getElementById('theme-toggle').textContent=dark?'☀️':'🌙';localStorage.setItem('theme',dark?'light':'dark');document.querySelector('meta[name="theme-color"]').content=dark?'#F0F4F8':'#0B1426'}
-(function(){const t=localStorage.getItem('theme');if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');document.getElementById('theme-toggle').textContent='🌙';document.querySelector('meta[name="theme-color"]').content='#0B1426'};try{const savedM=localStorage.getItem('modulosActivos');if(savedM){state.modulosActivos=JSON.parse(savedM);setTimeout(applyModulosVisibilidad,0)}}catch(e){}})();
+function toggleTheme(){const d=document.documentElement,dark=d.getAttribute('data-theme')==='dark';d.setAttribute('data-theme',dark?'':'dark');const btn=document.getElementById('theme-toggle');if(btn)btn.textContent=dark?'☀️':'🌙';localStorage.setItem('theme',dark?'light':'dark');const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=dark?'#F0F4F8':'#0B1426'}
+(function(){const t=localStorage.getItem('theme');if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');const btn=document.getElementById('theme-toggle');if(btn)btn.textContent='🌙';const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content='#0B1426'};try{const savedM=localStorage.getItem('modulosActivos');if(savedM){state.modulosActivos=JSON.parse(savedM);setTimeout(applyModulosVisibilidad,0)}}catch(e){}})();
 
 // Modulos Activos Control
 function isModuloActivo(k){if(!state.modulosActivos)return true;return state.modulosActivos[k]!==false}
@@ -410,6 +422,15 @@ function applyModulosVisibilidad(){
 
 // Navigation
 function navigateTo(s){
+  if (s === 'limp-refri') {
+    if (!isModuloActivo('refri-temp')) {
+      navigateTo('dashboard');
+      return;
+    }
+    navigateTo('refri-temp');
+    switchRefriMainTab('limp');
+    return;
+  }
   if(s!=='dashboard'&&s!=='admin'&&!isModuloActivo(s)){
     navigateTo('dashboard');
     return;
@@ -435,10 +456,16 @@ function navigateTo(s){
   if(s==='termo'){if(typeof checkDuplicateTermo==='function')checkDuplicateTermo();if(typeof loadRecentTermo==='function')loadRecentTermo();}
   if(s==='centrifugas'){if(typeof checkDuplicateCentrifugas==='function')checkDuplicateCentrifugas();if(typeof loadRecentCentrifugas==='function')loadRecentCentrifugas();}
   if(s==='mesones'){if(typeof checkDuplicateMesones==='function')checkDuplicateMesones();if(typeof loadRecentMesones==='function')loadRecentMesones();}
-  if(s==='refri-temp'&&typeof loadRecentRefriTemp==='function')loadRecentRefriTemp();
-  if(s==='limp-refri'&&typeof loadRecentLimpRefri==='function')loadRecentLimpRefri();
+  if(s==='refri-temp'){
+    if(typeof loadRecentRefriTemp==='function')loadRecentRefriTemp();
+    if(state.refriSubTab==='vida' && typeof renderRefriFleetView==='function')renderRefriFleetView();
+    if(state.refriSubTab==='limp' && typeof loadRecentLimpRefri==='function')loadRecentLimpRefri();
+    if(typeof renderRefriContextCard==='function')renderRefriContextCard();
+  }
   if(s==='conductividad'&&typeof loadRecentConductividad==='function')loadRecentConductividad();
   if(s==='cobas'&&typeof loadRecentCobas==='function')loadRecentCobas();
+  if(s==='hematologia'){if(typeof loadRecentMantArea==='function')loadRecentMantArea('hematologia');if(typeof renderHaemaT4Matrix==='function')renderHaemaT4Matrix();}
+  if(s==='tec-especiales'&&typeof loadRecentMantArea==='function')loadRecentMantArea('tec-especiales');
   if(s==='elim-muestras'&&typeof checkDuplicateElimMuestras==='function')checkDuplicateElimMuestras();
 }
 
@@ -527,33 +554,35 @@ function setAmPmConduct(v){
 
 // ── Range check — Termo (ambiental) ──────────────────────────
 function checkRangos(){
-  const t=parseFloat(document.getElementById('termo-temp').value);
-  const h=parseFloat(document.getElementById('termo-hum').value);
+  const tEl=document.getElementById('termo-temp'),hEl=document.getElementById('termo-hum');
+  if(!tEl||!hEl)return;
+  const t=parseFloat(tEl.value);
+  const h=parseFloat(hEl.value);
   const a=document.getElementById('alert-rangos');
   const ti=document.getElementById('temp-range-info');
   const hi=document.getElementById('hum-range-info');
   const acGroup=document.getElementById('accion-correctiva-group');
   const acSelect=document.getElementById('termo-accion');
   let out=false;
-  if(!isNaN(t)){const ok=t>=18&&t<=24;ti.className='range-info '+(ok?'range-ok':'range-err');ti.textContent=ok?`✓ ${t} °C — dentro de rango`:`✗ ${t} °C — fuera de rango (18–24 °C)`;if(!ok)out=true}
-  if(!isNaN(h)){const ok=h>=20&&h<=70;hi.className='range-info '+(ok?'range-ok':'range-err');hi.textContent=ok?`✓ ${h}% — dentro de rango`:`✗ ${h}% — fuera de rango (20–70%)`;if(!ok)out=true}
-  a.classList.toggle('visible',out);
-  if(out){acGroup.style.display='';acSelect.required=true}
-  else{acGroup.style.display='none';acSelect.required=false;acSelect.value=''}
+  if(!isNaN(t)&&ti){const ok=t>=18&&t<=24;ti.className='range-info '+(ok?'range-ok':'range-err');ti.textContent=ok?`✓ ${t} °C — dentro de rango`:`✗ ${t} °C — fuera de rango (18–24 °C)`;if(!ok)out=true}
+  if(!isNaN(h)&&hi){const ok=h>=20&&h<=70;hi.className='range-info '+(ok?'range-ok':'range-err');hi.textContent=ok?`✓ ${h}% — dentro de rango`:`✗ ${h}% — fuera de rango (20–70%)`;if(!ok)out=true}
+  if(a)a.classList.toggle('visible',out);
+  if(acGroup&&acSelect){
+    if(out){acGroup.style.display='';acSelect.required=true}
+    else{acGroup.style.display='none';acSelect.required=false;acSelect.value=''}
+  }
 }
 function resetRangos(){
-  document.getElementById('temp-range-info').className='range-info';
-  document.getElementById('temp-range-info').textContent='Rango aceptable: 18–24 °C';
-  document.getElementById('hum-range-info').className='range-info';
-  document.getElementById('hum-range-info').textContent='Rango aceptable: 20–70 %';
-  document.getElementById('alert-rangos').classList.remove('visible');
-  document.getElementById('accion-correctiva-group').style.display='none';
-  document.getElementById('termo-accion').required=false;
-  document.getElementById('termo-accion').value='';
+  const ti=document.getElementById('temp-range-info');if(ti){ti.className='range-info';ti.textContent='Rango aceptable: 18–24 °C';}
+  const hi=document.getElementById('hum-range-info');if(hi){hi.className='range-info';hi.textContent='Rango aceptable: 20–70 %';}
+  const al=document.getElementById('alert-rangos');if(al)al.classList.remove('visible');
+  const ag=document.getElementById('accion-correctiva-group');if(ag)ag.style.display='none';
+  const ta=document.getElementById('termo-accion');if(ta){ta.required=false;ta.value='';}
 }
 function isOutOfRange(){
-  const t=parseFloat(document.getElementById('termo-temp').value);
-  const h=parseFloat(document.getElementById('termo-hum').value);
+  const tEl=document.getElementById('termo-temp'),hEl=document.getElementById('termo-hum');
+  const t=tEl?parseFloat(tEl.value):NaN;
+  const h=hEl?parseFloat(hEl.value):NaN;
   const issues=[];
   if(!isNaN(t)&&(t<18||t>24))issues.push(`Temperatura: ${t} °C (rango: 18–24 °C)`);
   if(!isNaN(h)&&(h<20||h>70))issues.push(`Humedad: ${h}% (rango: 20–70%)`);
@@ -561,68 +590,237 @@ function isOutOfRange(){
 }
 function showOutOfRangePopup(issues){
   const list=document.getElementById('oor-detail');
-  list.innerHTML=issues.map(i=>`<li>${i}</li>`).join('');
+  if(list)list.innerHTML=issues.map(i=>`<li>${escapeHtml(i)}</li>`).join('');
   document.querySelectorAll('.modal-card').forEach(m=>m.style.display='none');
-  document.getElementById('modal-out-of-range').style.display='block';
-  document.getElementById('modal-overlay').classList.add('active');
+  const modal=document.getElementById('modal-out-of-range'),ov=document.getElementById('modal-overlay');
+  if(modal)modal.style.display='block';
+  if(ov)ov.classList.add('active');
 }
 
-// ── Range check — Refrigeradores (dynamic) ───────────────────
-function getRefriRange(){
-  const sel=document.getElementById('refri-equipo').value;
-  if(!sel)return null;
-  return state.refrigeradores.find(r=>r.equipo===sel)||null;
+// ── Range check & Sub-tabs — Refrigeradores (Unified) ────────
+function getRefriEstadoBadgeClass(estado) {
+  if (estado === 'Operativo') return 'refri-state-ok';
+  if (estado === 'En observación') return 'refri-state-warn';
+  if (estado === 'Apagado / Descongelación') return 'refri-state-off';
+  if (estado === 'Descompuesto / Sin uso') return 'refri-state-down';
+  if (estado === 'En desuso') return 'refri-state-off';
+  if (estado === 'Dado de baja') return 'refri-state-off';
+  return 'refri-state-ok';
 }
+
+function switchRefriMainTab(tab) {
+  if (!tab) tab = 'temp';
+  state.refriSubTab = tab;
+  ['temp', 'vida', 'limp'].forEach(function(k) {
+    const btn = document.getElementById('refri-tab-btn-' + k);
+    const panel = document.getElementById('refri-panel-' + k);
+    if (btn) btn.classList.toggle('active', k === tab);
+    if (panel) panel.style.display = (k === tab) ? '' : 'none';
+  });
+  if (tab === 'temp') {
+    if (state.selectedRefri) {
+      const sel = document.getElementById('refri-equipo');
+      if (sel && sel.value !== state.selectedRefri) {
+        const exists = Array.from(sel.options).some(function(o) { return o.value === state.selectedRefri; });
+        if (exists) {
+          sel.value = state.selectedRefri;
+          checkRangoRefri();
+          renderRefriContextCard();
+        }
+      }
+    }
+    if (typeof loadRecentRefriTemp === 'function') loadRecentRefriTemp();
+  } else if (tab === 'vida') {
+    if (typeof renderRefriFleetView === 'function') renderRefriFleetView();
+    if (state.selectedRefri && typeof selectRefriVida === 'function') {
+      selectRefriVida(state.selectedRefri, true);
+    }
+  } else if (tab === 'limp') {
+    if (state.selectedRefri) {
+      const chips = document.querySelectorAll('#limp-refri-chips .chip-item');
+      const alreadyAny = Array.from(chips).some(function(c) { return c.classList.contains('selected'); });
+      if (!alreadyAny && chips.length) {
+        chips.forEach(function(c) {
+          if (c.dataset.value === state.selectedRefri) c.classList.add('selected');
+        });
+        if (typeof updateMultiSelectUI === 'function') updateMultiSelectUI('limp-refri-chips');
+      }
+    }
+    if (typeof loadRecentLimpRefri === 'function') loadRecentLimpRefri();
+  }
+}
+
+function getRefriRange(){
+  const selEl=document.getElementById('refri-equipo');
+  const sel=selEl?selEl.value:'';
+  if(!sel)return null;
+  return (state.refrigeradores || []).find(r=>r.equipo===sel)||null;
+}
+
+function onRefriTempEquipoChange() {
+  const selEl = document.getElementById('refri-equipo');
+  if (selEl && selEl.value) state.selectedRefri = selEl.value;
+  checkRangoRefri();
+  renderRefriContextCard();
+}
+
+function renderRefriContextCard() {
+  const card = document.getElementById('refri-context-card');
+  if (!card) return;
+  const eq = getRefriRange();
+  if (!eq) {
+    card.style.display = 'none';
+    card.innerHTML = '';
+    return;
+  }
+  const estado = eq.estado || 'Operativo';
+  const badgeCls = getRefriEstadoBadgeClass(estado);
+  const manualBadge = (String(eq.exigeManual || '').toUpperCase() === 'SI')
+    ? '<span class="refri-state-badge refri-state-manual">📝 Manual 24/7</span>'
+    : '<span class="refri-state-badge refri-state-off">📡 ' + escapeHtml(eq.receptor || 'TBC') + '</span>';
+  const isStopped = (estado === 'Apagado / Descongelación' || estado === 'Descompuesto / Sin uso' || estado === 'En desuso' || estado === 'Dado de baja');
+  const warnHtml = isStopped
+    ? '<div class="refri-context-warn">⚠️ Este equipo figura como <strong>' + escapeHtml(estado) + '</strong> en su Hoja de Vida.' + (eq.comentario ? ' ' + escapeHtml(eq.comentario) : '') + '</div>'
+    : '';
+  card.innerHTML =
+    '<div class="refri-context-top">' +
+      '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
+        '<strong>' + escapeHtml(eq.equipo) + '</strong>' +
+        '<span class="refri-state-badge ' + badgeCls + '">' + escapeHtml(estado) + '</span>' +
+        manualBadge +
+      '</div>' +
+      '<button type="button" class="btn btn-secondary btn-sm" style="width:auto; padding:3px 10px; font-size:11.5px;" onclick="switchRefriMainTab(\'vida\')">📋 Hoja de Vida / Fallos</button>' +
+    '</div>' +
+    '<div class="refri-context-meta">' +
+      '<span>📍 ' + escapeHtml(eq.ubicacion || 'Sin ubicación') + '</span>' +
+      '<span>🚪 ' + escapeHtml(eq.puerta || '-') + '</span>' +
+      '<span>🏷️ ' + escapeHtml([eq.marca, eq.modelo].filter(Boolean).join(' ') || '-') + '</span>' +
+      '<span>🌡️ Rango: <strong>' + escapeHtml((typeof formatRefriRange === 'function') ? formatRefriRange(eq, false) : (eq.tempMin + ' a ' + eq.tempMax + ' °C')) + '</strong></span>' +
+    '</div>' +
+    warnHtml;
+  card.style.display = 'flex';
+}
+
+function toggleRefriApagadoTurno() {
+  const chk = document.getElementById('refri-chk-apagado');
+  const selTipo = document.getElementById('refri-estado-turno-tipo');
+  const tempGroup = document.getElementById('refri-temp-input-group');
+  const tempInp = document.getElementById('refri-temp-input');
+  const alertEl = document.getElementById('alert-refri-rangos');
+  const acGroup = document.getElementById('refri-accion-group');
+  const acSelect = document.getElementById('refri-accion');
+  const isOn = chk ? chk.checked : false;
+  state.refriTurnoApagado = isOn;
+  if (selTipo) selTipo.style.display = isOn ? '' : 'none';
+  if (tempGroup) tempGroup.style.display = isOn ? 'none' : '';
+  if (tempInp) {
+    tempInp.required = !isOn;
+    tempInp.disabled = isOn;
+    if (isOn) tempInp.value = '';
+  }
+  if (isOn) {
+    if (alertEl) alertEl.classList.remove('visible');
+    if (acGroup) acGroup.style.display = 'none';
+    if (acSelect) { acSelect.required = false; acSelect.value = ''; }
+  } else {
+    checkRangoRefri();
+  }
+}
+
+function jumpFromVidaToTemp() {
+  const eq = document.getElementById('refri-vida-select') ? document.getElementById('refri-vida-select').value : state.selectedRefri;
+  if (eq) state.selectedRefri = eq;
+  switchRefriMainTab('temp');
+}
+
 function checkRangoRefri(){
   const equipo=getRefriRange();
   const ri=document.getElementById('refri-range-info');
   const alert=document.getElementById('alert-refri-rangos');
   const acGroup=document.getElementById('refri-accion-group');
   const acSelect=document.getElementById('refri-accion');
+  const inp=document.getElementById('refri-temp-input');
+  if(!ri||!alert||!acGroup||!acSelect||!inp)return;
+  if (state.refriTurnoApagado) {
+    alert.classList.remove('visible');
+    acGroup.style.display = 'none';
+    acSelect.required = false;
+    acSelect.value = '';
+    return;
+  }
   if(!equipo){ri.className='range-info';ri.textContent='Seleccione un equipo para ver el rango';alert.classList.remove('visible');acGroup.style.display='none';return}
-  ri.textContent=`Rango aceptable: ${equipo.tempMin} a ${equipo.tempMax} °C (${equipo.tipo})`;
-  const t=parseFloat(document.getElementById('refri-temp-input').value);
+  const hasRange = (typeof hasRefriRange === 'function')
+    ? hasRefriRange(equipo)
+    : (equipo.tempMin !== null && equipo.tempMin !== undefined && equipo.tempMin !== '' && !isNaN(parseFloat(equipo.tempMin)) && equipo.tempMax !== null && equipo.tempMax !== undefined && equipo.tempMax !== '' && !isNaN(parseFloat(equipo.tempMax)));
+  const t=parseFloat(inp.value);
+  if (!hasRange) {
+    alert.classList.remove('visible');
+    acGroup.style.display = 'none';
+    acSelect.required = false;
+    acSelect.value = '';
+    ri.className = 'range-info';
+    ri.textContent = isNaN(t)
+      ? ('Sin rango definido (' + equipo.tipo + ') — no evalúa alerta fuera de rango')
+      : ('ℹ️ ' + t + ' °C — sin rango definido (se registrará sin alerta fuera de rango)');
+    return;
+  }
+  const tMin = parseFloat(equipo.tempMin);
+  const tMax = parseFloat(equipo.tempMax);
+  ri.textContent=`Rango aceptable: ${tMin} a ${tMax} °C (${equipo.tipo})`;
   if(isNaN(t)){ri.className='range-info';alert.classList.remove('visible');acGroup.style.display='none';return}
-  const ok=t>=equipo.tempMin&&t<=equipo.tempMax;
+  const ok=t>=tMin&&t<=tMax;
   ri.className='range-info '+(ok?'range-ok':'range-err');
-  ri.textContent=ok?`✓ ${t} °C — dentro de rango (${equipo.tempMin} a ${equipo.tempMax} °C)`:`✗ ${t} °C — fuera de rango (${equipo.tempMin} a ${equipo.tempMax} °C)`;
+  ri.textContent=ok?`✓ ${t} °C — dentro de rango (${tMin} a ${tMax} °C)`:`✗ ${t} °C — fuera de rango (${tMin} a ${tMax} °C)`;
   alert.classList.toggle('visible',!ok);
   if(!ok){acGroup.style.display='';acSelect.required=true}
   else{acGroup.style.display='none';acSelect.required=false;acSelect.value=''}
 }
 function isOutOfRangeRefri(){
+  if (state.refriTurnoApagado) return false;
   const equipo=getRefriRange();
-  if(!equipo)return false;
-  const t=parseFloat(document.getElementById('refri-temp-input').value);
+  const inp=document.getElementById('refri-temp-input');
+  if(!equipo||!inp)return false;
+  const hasRange = (typeof hasRefriRange === 'function')
+    ? hasRefriRange(equipo)
+    : (equipo.tempMin !== null && equipo.tempMin !== undefined && equipo.tempMin !== '' && !isNaN(parseFloat(equipo.tempMin)) && equipo.tempMax !== null && equipo.tempMax !== undefined && equipo.tempMax !== '' && !isNaN(parseFloat(equipo.tempMax)));
+  if(!hasRange)return false;
+  const t=parseFloat(inp.value);
   if(isNaN(t))return false;
-  if(t<equipo.tempMin||t>equipo.tempMax)return[`Temperatura: ${t} °C (rango: ${equipo.tempMin} a ${equipo.tempMax} °C para ${equipo.equipo})`];
+  const tMin = parseFloat(equipo.tempMin);
+  const tMax = parseFloat(equipo.tempMax);
+  if(t<tMin||t>tMax)return[`Temperatura: ${t} °C (rango: ${tMin} a ${tMax} °C para ${equipo.equipo})`];
   return false;
 }
 function resetRangoRefri(){
-  document.getElementById('refri-range-info').className='range-info';
-  document.getElementById('refri-range-info').textContent='Seleccione un equipo para ver el rango';
-  document.getElementById('alert-refri-rangos').classList.remove('visible');
-  document.getElementById('refri-accion-group').style.display='none';
-  document.getElementById('refri-accion').required=false;
-  document.getElementById('refri-accion').value='';
+  state.refriTurnoApagado = false;
+  const chk = document.getElementById('refri-chk-apagado'); if (chk) chk.checked = false;
+  const selTipo = document.getElementById('refri-estado-turno-tipo'); if (selTipo) selTipo.style.display = 'none';
+  const tempGroup = document.getElementById('refri-temp-input-group'); if (tempGroup) tempGroup.style.display = '';
+  const tempInp = document.getElementById('refri-temp-input'); if (tempInp) { tempInp.required = true; tempInp.disabled = false; }
+  const ri=document.getElementById('refri-range-info');if(ri){ri.className='range-info';ri.textContent='Seleccione un equipo para ver el rango';}
+  const al=document.getElementById('alert-refri-rangos');if(al)al.classList.remove('visible');
+  const ag=document.getElementById('refri-accion-group');if(ag)ag.style.display='none';
+  const ac=document.getElementById('refri-accion');if(ac){ac.required=false;ac.value='';}
+  const ctx=document.getElementById('refri-context-card');if(ctx){ctx.style.display='none';ctx.innerHTML='';}
 }
 
 // ── Range check — Conductividad ──────────────────────────────
 function checkRangoConductividad(){
-  const v=parseFloat(document.getElementById('conduct-valor').value);
+  const valEl=document.getElementById('conduct-valor');
   const ri=document.getElementById('conduct-range-info');
   const alertD=document.getElementById('alert-conduct-rangos');
   const alertW=document.getElementById('alert-conduct-warning');
+  if(!valEl||!ri||!alertD||!alertW)return;
+  const v=parseFloat(valEl.value);
   if(isNaN(v)){ri.className='range-info';ri.textContent='Rango permitido: 0–0.8 µS/cm';alertD.classList.remove('visible');alertW.classList.remove('visible');return}
   if(v>0.8){ri.className='range-info range-err';ri.textContent=`✗ ${v} µS/cm — fuera de rango (máx 0.8)`;alertD.classList.add('visible');alertW.classList.remove('visible')}
   else if(v>0.5){ri.className='range-info range-warn';ri.textContent=`⚡ ${v} µS/cm — advertencia (>0.5)`;alertD.classList.remove('visible');alertW.classList.add('visible')}
   else{ri.className='range-info range-ok';ri.textContent=`✓ ${v} µS/cm — dentro de rango`;alertD.classList.remove('visible');alertW.classList.remove('visible')}
 }
 function resetRangoConductividad(){
-  document.getElementById('conduct-range-info').className='range-info';
-  document.getElementById('conduct-range-info').textContent='Rango permitido: 0–0.8 µS/cm';
-  document.getElementById('alert-conduct-rangos').classList.remove('visible');
-  document.getElementById('alert-conduct-warning').classList.remove('visible');
+  const ri=document.getElementById('conduct-range-info');if(ri){ri.className='range-info';ri.textContent='Rango permitido: 0–0.8 µS/cm';}
+  const ad=document.getElementById('alert-conduct-rangos');if(ad)ad.classList.remove('visible');
+  const aw=document.getElementById('alert-conduct-warning');if(aw)aw.classList.remove('visible');
 }
 
 // ── Limpieza Refri Info ──────────────────────────────────────
@@ -631,11 +829,11 @@ const LIMP_REFRI_INFO={
   'Semestral (interna)':{title:'🔧 Limpieza Semestral (Interna)',body:'Realizar <strong>limpieza interna completa</strong>. Retirar contenido, descongelar si aplica, limpiar bandejas, paredes internas y sellos. Verificar temperatura post-limpieza.'},
   'Descongelación manual':{title:'❄️ Descongelación Manual',body:'Realizar <strong>descongelación manual según necesidad</strong>. Retirar contenido, apagar equipo, retirar hielo acumulado. Limpiar y secar antes de reconectar.'}
 };
-function updateInfoLimpRefri(){const t=document.getElementById('limp-refri-tipo').value;const i=LIMP_REFRI_INFO[t]||LIMP_REFRI_INFO['Semanal (externa)'];document.getElementById('info-limp-refri-title').textContent=i.title;document.getElementById('info-limp-refri-body').innerHTML=i.body;document.getElementById('info-limp-refri').classList.add('visible')}
+function updateInfoLimpRefri(){const el=document.getElementById('limp-refri-tipo');if(!el)return;const t=el.value;const i=LIMP_REFRI_INFO[t]||LIMP_REFRI_INFO['Semanal (externa)'];const tEl=document.getElementById('info-limp-refri-title'),bEl=document.getElementById('info-limp-refri-body'),box=document.getElementById('info-limp-refri');if(tEl)tEl.textContent=i.title;if(bEl)bEl.innerHTML=i.body;if(box)box.classList.add('visible')}
 
 // Centrifuga info
 const CENT_INFO={Diaria:{title:'🔁 Mantención Diaria',body:'Realizar <strong>limpieza de superficie interior y exterior</strong> de la centrífuga con paño húmedo.'},Semanal:{title:'📅 Mantención Semanal',body:'<strong>Lavar capachos</strong> con solución jabonosa. <strong>Desinfectar rotor, capachos y superficies</strong> con alcohol 70% o Cloro 0.5%.'},Anual:{title:'🔧 Mantención Anual / Según Necesidad',body:'<strong>Desenchufar la centrífuga</strong> antes de intervenir. <strong>Engrasar capachos</strong>. Realizar mantención <strong>preventiva y/o reparativa</strong> completa.'}};
-function updateInfoCentrifuga(){const t=document.getElementById('cent-tipo').value,i=CENT_INFO[t]||CENT_INFO.Diaria;document.getElementById('info-cent-title').textContent=i.title;document.getElementById('info-cent-body').innerHTML=i.body;document.getElementById('info-centrifuga').classList.add('visible');if(typeof checkDuplicateCentrifugas==='function')checkDuplicateCentrifugas()}
+function updateInfoCentrifuga(){const el=document.getElementById('cent-tipo');if(!el)return;const t=el.value,i=CENT_INFO[t]||CENT_INFO.Diaria;const tEl=document.getElementById('info-cent-title'),bEl=document.getElementById('info-cent-body'),box=document.getElementById('info-centrifuga');if(tEl)tEl.textContent=i.title;if(bEl)bEl.innerHTML=i.body;if(box)box.classList.add('visible');if(typeof checkDuplicateCentrifugas==='function')checkDuplicateCentrifugas()}
 
 function applyMaestrosData(data) {
   if (!data) return;
@@ -660,12 +858,13 @@ function applyMaestrosData(data) {
   populateSelect('termo-area', state.areas, 'Seleccionar área…');
   populateSelect('admin-select', state.areas, '— Seleccionar —');
   populateSelect('elim-sector', (state.elimSectores || ELIM_SECTORES_DEF).map(s => s.nombre), '— Seleccionar Sector —');
-  populateChips('cent-chips', state.centrifugas);
+  populateChips('cent-chips', (state.centrifugas || []).map(c => ({
+    value: c,
+    label: (typeof formatCentrifugaConUbicacion === 'function') ? formatCentrifugaConUbicacion(c) : c
+  })));
   populateChips('meson-chips', state.salas);
 
-  const refriNames = state.refrigeradores.map(r => r.equipo);
-  populateSelect('refri-equipo', refriNames, 'Seleccionar equipo…');
-  populateChips('limp-refri-chips', state.refriLimpieza);
+  populateRefriSelectsAndChips();
   populateChips('rev-chips', ALL_REV_TYPES);
 
   const acOpts = '<option value="">Seleccionar acción…</option>' + state.acciones.map(a => `<option value="${a}">${a}</option>`).join('');
@@ -686,14 +885,23 @@ function applyMaestrosData(data) {
     populateDatalist('list-cent-obs', data.sugerencias.centObs || []);
     populateDatalist('list-meson-obs', data.sugerencias.mesonObs || []);
     populateDatalist('list-refri-obs', data.sugerencias.refriObs || []);
+    populateDatalist('list-refri-bitacora-desc', data.sugerencias.refriBitacoraDesc || []);
+    populateDatalist('list-refri-comentario', data.sugerencias.refriComentario || []);
     populateDatalist('list-limp-refri-obs', data.sugerencias.limpRefriObs || []);
     populateDatalist('list-conduct-obs', data.sugerencias.conductObs || []);
     populateDatalist('list-et-comentario', data.sugerencias.etComentario || []);
     populateDatalist('list-et-bitacora-desc', data.sugerencias.etBitacoraDesc || []);
     populateDatalist('list-cobas-obs', data.sugerencias.cobasObs || []);
+    populateDatalist('list-hema-obs', data.sugerencias.hemaObs || []);
+    populateDatalist('list-tecesp-obs', data.sugerencias.tecEspObs || []);
   }
+  const activeInitials = Array.from(new Set((state.personal || []).filter(p => p.activo !== 'NO' && p.iniciales).map(p => String(p.iniciales).trim().toUpperCase())));
+  populateDatalist('list-personal-initials', activeInitials);
   setTimeout(bindResponsableLiveFeedback, 50);
-  try { if (typeof checkUrlParams === 'function') checkUrlParams(); } catch (e) {}
+  if (!window._qrMaestrosSyncDone) {
+    window._qrMaestrosSyncDone = true;
+    try { if (typeof checkUrlParams === 'function') checkUrlParams(); } catch (e) {}
+  }
 }
 
 // Load masters with instant server injection, sessionStorage hydration or resilient API fetch
@@ -751,6 +959,67 @@ async function loadMaestros() {
   return state.maestrosPromise;
 }
 
+function populateRefriSelectsAndChips() {
+  const list = Array.isArray(state.refrigeradores) ? state.refrigeradores : [];
+  const active = list.filter(function(r) { return (r.estado || 'Operativo') !== 'Dado de baja'; });
+  const manualList = active.filter(function(r) {
+    return (typeof esRefriExigibleManual === 'function') ? esRefriExigibleManual(r) : (String(r.exigeManual || '').toUpperCase() === 'SI');
+  });
+  const otherList = active.filter(function(r) {
+    const isM = (typeof esRefriExigibleManual === 'function') ? esRefriExigibleManual(r) : (String(r.exigeManual || '').toUpperCase() === 'SI');
+    return !isM;
+  });
+
+  const sel = document.getElementById('refri-equipo');
+  if (sel) {
+    const curVal = sel.value || state.selectedRefri || '';
+    let html = '<option value="">Seleccionar equipo…</option>';
+    if (manualList.length > 0) {
+      html += '<optgroup label="📝 Registro Manual Diario (' + manualList.length + ')">';
+      manualList.forEach(function(r) {
+        const lbl = r.equipo + (r.ubicacion ? ' — ' + r.ubicacion : '') + (r.puerta ? ' (' + r.puerta + ')' : '');
+        html += '<option value="' + escapeHtml(r.equipo) + '">' + escapeHtml(lbl) + '</option>';
+      });
+      html += '</optgroup>';
+    }
+    if (otherList.length > 0) {
+      html += '<optgroup label="📡 Con Telemetría / Otros (' + otherList.length + ')">';
+      otherList.forEach(function(r) {
+        const tag = (r.estado && r.estado !== 'Operativo') ? (' [' + r.estado + ']') : '';
+        const lbl = r.equipo + (r.ubicacion ? ' — ' + r.ubicacion : '') + tag;
+        html += '<option value="' + escapeHtml(r.equipo) + '">' + escapeHtml(lbl) + '</option>';
+      });
+      html += '</optgroup>';
+    }
+    sel.innerHTML = html;
+    if (curVal && Array.from(sel.options).some(function(o) { return o.value === curVal; })) {
+      sel.value = curVal;
+      renderRefriContextCard();
+    }
+  }
+
+  // Filter select in recent table
+  const filtSel = document.getElementById('filter-recent-refri-temp');
+  if (filtSel) {
+    const prevF = filtSel.value;
+    filtSel.innerHTML = '<option value="">Todos los equipos</option>' + active.map(function(r) {
+      return '<option value="' + escapeHtml(r.equipo) + '">' + escapeHtml(r.equipo + (r.ubicacion ? ' — ' + r.ubicacion : '')) + '</option>';
+    }).join('');
+    if (prevF) filtSel.value = prevF;
+  }
+
+  // Limpieza chips (sync active equipment)
+  const limpItems = active.length > 0
+    ? active.map(function(r) { return { value: r.equipo, label: r.equipo + (r.ubicacion ? ' — ' + r.ubicacion : '') }; })
+    : (state.refriLimpieza || []);
+  state.refriLimpieza = active.length > 0 ? active.map(function(r) { return r.equipo; }) : (state.refriLimpieza || []);
+  populateChips('limp-refri-chips', limpItems);
+
+  if (typeof renderRefriFleetView === 'function') {
+    renderRefriFleetView();
+  }
+}
+
 function populateSelect(id, items, ph) {
   const s = (typeof id === 'string') ? document.getElementById(id) : id;
   if (!s) return;
@@ -775,7 +1044,7 @@ function populateSelect(id, items, ph) {
     }
   }
 }
-function populateDatalist(id,items){const el=document.getElementById(id);if(el){el.innerHTML=items.map(i=>`<option value="${i}">`).join('')}}
+function populateDatalist(id,items){const el=document.getElementById(id);if(el){el.innerHTML=(items||[]).map(i=>`<option value="${escapeHtml(i)}">`).join('')}}
 // ── Helpers ───────────────────────────────────────────────────
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';
@@ -1286,7 +1555,7 @@ function updateResponsableFeedback(inputEl) {
 }
 
 function bindResponsableLiveFeedback() {
-  const inputs = document.querySelectorAll('input[id$="-resp"], input[id$="-responsable"], #elim-responsable, #rev-admin-revisor, #edit-termo-resp, #edit-cent-resp, #edit-meson-resp, #edit-refri-resp, #edit-limp-refri-resp, #edit-conduct-resp, #edit-cobas-resp');
+  const inputs = document.querySelectorAll('input[id$="-resp"], input[id$="-responsable"], #elim-responsable, #rev-admin-revisor, #edit-termo-resp, #edit-cent-resp, #edit-meson-resp, #edit-refri-resp, #edit-limp-refri-resp, #edit-conduct-resp, #edit-cobas-resp, #edit-mant-area-resp, #rf-bit-resp, #edit-rf-resp');
   inputs.forEach(inp => {
     if (!inp._respBound) {
       inp._respBound = true;
@@ -1391,6 +1660,18 @@ async function handleGuardarNuevoPersonal(e) {
 }
 
 // URL params
+function setQrTimer(key, timerId) {
+  window._qrTimers = window._qrTimers || {};
+  if (window._qrTimers[key]) clearInterval(window._qrTimers[key]);
+  window._qrTimers[key] = timerId;
+}
+function clearQrTimer(key) {
+  if (window._qrTimers && window._qrTimers[key]) {
+    clearInterval(window._qrTimers[key]);
+    delete window._qrTimers[key];
+  }
+}
+
 function checkUrlParams(){
   const p=new URLSearchParams(window.location.search);
   let area=p.get('area'),
@@ -1402,6 +1683,8 @@ function checkUrlParams(){
       modulo=p.get('modulo'),
       etName=p.get('etiquetadora'),
       cobasEq=p.get('cobas'),
+      hemaEq=p.get('hema'),
+      tecEspEq=p.get('tecesp'),
       elimSector=p.get('sector') || p.get('tipo');
       
   if (window.QR_PARAMS) {
@@ -1414,6 +1697,8 @@ function checkUrlParams(){
     if (!modulo) modulo = window.QR_PARAMS.modulo;
     if (!etName) etName = window.QR_PARAMS.etiquetadora;
     if (!cobasEq) cobasEq = window.QR_PARAMS.cobas;
+    if (!hemaEq) hemaEq = window.QR_PARAMS.hema;
+    if (!tecEspEq) tecEspEq = window.QR_PARAMS.tecesp;
     if (!elimSector) elimSector = window.QR_PARAMS.sector || window.QR_PARAMS.tipo;
   }
 
@@ -1434,11 +1719,12 @@ function checkUrlParams(){
         }
         if(opt){
           s.value=area;
-          clearInterval(w);
+          clearQrTimer('area');
         }
       }
-      if(attempts > 30) clearInterval(w);
+      if(attempts > 30) clearQrTimer('area');
     },200);
+    setQrTimer('area', w);
     navigateTo('termo');
   }
   if(sala){
@@ -1450,11 +1736,12 @@ function checkUrlParams(){
         chips.forEach(c=>{
           if(c.dataset.value===sala) c.classList.add('selected');
         });
-        clearInterval(w);
+        clearQrTimer('sala');
         updateMultiSelectUI('meson-chips');
       }
-      if(attempts > 30) clearInterval(w);
+      if(attempts > 30) clearQrTimer('sala');
     },200);
+    setQrTimer('sala', w);
     navigateTo('mesones');
   }
   if(cent){
@@ -1466,11 +1753,12 @@ function checkUrlParams(){
         chips.forEach(c=>{
           if(c.dataset.value===cent) c.classList.add('selected');
         });
-        clearInterval(w);
+        clearQrTimer('cent');
         updateMultiSelectUI('cent-chips');
       }
-      if(attempts > 30) clearInterval(w);
+      if(attempts > 30) clearQrTimer('cent');
     },200);
+    setQrTimer('cent', w);
     navigateTo('centrifugas');
   }
   if(grupo==='preanalisis'){
@@ -1479,55 +1767,88 @@ function checkUrlParams(){
       attempts++;
       const chips=document.querySelectorAll('#cent-chips .chip-item');
       if(chips.length){
-        document.getElementById('btn-grupo-preanalisis').classList.add('active');
+        const btnPre = document.getElementById('btn-grupo-preanalisis');
+        if (btnPre) btnPre.classList.add('active');
         chips.forEach(c=>{
           if(PREANALISIS.includes(centNum(c.dataset.value))) c.classList.add('selected');
         });
-        clearInterval(w);
+        clearQrTimer('grupo');
         updateMultiSelectUI('cent-chips');
       }
-      if(attempts > 30) clearInterval(w);
+      if(attempts > 30) clearQrTimer('grupo');
     },200);
+    setQrTimer('grupo', w);
     navigateTo('centrifugas');
   }
   if(refri){
+    const tabParam = (p.get('tab') || (window.QR_PARAMS && window.QR_PARAMS.tab) || '').toLowerCase();
+    const normRefri = String(refri).trim().replace(/[,*]/g, '');
     let attempts = 0;
     const w=setInterval(()=>{
       attempts++;
       const s=document.getElementById('refri-equipo');
-      if(s){
-        let opt = Array.from(s.options).find(o=>o.value===refri);
+      if(s && (state.refrigeradores || []).length > 0){
+        const matchedObj = (state.refrigeradores || []).find(function(x) { return String(x.equipo).toLowerCase() === normRefri.toLowerCase(); });
+        const canonical = matchedObj ? matchedObj.equipo : normRefri;
+        state.selectedRefri = canonical;
+        const ind = document.getElementById('refri-prefill-indicator');
+        const indName = document.getElementById('refri-prefill-name');
+        if (ind && indName) {
+          indName.textContent = canonical + (matchedObj && matchedObj.ubicacion ? ' — ' + matchedObj.ubicacion : '');
+          ind.style.display = 'block';
+        }
+        let opt = Array.from(s.options).find(o=>o.value===canonical);
         if(!opt && attempts > 5) {
           opt = document.createElement('option');
-          opt.value = refri;
-          opt.textContent = refri;
+          opt.value = canonical;
+          opt.textContent = canonical;
           s.appendChild(opt);
         }
         if(opt){
-          s.value=refri;
+          s.value=canonical;
           checkRangoRefri();
-          clearInterval(w);
+          renderRefriContextCard();
+          if (tabParam === 'vida' && typeof selectRefriVida === 'function') {
+            selectRefriVida(canonical, true);
+          }
+          clearQrTimer('refri');
         }
       }
-      if(attempts > 30) clearInterval(w);
-    },200);
+      if(attempts > 35) clearQrTimer('refri');
+    },180);
+    setQrTimer('refri', w);
     navigateTo('refri-temp');
+    if (tabParam === 'vida') switchRefriMainTab('vida');
+    else if (tabParam === 'limp') switchRefriMainTab('limp');
+    else switchRefriMainTab('temp');
   }
   if(limprefri){
+    const normLimp = String(limprefri).trim().replace(/[,*]/g, '');
     let attempts = 0;
     const w=setInterval(()=>{
       attempts++;
       const chips=document.querySelectorAll('#limp-refri-chips .chip-item');
       if(chips.length){
+        const matchedObj = (state.refrigeradores || []).find(function(x) { return String(x.equipo).toLowerCase() === normLimp.toLowerCase(); });
+        const canonical = matchedObj ? matchedObj.equipo : normLimp;
+        state.selectedRefri = canonical;
+        const ind = document.getElementById('refri-prefill-indicator');
+        const indName = document.getElementById('refri-prefill-name');
+        if (ind && indName) {
+          indName.textContent = canonical + (matchedObj && matchedObj.ubicacion ? ' — ' + matchedObj.ubicacion : '') + ' (Limpieza)';
+          ind.style.display = 'block';
+        }
         chips.forEach(c=>{
-          if(c.dataset.value===limprefri) c.classList.add('selected');
+          if(c.dataset.value.toLowerCase()===canonical.toLowerCase()) c.classList.add('selected');
         });
-        clearInterval(w);
+        clearQrTimer('limprefri');
         updateMultiSelectUI('limp-refri-chips');
       }
-      if(attempts > 30) clearInterval(w);
-    },200);
-    navigateTo('limp-refri');
+      if(attempts > 35) clearQrTimer('limprefri');
+    },180);
+    setQrTimer('limprefri', w);
+    navigateTo('refri-temp');
+    switchRefriMainTab('limp');
   }
   if(modulo==='conductividad'){
     navigateTo('conductividad');
@@ -1663,15 +1984,57 @@ function checkUrlParams(){
         }
         if(opt){
           s.value=cobasEq;
-          clearInterval(w);
+          if(typeof autoPrecheckCobasDiaria==='function')autoPrecheckCobasDiaria();
+          clearQrTimer('cobas');
         }
       }
-      if(attempts > 30) clearInterval(w);
+      if(attempts > 30) clearQrTimer('cobas');
     },200);
+    setQrTimer('cobas', w);
     navigateTo('cobas');
   }
   if(modulo==='cobas'){
     navigateTo('cobas');
+  }
+  if(modulo==='hematologia' || hemaEq){
+    navigateTo('hematologia');
+    if(hemaEq){
+      let attempts = 0;
+      const trySelectHema = () => {
+        if (typeof selectMantEquipoFromQR === 'function' && selectMantEquipoFromQR('hematologia', hemaEq)) {
+          clearQrTimer('hema');
+          return true;
+        }
+        return false;
+      };
+      if (!trySelectHema()) {
+        const w = setInterval(() => {
+          attempts++;
+          if (trySelectHema() || attempts > 30) clearQrTimer('hema');
+        }, 150);
+        setQrTimer('hema', w);
+      }
+    }
+  }
+  if(modulo==='tec-especiales' || tecEspEq){
+    navigateTo('tec-especiales');
+    if(tecEspEq){
+      let attempts = 0;
+      const trySelectTecEsp = () => {
+        if (typeof selectMantEquipoFromQR === 'function' && selectMantEquipoFromQR('tec-especiales', tecEspEq)) {
+          clearQrTimer('tecesp');
+          return true;
+        }
+        return false;
+      };
+      if (!trySelectTecEsp()) {
+        const w = setInterval(() => {
+          attempts++;
+          if (trySelectTecEsp() || attempts > 30) clearQrTimer('tecesp');
+        }, 150);
+        setQrTimer('tecesp', w);
+      }
+    }
   }
   if(modulo==='elim-muestras' || elimSector){
     if(elimSector){
@@ -1695,10 +2058,12 @@ function checkUrlParams(){
         return false;
       };
       if (!setSector()) {
+        let attempts = 0;
         const w = setInterval(() => {
-          if (setSector()) clearInterval(w);
-        }, 100);
-        setTimeout(() => clearInterval(w), 5000);
+          attempts++;
+          if (setSector() || attempts > 40) clearQrTimer('elim');
+        }, 120);
+        setQrTimer('elim', w);
       }
     }
     navigateTo('elim-muestras');
