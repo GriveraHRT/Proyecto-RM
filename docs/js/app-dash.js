@@ -1579,13 +1579,21 @@ function switchQrTab(tab){
   const lbl=document.getElementById('qr-select-label');
   const selGroup=document.getElementById('qr-select-group');
   const btnPrintAll=document.getElementById('btn-print-all-elim');
-  const showBatch = (tab === 'elim-muestras' || tab === 'hematologia' || tab === 'tec-especiales' || tab === 'refrigeradores');
+  const showBatch = (tab !== 'conductividad' && tab !== 'dxh900');
+  const batchLabels = {
+    'areas': '🖨️ Imprimir Todos en Hoja (Áreas)',
+    'salas': '🖨️ Imprimir Todos en Hoja (Salas)',
+    'centrifugas': '🖨️ Imprimir Todos en Hoja (Centrífugas)',
+    'refrigeradores': '🖨️ Imprimir Todos en Hoja (Refrigeradores)',
+    'etiquetadoras': '🖨️ Imprimir Todos en Hoja (Etiquetadoras)',
+    'cobas': '🖨️ Imprimir Todos en Hoja (Cobas)',
+    'hematologia': '🖨️ Imprimir Todos en Hoja (Hematología)',
+    'tec-especiales': '🖨️ Imprimir Todos en Hoja (Téc. Esp.)',
+    'elim-muestras': '🖨️ Imprimir Todos en Hoja (Muestras)'
+  };
   if(btnPrintAll) {
     btnPrintAll.style.display = showBatch ? 'inline-flex' : 'none';
-    if (tab === 'hematologia') btnPrintAll.textContent = '📑 Imprimir Todas (Hematología 50x30)';
-    else if (tab === 'tec-especiales') btnPrintAll.textContent = '📑 Imprimir Todas (Téc. Esp. 50x30)';
-    else if (tab === 'refrigeradores') btnPrintAll.textContent = '📑 Imprimir Todas (Refrigeradores 50x30)';
-    else btnPrintAll.textContent = '📑 Imprimir Todas las Etiquetas';
+    btnPrintAll.textContent = batchLabels[tab] || '🖨️ Imprimir Todos en Hoja';
   }
   // Reset QR display
   const wrapEl = document.getElementById('qr-canvas-wrap'); if (wrapEl) wrapEl.classList.remove('visible');
@@ -2056,50 +2064,115 @@ function printLabel50x30() {
   w.document.close();
 }
 
-function printAllCurrentTabLabels50x30() {
+function printAllCurrentTabSheet() {
   let base = (typeof getCanonicalApiUrl === 'function') ? getCanonicalApiUrl(API_URL) : API_URL;
   if (!base || base.includes('googleusercontent.com') || base.includes('userCodeAppPanel')) {
     base = 'https://script.google.com/macros/s/AKfycbxuqcui0-hjJ721uMWZk3w-4l2fVCaBWQgdMJqVMb5Pno339Jqetq4r62p3-1gGBUvFOg/exec';
   }
   const tab = state.qrTab || 'elim-muestras';
   let labelItems = [];
+  let sectionTitle = 'Códigos QR';
 
-  if (tab === 'refrigeradores') {
+  if (tab === 'areas') {
+    sectionTitle = 'Temperatura Ambiental — Áreas';
+    labelItems = (state.areas || []).map(function(a) {
+      return {
+        url: base + '?area=' + encodeURIComponent(a),
+        category: 'Temperatura Ambiental',
+        details: a,
+        details2: ''
+      };
+    });
+  } else if (tab === 'salas') {
+    sectionTitle = 'Limpieza de Mesones — Salas';
+    labelItems = (state.salas || []).map(function(s) {
+      return {
+        url: base + '?sala=' + encodeURIComponent(s),
+        category: 'Limpieza de Mesones',
+        details: s,
+        details2: ''
+      };
+    });
+  } else if (tab === 'centrifugas') {
+    sectionTitle = 'Mantención Centrífugas';
+    labelItems = (state.centrifugas || []).map(function(c) {
+      const ubi = (typeof getCentrifugaUbicacion === 'function') ? getCentrifugaUbicacion(c) : '';
+      return {
+        url: base + '?centrifuga=' + encodeURIComponent(c),
+        category: 'Mantención Centrífugas',
+        details: c,
+        details2: ubi
+      };
+    });
+    labelItems.push({
+      url: base + '?grupo=preanalisis',
+      category: 'Mantención Centrífugas',
+      details: 'Grupo Preanálisis',
+      details2: 'Centrífugas 1–5, 18 y 19'
+    });
+  } else if (tab === 'refrigeradores') {
+    sectionTitle = 'Refrigeradores y Congeladores';
     const activeR = (state.refrigeradores || []).filter(function(r) { return (r.estado || 'Operativo') !== 'Dado de baja'; });
     labelItems = activeR.map(function(r) {
       const hasR = (typeof hasRefriRange === 'function') ? hasRefriRange(r) : (r.tempMin !== null && r.tempMin !== undefined && r.tempMax !== null && r.tempMax !== undefined);
       return {
-        url: `${base}?refri=${encodeURIComponent(r.equipo)}`,
-        category: hasR ? `${r.tipo} (${r.tempMin} a ${r.tempMax}°C)` : `${r.tipo}`,
-        details: `${r.equipo}${r.ubicacion ? ' - ' + r.ubicacion : ''}`,
-        details2: r.puerta ? `Puerta ${r.puerta}` : ''
+        url: base + '?refri=' + encodeURIComponent(r.equipo),
+        category: hasR ? (r.tipo + ' · ' + r.tempMin + ' a ' + r.tempMax + ' °C') : r.tipo,
+        details: r.equipo + (r.ubicacion ? ' — ' + r.ubicacion : ''),
+        details2: r.puerta ? ('Puerta ' + r.puerta) : ''
+      };
+    });
+  } else if (tab === 'etiquetadoras') {
+    sectionTitle = 'Etiquetadoras';
+    labelItems = (state.etiquetadoras || []).map(function(e) {
+      return {
+        url: base + '?etiquetadora=' + encodeURIComponent(e.nombreReal),
+        category: 'Etiquetadora',
+        details: e.nombreReal,
+        details2: [e.nombrePractico, e.ubicacion].filter(Boolean).join(' · ')
+      };
+    });
+  } else if (tab === 'cobas') {
+    sectionTitle = 'Mantención Cobas';
+    labelItems = ['Cobas 1', 'Cobas 2'].map(function(eq) {
+      return {
+        url: base + '?cobas=' + encodeURIComponent(eq),
+        category: 'Mantención Cobas',
+        details: eq,
+        details2: ''
       };
     });
   } else if (tab === 'hematologia' || tab === 'tec-especiales') {
+    sectionTitle = (tab === 'hematologia') ? 'Hematología y Coagulación' : 'Técnicas Especiales y Fertilidad';
     const eqs = (typeof getEquiposByArea === 'function') ? getEquiposByArea(tab) : [];
     const qParam = (tab === 'hematologia') ? 'hema' : 'tecesp';
-    labelItems = eqs.map(eq => ({
-      url: `${base}?${qParam}=${encodeURIComponent(eq.id)}`,
-      category: eq.subgrupo || (tab === 'hematologia' ? 'Hematología' : 'Téc. Especiales'),
-      details: eq.nombre,
-      details2: ''
-    }));
+    labelItems = eqs.map(function(eq) {
+      return {
+        url: base + '?' + qParam + '=' + encodeURIComponent(eq.id),
+        category: eq.subgrupo || ((tab === 'hematologia') ? 'Hematología' : 'Técnicas Especiales'),
+        details: eq.nombre,
+        details2: ''
+      };
+    });
     if (tab === 'hematologia') {
       labelItems.push({
-        url: `${base}?hema=microscopios-todos`,
+        url: base + '?hema=microscopios-todos',
         category: 'Microscopios',
         details: 'Microscopios 1 al 8 (Todos)',
         details2: 'Registro por lote'
       });
     }
   } else {
+    sectionTitle = 'Eliminación de Muestras';
     const sectorList = (state.elimSectores && state.elimSectores.length) ? state.elimSectores : ELIM_SECTORES_DEF;
-    labelItems = (sectorList || []).map(s => ({
-      url: `${base}?modulo=elim-muestras&sector=${encodeURIComponent(s.nombre)}`,
-      category: 'Eliminación Muestras',
-      details: s.nombre,
-      details2: s.almacenamiento || ''
-    }));
+    labelItems = (sectorList || []).map(function(s) {
+      return {
+        url: base + '?modulo=elim-muestras&sector=' + encodeURIComponent(s.nombre),
+        category: 'Eliminación de Muestras',
+        details: s.nombre,
+        details2: s.almacenamiento || ''
+      };
+    });
   }
 
   if (!labelItems.length) {
@@ -2109,19 +2182,24 @@ function printAllCurrentTabLabels50x30() {
 
   const w = window.open('', '_blank');
   if (!w) {
-    showToast('⚠️ Permita ventanas emergentes para poder imprimir en papel', 'error');
+    showToast('⚠️ Permita ventanas emergentes para abrir la hoja de impresión', 'error');
     return;
   }
 
-  const generateQrDataUrl = (text) => {
+  const generateQrDataUrl = function(text) {
     try {
       if (typeof QRCode !== 'undefined') {
         const div = document.createElement('div');
+        const cl = (typeof QRCode.CorrectLevel !== 'undefined' && typeof QRCode.CorrectLevel.M !== 'undefined')
+          ? QRCode.CorrectLevel.M
+          : 0;
         new QRCode(div, {
           text: text,
-          width: 220,
-          height: 220,
-          correctLevel: (QRCode.CorrectLevel && QRCode.CorrectLevel.H) || 2
+          width: 256,
+          height: 256,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: cl
         });
         const img = div.querySelector('img');
         if (img && img.src) return img.src;
@@ -2136,161 +2214,246 @@ function printAllCurrentTabLabels50x30() {
     } catch (e) {
       console.warn('Fallback a qrserver para URL:', text, e);
     }
-    return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(text)}`;
+    return 'https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=' + encodeURIComponent(text);
   };
 
-  const pagesHtml = labelItems.map(item => {
-    const qrImg = generateQrDataUrl(item.url);
-    const cleanCategory = escapeHtml(item.category);
-    const cleanDetails = escapeHtml(item.details);
-    const subNote = item.details2 ? escapeHtml(item.details2) : '';
-    const detailsFontSize = item.details.length > 28 ? '6.2pt' : '7.5pt';
-
-    return `
-      <div class="label-page">
-        <div class="qr-container">
-          <img src="${qrImg}" alt="QR" />
-        </div>
-        <div class="text-container">
-          <div class="title">Lab. Clínico HRT</div>
-          <div class="category">${cleanCategory}</div>
-          <div class="details" style="font-size:${detailsFontSize};">${cleanDetails}</div>
-          ${subNote ? `<div class="details-secondary">${subNote}</div>` : ''}
-          <div class="footer">Escanear para registrar</div>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  w.document.write(`<!DOCTYPE html>
-<html>
-<head>
-  <title>Etiquetas 50x30 - Lote Completo</title>
-  <style>
-    @page {
-      size: 50mm 30mm;
-      margin: 0;
-    }
-    * {
-      box-sizing: border-box;
-    }
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: white;
-      color: black;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-    .label-page {
-      width: 50mm;
-      height: 30mm;
-      padding: 1.5mm 1mm 1.5mm 4.2mm;
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 1.2mm;
-      overflow: hidden;
-      page-break-after: always;
-      page-break-inside: avoid;
-    }
-    .qr-container {
-      width: 24mm;
-      height: 24mm;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .qr-container img {
-      width: 23mm;
-      height: 23mm;
-      display: block;
-    }
-    .text-container {
-      width: 19.8mm;
-      height: 26mm;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-start;
-      padding-left: 0.5mm;
-      overflow: hidden;
-    }
-    .title {
-      font-size: 5pt;
-      font-weight: 800;
-      text-transform: uppercase;
-      margin: 0 0 1mm 0;
-      border-bottom: 0.5px solid #000;
-      width: 100%;
-      padding-bottom: 0.5mm;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .category {
-      font-size: 5pt;
-      font-weight: 600;
-      color: #333;
-      margin: 0 0 0.5mm 0;
-      text-transform: uppercase;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      width: 100%;
-    }
-    .details {
-      font-size: 7.5pt;
-      font-weight: 700;
-      line-height: 1.1;
-      margin: 0 0 0.5mm 0;
-      color: #000;
-      word-break: break-word;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      width: 100%;
-    }
-    .details-secondary {
-      font-size: 5.5pt;
-      font-weight: 600;
-      line-height: 1.1;
-      margin: 0 0 0.5mm 0;
-      color: #444;
-      word-break: break-word;
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      width: 100%;
-    }
-    .footer {
-      font-size: 4.5pt;
-      color: #555;
-      margin-top: auto;
-      white-space: nowrap;
-    }
-  </style>
-</head>
-<body>
-  ${pagesHtml}
-  <script>
-    window.onafterprint = () => {
-      window.close();
+  const preparedItems = labelItems.map(function(item) {
+    return {
+      qr: generateQrDataUrl(item.url),
+      category: String(item.category || ''),
+      details: String(item.details || ''),
+      details2: String(item.details2 || '')
     };
-    window.onload = () => {
-      window.print();
-    };
-  <\/script>
-</body>
-</html>`);
+  });
+
+  const defaultLayout = (preparedItems.length <= 8) ? 'grid-8' : 'grid-12';
+  const safeJson = JSON.stringify(preparedItems).replace(/<\//g, '<\\/');
+  const safeTitle = escapeHtml(sectionTitle);
+
+  const html = '<!DOCTYPE html>\n' +
+    '<html lang="es">\n<head>\n<meta charset="UTF-8" />\n' +
+    '<title>Hoja de QR — ' + safeTitle + '</title>\n' +
+    '<style id="dynamic-page-style">@page { size: letter portrait; margin: 7mm; }</style>\n' +
+    '<style>\n' +
+    '  * { box-sizing: border-box; }\n' +
+    '  html, body {\n' +
+    '    margin: 0; padding: 0;\n' +
+    '    background: #e2e8f0; color: #0f172a;\n' +
+    '    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;\n' +
+    '    -webkit-print-color-adjust: exact; print-color-adjust: exact;\n' +
+    '  }\n' +
+    '  .toolbar {\n' +
+    '    position: sticky; top: 0; z-index: 100;\n' +
+    '    background: #0f172a; color: #f8fafc;\n' +
+    '    padding: 10px 16px;\n' +
+    '    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;\n' +
+    '    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);\n' +
+    '  }\n' +
+    '  .tb-info { display: flex; flex-direction: column; gap: 2px; }\n' +
+    '  .tb-title { font-size: 14px; font-weight: 700; }\n' +
+    '  .tb-sub { font-size: 11.5px; color: #94a3b8; }\n' +
+    '  .tb-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }\n' +
+    '  .tb-btn {\n' +
+    '    background: #1e293b; color: #e2e8f0;\n' +
+    '    border: 1px solid #334155; border-radius: 6px;\n' +
+    '    padding: 6px 10px; font-size: 12px; font-weight: 600;\n' +
+    '    cursor: pointer; transition: all 0.15s;\n' +
+    '  }\n' +
+    '  .tb-btn:hover { background: #334155; }\n' +
+    '  .tb-btn.active { background: #0284c7; border-color: #38bdf8; color: #ffffff; }\n' +
+    '  .tb-btn-print {\n' +
+    '    background: #10b981; border-color: #34d399; color: #ffffff;\n' +
+    '    padding: 6px 14px; font-weight: 700;\n' +
+    '  }\n' +
+    '  .tb-btn-print:hover { background: #059669; }\n' +
+    '  .tb-check {\n' +
+    '    display: inline-flex; align-items: center; gap: 5px;\n' +
+    '    font-size: 12px; color: #cbd5e1; cursor: pointer; margin: 0 4px;\n' +
+    '  }\n' +
+    '  #sheets-root { padding: 14px 0 28px; display: flex; flex-direction: column; align-items: center; gap: 16px; }\n' +
+    '  .print-sheet {\n' +
+    '    width: 196mm; min-height: 256mm;\n' +
+    '    background: #ffffff;\n' +
+    '    padding: 3mm;\n' +
+    '    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);\n' +
+    '    border-radius: 4px;\n' +
+    '    display: flex; flex-direction: column;\n' +
+    '    page-break-after: always; break-after: page;\n' +
+    '  }\n' +
+    '  .print-sheet:last-child { page-break-after: auto; break-after: auto; }\n' +
+    '  .sheet-head {\n' +
+    '    display: flex; justify-content: space-between; align-items: center;\n' +
+    '    font-size: 7pt; font-weight: 600; color: #475569;\n' +
+    '    border-bottom: 0.6pt solid #cbd5e1;\n' +
+    '    padding-bottom: 1.5mm; margin-bottom: 2.5mm;\n' +
+    '    height: 5.5mm;\n' +
+    '  }\n' +
+    '  .sheet-grid { display: grid; gap: 3mm; width: 100%; align-content: start; }\n' +
+    '  .layout-grid-8 .sheet-grid { grid-template-columns: repeat(2, 1fr); }\n' +
+    '  .layout-grid-12 .sheet-grid { grid-template-columns: repeat(3, 1fr); }\n' +
+    '  .layout-grid-20 .sheet-grid { grid-template-columns: repeat(4, 1fr); gap: 2.2mm; }\n' +
+    '  .qr-card {\n' +
+    '    background: #ffffff;\n' +
+    '    border: 1px dashed #94a3b8;\n' +
+    '    border-radius: 4px;\n' +
+    '    padding: 3mm;\n' +
+    '    display: flex;\n' +
+    '    break-inside: avoid; page-break-inside: avoid;\n' +
+    '    overflow: hidden;\n' +
+    '  }\n' +
+    '  body.no-cut-lines .qr-card { border-color: #e2e8f0; border-style: solid; }\n' +
+    '  .qr-img { display: block; image-rendering: pixelated; flex-shrink: 0; }\n' +
+    '  .card-body { display: flex; flex-direction: column; min-width: 0; flex: 1; }\n' +
+    '  .c-lab { font-size: 6pt; font-weight: 800; letter-spacing: 0.3px; text-transform: uppercase; color: #0f172a; border-bottom: 0.6pt solid #0f172a; padding-bottom: 0.8mm; margin-bottom: 1mm; }\n' +
+    '  .c-cat { font-size: 6.5pt; font-weight: 700; text-transform: uppercase; color: #0369a1; line-height: 1.18; margin-bottom: 1mm; word-wrap: break-word; overflow-wrap: break-word; }\n' +
+    '  .c-name { font-size: 10pt; font-weight: 800; color: #0f172a; line-height: 1.15; margin-bottom: 0.8mm; word-wrap: break-word; overflow-wrap: break-word; }\n' +
+    '  .c-sub { font-size: 7pt; font-weight: 600; color: #475569; line-height: 1.15; word-wrap: break-word; overflow-wrap: break-word; }\n' +
+    '  .c-foot { font-size: 5.8pt; color: #64748b; margin-top: auto; padding-top: 1mm; }\n' +
+    '  /* Grande: 8 por hoja (2x4 horizontal) */\n' +
+    '  .layout-grid-8 .qr-card { flex-direction: row; align-items: center; gap: 3.5mm; height: 59mm; padding: 3.5mm; }\n' +
+    '  .layout-grid-8 .qr-img { width: 41mm; height: 41mm; }\n' +
+    '  .layout-grid-8 .card-body { height: 100%; justify-content: center; }\n' +
+    '  .layout-grid-8 .c-lab { font-size: 7pt; }\n' +
+    '  .layout-grid-8 .c-cat { font-size: 7.5pt; }\n' +
+    '  .layout-grid-8 .c-name { font-size: 12pt; }\n' +
+    '  .layout-grid-8 .c-sub { font-size: 8pt; }\n' +
+    '  .layout-grid-8 .c-foot { font-size: 6.5pt; }\n' +
+    '  /* Mediano: 12 por hoja (3x4 vertical) */\n' +
+    '  .layout-grid-12 .qr-card { flex-direction: column; align-items: center; text-align: center; gap: 1.6mm; height: 59mm; padding: 2.5mm; }\n' +
+    '  .layout-grid-12 .qr-img { width: 31mm; height: 31mm; }\n' +
+    '  .layout-grid-12 .card-body { width: 100%; align-items: center; }\n' +
+    '  .layout-grid-12 .c-lab { width: 100%; font-size: 5.8pt; margin-bottom: 0.7mm; }\n' +
+    '  .layout-grid-12 .c-cat { font-size: 6.2pt; margin-bottom: 0.6mm; }\n' +
+    '  .layout-grid-12 .c-name { font-size: 9pt; margin-bottom: 0.5mm; }\n' +
+    '  .layout-grid-12 .c-sub { font-size: 6.5pt; }\n' +
+    '  .layout-grid-12 .c-foot { font-size: 5.5pt; padding-top: 0.6mm; }\n' +
+    '  /* Compacto: 20 por hoja (4x5 vertical) */\n' +
+    '  .layout-grid-20 .qr-card { flex-direction: column; align-items: center; text-align: center; gap: 1mm; height: 47.5mm; padding: 1.8mm; }\n' +
+    '  .layout-grid-20 .qr-img { width: 24mm; height: 24mm; }\n' +
+    '  .layout-grid-20 .card-body { width: 100%; align-items: center; }\n' +
+    '  .layout-grid-20 .c-lab { width: 100%; font-size: 5pt; margin-bottom: 0.5mm; padding-bottom: 0.4mm; }\n' +
+    '  .layout-grid-20 .c-cat { font-size: 5.3pt; margin-bottom: 0.4mm; }\n' +
+    '  .layout-grid-20 .c-name { font-size: 7.4pt; margin-bottom: 0.3mm; }\n' +
+    '  .layout-grid-20 .c-sub { font-size: 5.4pt; }\n' +
+    '  .layout-grid-20 .c-foot { font-size: 4.8pt; padding-top: 0.4mm; }\n' +
+    '  /* Rollo térmico 50x30 mm */\n' +
+    '  .layout-label-50x30 .label-page {\n' +
+    '    width: 50mm; height: 30mm; padding: 1.5mm 1mm 1.5mm 4.2mm;\n' +
+    '    background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.12);\n' +
+    '    display: flex; flex-direction: row; align-items: center; gap: 1.2mm;\n' +
+    '    overflow: hidden; page-break-after: always; break-inside: avoid;\n' +
+    '  }\n' +
+    '  .layout-label-50x30 .label-page:last-child { page-break-after: auto; }\n' +
+    '  .layout-label-50x30 .qr-img { width: 23mm; height: 23mm; }\n' +
+    '  .layout-label-50x30 .text-col { width: 19.8mm; height: 26mm; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }\n' +
+    '  .layout-label-50x30 .l-title { font-size: 5pt; font-weight: 800; text-transform: uppercase; border-bottom: 0.5pt solid #000; padding-bottom: 0.4mm; margin-bottom: 0.6mm; }\n' +
+    '  .layout-label-50x30 .l-cat { font-size: 4.8pt; font-weight: 700; color: #333; text-transform: uppercase; line-height: 1.1; margin-bottom: 0.5mm; word-wrap: break-word; }\n' +
+    '  .layout-label-50x30 .l-det { font-size: 6.8pt; font-weight: 800; color: #000; line-height: 1.08; word-wrap: break-word; margin-bottom: 0.4mm; }\n' +
+    '  .layout-label-50x30 .l-sub { font-size: 5.2pt; font-weight: 600; color: #444; line-height: 1.08; word-wrap: break-word; }\n' +
+    '  .layout-label-50x30 .l-foot { font-size: 4.3pt; color: #555; margin-top: auto; }\n' +
+    '  @media print {\n' +
+    '    html, body { background: #ffffff !important; }\n' +
+    '    .no-print { display: none !important; }\n' +
+    '    #sheets-root { padding: 0 !important; gap: 0 !important; display: block !important; }\n' +
+    '    .print-sheet { width: 100% !important; min-height: auto !important; padding: 0 !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; }\n' +
+    '    .layout-label-50x30 .label-page { box-shadow: none !important; margin: 0 !important; }\n' +
+    '  }\n' +
+    '</style>\n</head>\n<body>\n' +
+    '<div class="toolbar no-print">\n' +
+    '  <div class="tb-info">\n' +
+    '    <div class="tb-title">' + safeTitle + '</div>\n' +
+    '    <div class="tb-sub" id="tb-summary"></div>\n' +
+    '  </div>\n' +
+    '  <div class="tb-controls">\n' +
+    '    <button type="button" class="tb-btn" data-layout="grid-8" onclick="setLayout(\'grid-8\')">Grande (8/hoja)</button>\n' +
+    '    <button type="button" class="tb-btn" data-layout="grid-12" onclick="setLayout(\'grid-12\')">Mediano (12/hoja)</button>\n' +
+    '    <button type="button" class="tb-btn" data-layout="grid-20" onclick="setLayout(\'grid-20\')">Compacto (20/hoja)</button>\n' +
+    '    <button type="button" class="tb-btn" data-layout="label-50x30" onclick="setLayout(\'label-50x30\')">🏷️ Rollo 50×30 mm</button>\n' +
+    '    <label class="tb-check"><input type="checkbox" id="chk-cut" checked onchange="toggleCutLines()" /> Líneas de corte</label>\n' +
+    '    <button type="button" class="tb-btn tb-btn-print" onclick="window.print()">🖨️ Imprimir ahora</button>\n' +
+    '  </div>\n' +
+    '</div>\n' +
+    '<div id="sheets-root"></div>\n' +
+    '<script>\n' +
+    '  var ITEMS = ' + safeJson + ';\n' +
+    '  var SECTION_TITLE = ' + JSON.stringify(sectionTitle).replace(/<\//g, '<\\/') + ';\n' +
+    '  var CURRENT_LAYOUT = ' + JSON.stringify(defaultLayout) + ';\n' +
+    '  function esc(s) {\n' +
+    '    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");\n' +
+    '  }\n' +
+    '  function toggleCutLines() {\n' +
+    '    var chk = document.getElementById("chk-cut");\n' +
+    '    document.body.classList.toggle("no-cut-lines", chk ? !chk.checked : false);\n' +
+    '  }\n' +
+    '  function setLayout(mode) {\n' +
+    '    CURRENT_LAYOUT = mode;\n' +
+    '    var btns = document.querySelectorAll(".tb-btn[data-layout]");\n' +
+    '    for (var i = 0; i < btns.length; i++) {\n' +
+    '      btns[i].classList.toggle("active", btns[i].getAttribute("data-layout") === mode);\n' +
+    '    }\n' +
+    '    var ps = document.getElementById("dynamic-page-style");\n' +
+    '    var root = document.getElementById("sheets-root");\n' +
+    '    var sum = document.getElementById("tb-summary");\n' +
+    '    root.className = "layout-" + mode;\n' +
+    '    if (mode === "label-50x30") {\n' +
+    '      if (ps) ps.textContent = "@page { size: 50mm 30mm; margin: 0; }";\n' +
+    '      var outL = "";\n' +
+    '      for (var j = 0; j < ITEMS.length; j++) {\n' +
+    '        var it = ITEMS[j];\n' +
+    '        outL += "<div class=\\"label-page\\">" +\n' +
+    '          "<img class=\\"qr-img\\" src=\\"" + esc(it.qr) + "\\" alt=\\"QR\\" />" +\n' +
+    '          "<div class=\\"text-col\\">" +\n' +
+    '            "<div class=\\"l-title\\">Lab. Clínico HRT</div>" +\n' +
+    '            "<div class=\\"l-cat\\">" + esc(it.category) + "</div>" +\n' +
+    '            "<div class=\\"l-det\\">" + esc(it.details) + "</div>" +\n' +
+    '            (it.details2 ? "<div class=\\"l-sub\\">" + esc(it.details2) + "</div>" : "") +\n' +
+    '            "<div class=\\"l-foot\\">Escanear para registrar</div>" +\n' +
+    '          "</div></div>";\n' +
+    '      }\n' +
+    '      root.innerHTML = outL;\n' +
+    '      if (sum) sum.textContent = ITEMS.length + " etiquetas térmicas (50×30 mm)";\n' +
+    '      return;\n' +
+    '    }\n' +
+    '    if (ps) ps.textContent = "@page { size: letter portrait; margin: 7mm; }";\n' +
+    '    var perPage = (mode === "grid-8") ? 8 : ((mode === "grid-20") ? 20 : 12);\n' +
+    '    var totalPages = Math.ceil(ITEMS.length / perPage);\n' +
+    '    var out = "";\n' +
+    '    for (var p = 0; p < totalPages; p++) {\n' +
+    '      var slice = ITEMS.slice(p * perPage, (p + 1) * perPage);\n' +
+    '      out += "<div class=\\"print-sheet\\">";\n' +
+    '      out += "<div class=\\"sheet-head\\"><span>Registros Unidad de Laboratorio · Hospital Regional de Talca</span><span>" + esc(SECTION_TITLE) + " · Hoja " + (p + 1) + " de " + totalPages + "</span></div>";\n' +
+    '      out += "<div class=\\"sheet-grid\\">";\n' +
+    '      for (var k = 0; k < slice.length; k++) {\n' +
+    '        var c = slice[k];\n' +
+    '        out += "<div class=\\"qr-card\\">" +\n' +
+    '          "<img class=\\"qr-img\\" src=\\"" + esc(c.qr) + "\\" alt=\\"QR\\" />" +\n' +
+    '          "<div class=\\"card-body\\">" +\n' +
+    '            "<div class=\\"c-lab\\">Lab. Clínico HRT</div>" +\n' +
+    '            "<div class=\\"c-cat\\">" + esc(c.category) + "</div>" +\n' +
+    '            "<div class=\\"c-name\\">" + esc(c.details) + "</div>" +\n' +
+    '            (c.details2 ? "<div class=\\"c-sub\\">" + esc(c.details2) + "</div>" : "") +\n' +
+    '            "<div class=\\"c-foot\\">Escanear para registrar</div>" +\n' +
+    '          "</div></div>";\n' +
+    '      }\n' +
+    '      out += "</div></div>";\n' +
+    '    }\n' +
+    '    root.innerHTML = out;\n' +
+    '    if (sum) sum.textContent = ITEMS.length + " códigos QR · " + totalPages + (totalPages === 1 ? " hoja Carta/A4" : " hojas Carta/A4");\n' +
+    '  }\n' +
+    '  setLayout(CURRENT_LAYOUT);\n' +
+    '<\/script>\n</body>\n</html>';
+
+  w.document.open();
+  w.document.write(html);
   w.document.close();
 }
 
+function printAllCurrentTabLabels50x30() {
+  printAllCurrentTabSheet();
+}
+
 function printAllElimLabels50x30() {
-  printAllCurrentTabLabels50x30();
+  printAllCurrentTabSheet();
 }
 
 // ── Etiquetadoras ────────────────────────────────────────────

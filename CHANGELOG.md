@@ -4,6 +4,17 @@ Historial oficial de cambios publicados en producción (`Registros Unidad de Lab
 
 ---
 
+## v2.3.1 — 2026-12-29
+
+### Mejorado
+- **Impresión masiva de códigos QR en hoja Carta/A4 (`printAllCurrentTabSheet`)**:
+  - Reemplazada la salida anterior de rollo térmico (1 columna de etiquetas 50×30 mm) por una **vista previa lista para imprimir** distribuida en cuadrícula sobre hojas Carta/A4 con **líneas de corte punteadas** (activables/desactivables), encabezados por hoja y cero truncamiento de categorías o nombres.
+  - Selección inteligente por defecto: **`Grande (8/hoja)`** (2×4 horizontal, QR de `41 mm`) cuando la sección tiene hasta 8 códigos; **`Mediano (12/hoja)`** (3×4 vertical, QR de `31 mm`) para secciones más grandes. Incluye selector en barra superior para cambiar entre `Grande (8/hoja)`, `Mediano (12/hoja)`, `Compacto (20/hoja)` y `🏷️ Rollo 50×30 mm` (Zebra).
+  - Habilitado en las **9 pestañas con múltiples códigos QR** (`Áreas`, `Salas`, `Centrífugas`, `Refrigeradores`, `Etiquetadoras`, `Cobas`, `Hematología`, `Téc. Especiales` y `Eliminación de Muestras`).
+  - Códigos QR generados en `256×256` con corrección nivel **`M`** para módulos más grandes y lectura inmediata con cámara móvil.
+
+---
+
 ## v2.3.0 — 2026-12-28
 
 ### Agregado
